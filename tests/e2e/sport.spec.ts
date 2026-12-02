@@ -90,3 +90,22 @@ test('sent back: the attendant sees the comment and can fix and resend', async (
   await expect(page.getByRole('button', { name: /Submit Gym Inspection/ })).toBeVisible();
   noErrors();
 });
+
+test('admin drops an employee list on the Import box and sees the Sport roles', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'drag and drop is a desktop action');
+  const noErrors = failOnPageErrors(page);
+  const admin = U('adm', 'Ada', 'Admin', 'ADMIN', 'site-townsite', { assignedSites: 'ALL' });
+  await seed(page, { users: [admin], as: admin });
+  await page.locator('nav button[title="Import"]').first().click();
+  const csv = 'NO,NO. ID,NAMA,LOKASI KERJA,JABATAN\n1,900001,TEST ONE,68 SPORT & RECHALL,SPORT ATTENDANT III\n2,900002,TEST TWO,72 SPORT & RECHALL,SPORT ATTENDANT II\n3,900003,TEST THREE,68 SPORT & RECHALL,SUPERVISOR\n';
+  const dt = await page.evaluateHandle((text) => {
+    const d = new DataTransfer();
+    d.items.add(new File([text], 'sport.csv', { type: 'text/csv' }));
+    return d;
+  }, csv);
+  await page.getByTestId('import-drop').dispatchEvent('dragover', { dataTransfer: dt });
+  await page.getByTestId('import-drop').dispatchEvent('drop', { dataTransfer: dt });
+  await expect(page.locator('text=Sport Attendant >> visible=true').first()).toBeVisible();
+  await expect(page.locator('text=Sport Supervisor >> visible=true').first()).toBeVisible();
+  noErrors();
+});

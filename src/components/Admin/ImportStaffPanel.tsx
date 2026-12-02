@@ -31,6 +31,7 @@ export function ImportStaffPanel({ store }: { store: Store }) {
   const [progress, setProgress] = useState(0);
   const [results, setResults] = useState<Result[] | null>(null);
   const [showSkipped, setShowSkipped] = useState(false);
+  const [dragging, setDragging] = useState(false);
 
   const siteName = (id?: string) => sites.find(s => s.id === id)?.name || id || '';
   const toImport = useMemo(() => (plan || []).filter(p => !p.skip), [plan]);
@@ -130,8 +131,15 @@ export function ImportStaffPanel({ store }: { store: Store }) {
             <p>{t('import.intro')}</p>
           </div>
         </div>
-        <label className={cn('flex items-center justify-center gap-2 py-4 rounded-2xl border-2 border-dashed border-psu-green/40 text-psu-green font-black text-[11px] uppercase tracking-widest cursor-pointer hover:bg-psu-green/5', running && 'opacity-50 pointer-events-none')}>
-          <Upload size={16} /> {fileName || t('import.chooseFile')}
+        {/* Click to choose, or drag the file from the desktop onto the box. */}
+        <label
+          data-testid="import-drop"
+          onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; if (!dragging) setDragging(true); }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(e) => { e.preventDefault(); setDragging(false); const f = e.dataTransfer.files?.[0]; if (f && !running) onFile(f); }}
+          className={cn('flex flex-col items-center justify-center gap-1 py-6 rounded-2xl border-2 border-dashed border-psu-green/40 text-psu-green cursor-pointer hover:bg-psu-green/5 transition-colors', dragging && 'bg-psu-green/10 border-psu-green', running && 'opacity-50 pointer-events-none')}>
+          <span className="flex items-center gap-2 font-black text-[11px] uppercase tracking-widest"><Upload size={16} /> {dragging ? t('import.dropNow') : (fileName || t('import.chooseFile'))}</span>
+          {!dragging && <span className="text-[11px] text-psu-gray/40 font-medium">{t('import.orDrop')}</span>}
           <input type="file" accept=".xlsx,.csv,.xls" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f); e.target.value = ''; }} />
         </label>
         {error && (
