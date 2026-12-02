@@ -76,7 +76,7 @@ function deptOf(site: Site): Dept {
 }
 
 // Job title (+ location) → app role. Returns undefined for jobs no app
-// role covers yet (drivers, clerks, electricians, sport attendants…) —
+// role covers yet (drivers, clerks, electricians…) —
 // those are skipped and listed so the Admin can add them by hand.
 export function roleFor(rawTitle: string, site: Site): UserRole | undefined {
   const t = norm(rawTitle).replace(/\s+(I{1,3}|IV|V)$/, '');
@@ -86,6 +86,16 @@ export function roleFor(rawTitle: string, site: Site): UserRole | undefined {
   if (/^(GENERAL MANAGER|DEPUTY GENERAL MANAGER)$/.test(t) || /^DIRECTOR\b/.test(t) || /^HEAD OF\b/.test(t)) return 'GENERAL_MANAGER';
   if (/^MANAGER (HR|IR|COC|PHD)\b/.test(t)) return 'GENERAL_MANAGER';
   if (/^MANAGER (QHSE|QSHE)\b/.test(t)) return 'FOOD_SAFETY_MANAGER';
+
+  // Sport & Recreation (Camp Gym Inspection): Sport Attendant I–III, Gym
+  // Instructor, Sport Technician → Attendant; anyone who reviews at a
+  // Sport & Rechall (Supervisor, Asst. Manager, L/H Instructor) →
+  // Supervisor. The department has no Leadhand or Manager role.
+  const sportJob = /SPORT|GYM|AEROBIC|RECREAT|INSTRU[CK]?T/.test(t);
+  if (sportJob || site.kind === 'sport') {
+    if (/SUPERVISOR\b|MANAGER\b|^(SR\. )?L\/H\b/.test(t)) return 'SPORT_SUPERVISOR';
+    if (sportJob) return 'SPORT_ATTENDANT';
+  }
 
   // Managers and assistant managers.
   if (/MANAGER\b/.test(t) || /^EXECUTIVE CHEF$/.test(t)) {

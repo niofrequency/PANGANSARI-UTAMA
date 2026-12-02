@@ -1,0 +1,92 @@
+import { test, expect, Page } from '@playwright/test';
+import { U, seed, signInAs, failOnPageErrors, stored, now } from './helpers';
+
+// Sport & Recreation: the Attendant files a Camp Gym Inspection, the
+// Sport Supervisor checks it (one-step chain) or sends it back.
+const SITE = 'loc-68-sport-rechall';
+const att = U('att', 'Andi', 'Atlet', 'SPORT_ATTENDANT', SITE);
+const sup = U('ssup', 'Sari', 'Olahraga', 'SPORT_SUPERVISOR', SITE);
+const fsSup = U('fsup', 'Fajar', 'Pengawas', 'FOOD_SAFETY_SUPERVISOR', SITE);
+const users = [att, sup, fsSup];
+
+const gymLog = (id: string, extra: Record<string, unknown> = {}) => ({
+  id, userId: 'att', userName: 'Andi Atlet', role: 'SPORT_ATTENDANT', siteId: SITE, siteName: '68 Sport & Rechall',
+  timestamp: now(), type: 'GYM_INSPECTION', status: 'PENDING', score: 100,
+  items: [{ id: 'gym-1-1', question: 'Floor clean', answer: 'C' }],
+  meta: { facility: 'Main gym', shift: 'day', signoff: { draftedBy: { userId: 'att', name: 'Andi Atlet', at: now() } } },
+  ...extra,
+});
+
+async function nav(page: Page, label: RegExp) {
+  await page.locator('button:visible', { hasText: label }).first().click();
+  await page.waitForTimeout(400);
+}
+
+test('attendant files a gym inspection; an NC item raises an action item for the supervisor', async ({ page }) => {
+  const noErrors = failOnPageErrors(page);
+  await seed(page, { users, as: att });
+  await page.getByRole('button', { name: /New Inspection/ }).first().click();
+  await page.getByPlaceholder(/68 Sport & Rec Hall Gym/).fill('68 Gym');
+  // Open every category, answer everything C, then make the first item NC.
+  const headers = page.locator('button:has-text("answered")');
+  const n = await headers.count();
+  for (let i = 1; i < n; i++) await headers.nth(i).click();
+  await page.waitForTimeout(400);
+  const cButtons = page.locator('button:text-is("C")');
+  expect(await cButtons.count()).toBe(40);
+  for (let i = 0; i < 40; i++) await cButtons.nth(i).click();
+  await page.locator('button:text-is("NC")').first().click();
+  await page.getByPlaceholder(/Corrective action to apply/).fill('Replace torn mat');
+  await page.locator('select:visible').first().selectOption({ label: 'Sari Olahraga' });
+  await page.locator('input[type=date]:visible').first().fill('2030-01-31');
+  await page.getByRole('button', { name: /Submit Gym Inspection/ }).click();
+
+  const gymStatus = () => page.evaluate(() => JSON.parse(localStorage.getItem('psu_submissions_v4') || '[]')
+    .find((s: { type: string }) => s.type === 'GYM_INSPECTION')?.status);
+  await expect.poll(gymStatus).toBe('PENDING');
+  const actions = await page.evaluate(() => JSON.parse(localStorage.getItem('psu_corrective_actions_v1') || '[]'));
+  expect(actions).toHaveLength(1);
+  expect(actions[0]).toMatchObject({ department: 'SPORT_RECREATION', assignedToId: 'ssup', createdById: 'att' });
+
+  // The Sport Supervisor has it waiting (badge) and the action item.
+  await signInAs(page, sup);
+  await expect(page.locator('text=Andi Atlet >> visible=true').first()).toBeVisible();
+  await nav(page, /Action/);
+  await expect(page.locator('text=Replace torn mat >> visible=true').first()).toBeVisible();
+  noErrors();
+});
+
+test('sport supervisor checks a gym inspection and it is approved', async ({ page }) => {
+  const noErrors = failOnPageErrors(page);
+  await seed(page, { users, submissions: [gymLog('g1')], as: sup });
+  await page.locator('text=Andi Atlet >> visible=true').first().click();
+  await page.getByRole('button', { name: /Stamp — Checked/ }).click();
+  await page.getByRole('button', { name: /Stamp without signature/ }).click();
+  await expect.poll(async () => (await stored(page, 'g1')).status).toBe('APPROVED');
+  noErrors();
+});
+
+test('a food safety supervisor at the same site does not get sport inspections', async ({ page }) => {
+  await seed(page, { users, submissions: [gymLog('g2')], as: fsSup });
+  await page.locator('nav button[title="Ops Logs"]').first().click().catch(() => {});
+  await page.waitForTimeout(600);
+  await expect(page.locator('text=Andi Atlet >> visible=true')).toHaveCount(0);
+});
+
+test('sent back: the attendant sees the comment and can fix and resend', async ({ page }) => {
+  const noErrors = failOnPageErrors(page);
+  await seed(page, { users, submissions: [gymLog('g3')], as: sup });
+  await page.locator('text=Andi Atlet >> visible=true').first().click();
+  await page.getByRole('button', { name: /^Reject$/ }).first().click();
+  await page.locator('textarea:visible').fill('Photo of the mat missing');
+  await page.getByRole('button', { name: /Send back/ }).click();
+  await expect.poll(async () => (await stored(page, 'g3')).status).toBe('REJECTED');
+
+  await signInAs(page, att);
+  await nav(page, /Sent back|Rejected/);
+  await expect(page.locator('text=Photo of the mat missing >> visible=true').first()).toBeVisible();
+  await page.getByRole('button', { name: /Open & fix/ }).first().click();
+  await page.getByRole('button', { name: /Edit & resend|Edit/ }).first().click();
+  await expect(page.getByRole('button', { name: /Submit Gym Inspection/ })).toBeVisible();
+  noErrors();
+});

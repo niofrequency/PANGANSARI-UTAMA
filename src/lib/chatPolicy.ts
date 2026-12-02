@@ -32,16 +32,19 @@ const TIER: Partial<Record<UserRole, ChatTier>> = {
   HOUSEKEEPING_LAUNDRY: 'frontline',
   HOUSEKEEPING_JANITOR: 'frontline',
   FOOD_SAFETY_TECHNICIAN: 'frontline',
+  SPORT_SUPERVISOR: 'supervisor',
+  SPORT_ATTENDANT: 'frontline',
 };
 
 export function chatTier(role: UserRole): ChatTier | null {
   return TIER[role] ?? null;
 }
 
-function department(role: UserRole): 'HOUSEKEEPING' | 'FOOD_SAFETY' | 'ALL' | null {
+function department(role: UserRole): 'HOUSEKEEPING' | 'FOOD_SAFETY' | 'SPORT_RECREATION' | 'ALL' | null {
   if (role === 'GENERAL_MANAGER' || role === 'ADMIN') return 'ALL';
   if (role === 'HOUSEKEEPER' || role.startsWith('HOUSEKEEPING')) return 'HOUSEKEEPING';
   if (role.startsWith('FOOD_SAFETY')) return 'FOOD_SAFETY';
+  if (role.startsWith('SPORT')) return 'SPORT_RECREATION';
   return null;
 }
 

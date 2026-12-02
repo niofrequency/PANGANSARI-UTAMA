@@ -25,6 +25,9 @@ const people = {
   tech: { uid: 'u-tech', email: 'tech@psu.test', role: 'FOOD_SAFETY_TECHNICIAN', site: 'site-a' },
   tech2: { uid: 'u-tech2', email: 'tech2@psu.test', role: 'FOOD_SAFETY_TECHNICIAN', site: 'site-a' },
   housekeeper: { uid: 'u-hk', email: 'hk@psu.test', role: 'HOUSEKEEPER', site: 'site-a' },
+  sportAtt: { uid: 'u-spa', email: 'spa@psu.test', role: 'SPORT_ATTENDANT', site: 'site-a' },
+  sportAtt2: { uid: 'u-spa2', email: 'spa2@psu.test', role: 'SPORT_ATTENDANT', site: 'site-a' },
+  sportSup: { uid: 'u-sps', email: 'sps@psu.test', role: 'SPORT_SUPERVISOR', site: 'site-a' },
 };
 
 const as = (p) => env.authenticatedContext(p.uid, { email: p.email }).firestore();
@@ -223,6 +226,49 @@ test('reported issues are acknowledged / resolved only by leadhand+ in that depa
   await assertFails(updateDoc(doc(as(people.tech2), 'fieldReports', 'fr-1'), ack));
   await assertFails(updateDoc(doc(as(people.housekeeper), 'fieldReports', 'fr-1'), ack));
   await assertSucceeds(updateDoc(doc(as(people.fsSupervisor), 'fieldReports', 'fr-1'), ack));
+});
+
+// ── Sport & Recreation (Camp Gym Inspection) ───────────────────────
+async function seedGym() {
+  await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'submissions', 'gym-1'), {
+    userId: people.sportAtt.uid, userName: 'att', role: 'SPORT_ATTENDANT', siteId: 'site-a', siteName: 'A',
+    timestamp: '2026-12-01T00:00:00.000Z', type: 'GYM_INSPECTION', status: 'PENDING', items: [], meta: {},
+  }));
+}
+
+test('Sport Supervisor can check or reject a Gym Inspection; other people cannot', async () => {
+  await seedGym();
+  const stamp = { status: 'APPROVED', 'meta.signoff': { checkedBy: { name: 'x' } } };
+  await assertFails(updateDoc(doc(as(people.sportAtt2), 'submissions', 'gym-1'), stamp));
+  await assertFails(updateDoc(doc(as(people.fsSupervisor), 'submissions', 'gym-1'), stamp));
+  await assertFails(updateDoc(doc(as(people.fsManager), 'submissions', 'gym-1'), stamp));
+  await assertSucceeds(updateDoc(doc(as(people.sportSup), 'submissions', 'gym-1'), { status: 'REJECTED', rejectionReason: 'redo' }));
+  await env.withSecurityRulesDisabled((ctx) => updateDoc(doc(ctx.firestore(), 'submissions', 'gym-1'), { status: 'PENDING' }));
+  await assertSucceeds(updateDoc(doc(as(people.sportSup), 'submissions', 'gym-1'), stamp));
+});
+
+test('Sport Supervisor can send back / delete an Attendant inspection; a Food Safety Supervisor cannot', async () => {
+  await seedGym();
+  await assertFails(updateDoc(doc(as(people.fsSupervisor), 'submissions', 'gym-1'), { deletedAt: 'now', deletedBy: 'x' }));
+  await assertSucceeds(updateDoc(doc(as(people.sportSup), 'submissions', 'gym-1'), { deletedAt: 'now', deletedBy: 'x' }));
+});
+
+test('a Sport Attendant can raise action items only from an inspection, only for Sport', async () => {
+  const ca = (by, extra = {}) => ({ createdById: by.uid, assignedToId: people.sportSup.uid, status: 'OPEN', department: 'SPORT_RECREATION', sourceType: 'SUBMISSION', comment: 'x', action: 'y', ...extra });
+  await assertSucceeds(addDoc(collection(as(people.sportAtt), 'correctiveActions'), ca(people.sportAtt)));
+  await assertFails(addDoc(collection(as(people.sportAtt), 'correctiveActions'), ca(people.sportAtt, { sourceType: 'MANUAL' })));
+  await assertFails(addDoc(collection(as(people.sportAtt), 'correctiveActions'), ca(people.sportAtt, { department: 'FOOD_SAFETY' })));
+  // Food Safety frontline can't use the Sport exception.
+  await assertFails(addDoc(collection(as(people.tech), 'correctiveActions'), ca(people.tech)));
+  // Sport Supervisor assigns by hand; a Food Safety Supervisor can't assign into Sport.
+  await assertSucceeds(addDoc(collection(as(people.sportSup), 'correctiveActions'), ca(people.sportSup, { sourceType: 'MANUAL', assignedToId: people.sportAtt.uid })));
+  await assertFails(addDoc(collection(as(people.fsSupervisor), 'correctiveActions'), ca(people.fsSupervisor, { sourceType: 'MANUAL' })));
+});
+
+test('Sport chat: Attendant <-> own Sport Supervisor, not other departments', async () => {
+  await assertSucceeds(addDoc(collection(as(people.sportAtt), 'messages'), msg(people.sportAtt, people.sportSup)));
+  await assertFails(addDoc(collection(as(people.sportAtt), 'messages'), msg(people.sportAtt, people.fsSupervisor)));
+  await assertFails(addDoc(collection(as(people.sportAtt), 'messages'), msg(people.sportAtt, people.sportAtt2)));
 });
 
 // ── chat ───────────────────────────────────────────────────────────

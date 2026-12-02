@@ -27,6 +27,9 @@ interface CorrectiveActionsTabProps {
   // into) both, same exception as everywhere else this shows up
   // (Escalations, Ops Logs, Dashboard).
   isGeneralManager?: boolean;
+  // Sport Attendants only raise action items from a Gym Inspection
+  // non-conformity, never by hand from this tab.
+  canCreate?: boolean;
 }
 
 const STATUS_STYLE: Record<CorrectiveAction['status'], string> = {
@@ -54,7 +57,7 @@ function todayISO(): string {
   return localDateISO();
 }
 
-export function CorrectiveActionsTab({ store, department, isGeneralManager }: CorrectiveActionsTabProps) {
+export function CorrectiveActionsTab({ store, department, isGeneralManager, canCreate = true }: CorrectiveActionsTabProps) {
   const { t } = useTranslation();
   const { currentUser, users, sites, correctiveActions, addCorrectiveAction, verifyCorrectiveAction, reopenCorrectiveAction } = store;
   const [showNew, setShowNew] = useState(false);
@@ -266,13 +269,13 @@ export function CorrectiveActionsTab({ store, department, isGeneralManager }: Co
 
       <div className="flex items-center justify-between px-2">
         <h2 className="text-xl font-bold tracking-tight text-psu-gray">{t('correctiveAction.createdByMeTitle')}</h2>
-        <button
+        {canCreate && <button
           onClick={() => { resetForm(); setShowNew(true); }}
           className="flex items-center gap-1.5 px-4 py-2.5 bg-psu-gray text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-sm active:scale-95 transition-all"
         >
           <Plus size={14} />
           {t('correctiveAction.newButton')}
-        </button>
+        </button>}
       </div>
 
       <ListCard

@@ -53,7 +53,7 @@ export function OpsDashboard({ store, onNavigate, onlySiteId: adminSiteId, onlyD
   onNavigate?: (t: DashTarget) => void;
   // Admin's scope filters (site / department) narrow it further.
   onlySiteId?: string;
-  onlyDept?: 'HOUSEKEEPING' | 'FOOD_SAFETY';
+  onlyDept?: 'HOUSEKEEPING' | 'FOOD_SAFETY' | 'SPORT_RECREATION';
 }) {
   const { t } = useTranslation();
   const { currentUser, submissions, sites, fieldReports, correctiveActions, missedChecks } = store;
@@ -120,7 +120,7 @@ export function OpsDashboard({ store, onNavigate, onlySiteId: adminSiteId, onlyD
 
   const d = useMemo(() => {
     const me = currentUser;
-    const depts = (me?.role === 'ADMIN' ? ['HOUSEKEEPING', 'FOOD_SAFETY'] : reviewDepartments(me?.role) as string[])
+    const depts = (me?.role === 'ADMIN' ? ['HOUSEKEEPING', 'FOOD_SAFETY', 'SPORT_RECREATION'] : reviewDepartments(me?.role) as string[])
       .filter(x => !onlyDept || x === onlyDept);
     const inScope = (siteId: string, dept?: string) => !!me && userCanSeeSite(me, siteId) && (!onlySiteId || siteId === onlySiteId)
       && !!dept && depts.includes(dept);

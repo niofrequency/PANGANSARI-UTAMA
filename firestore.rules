@@ -179,13 +179,18 @@ service cloud.firestore {
       return r == 'ADMIN' ? 6
         : r == 'GENERAL_MANAGER' ? 5
         : r in ['HOUSEKEEPING_MANAGER', 'FOOD_SAFETY_MANAGER'] ? 4
-        : r in ['HOUSEKEEPING_SUPERVISOR', 'FOOD_SAFETY_SUPERVISOR'] ? 3
+        : r in ['HOUSEKEEPING_SUPERVISOR', 'FOOD_SAFETY_SUPERVISOR', 'SPORT_SUPERVISOR'] ? 3
         : r in ['HOUSEKEEPING_LEADHAND', 'FOOD_SAFETY_LEADHAND'] ? 2
         : 1;
     }
+    // HK = Housekeeping, FS = Food Safety, SR = Sport & Recreation.
     function roleDept(r) {
       return r in ['ADMIN', 'GENERAL_MANAGER'] ? 'ALL'
+        : r in ['SPORT_ATTENDANT', 'SPORT_SUPERVISOR'] ? 'SR'
         : (r in ['HOUSEKEEPER', 'HOUSEKEEPING_LAUNDRY', 'HOUSEKEEPING_JANITOR', 'HOUSEKEEPING_LEADHAND', 'HOUSEKEEPING_SUPERVISOR', 'HOUSEKEEPING_MANAGER'] ? 'HK' : 'FS');
+    }
+    function deptCode(d) {
+      return d == 'HOUSEKEEPING' ? 'HK' : (d == 'SPORT_RECREATION' ? 'SR' : 'FS');
     }
     function outranksSubmitter() {
       let me = get(/databases/$(database)/documents/users/$(email())).data;
@@ -225,7 +230,7 @@ service cloud.firestore {
     }
     function coversDept(d) {
       let r = isSuperAdmin() ? 'ADMIN' : get(/databases/$(database)/documents/users/$(email())).data.role;
-      return roleDept(r) == 'ALL' || roleDept(r) == (d == 'HOUSEKEEPING' ? 'HK' : 'FS');
+      return roleDept(r) == 'ALL' || roleDept(r) == deptCode(d);
     }
 
     // ── submissions ─────────────────────────────────────────────────
@@ -342,11 +347,17 @@ service cloud.firestore {
       allow read: if isSignedIn();
 
       // Assigned by an active Supervisor or above, in that department.
+      // Sport & Recreation exception: the Attendant files the Gym
+      // Inspection themselves, so a non-conformity they flag on it may
+      // raise a Sport action item (sourceType SUBMISSION) too.
       allow create: if isSignedIn()
         && request.resource.data.createdById == request.auth.uid
         && request.resource.data.status == 'OPEN'
-        && activeAtLeast(3)
-        && coversDept(request.resource.data.get('department', ''));
+        && coversDept(request.resource.data.get('department', ''))
+        && (activeAtLeast(3)
+          || (request.resource.data.get('department', '') == 'SPORT_RECREATION'
+            && request.resource.data.get('sourceType', '') == 'SUBMISSION'
+            && activeAtLeast(1)));
 
       // Three distinct actions share this collection's update path — see
       // useAppStore.ts's markCorrectiveActionDone/verifyCorrectiveAction/
@@ -391,14 +402,13 @@ service cloud.firestore {
       return r in ['HOUSEKEEPING_MANAGER', 'FOOD_SAFETY_MANAGER', 'GENERAL_MANAGER'];
     }
     function chatIsSupervisor(r) {
-      return r in ['HOUSEKEEPING_SUPERVISOR', 'FOOD_SAFETY_SUPERVISOR', 'HOUSEKEEPING_LEADHAND', 'FOOD_SAFETY_LEADHAND'];
+      return r in ['HOUSEKEEPING_SUPERVISOR', 'FOOD_SAFETY_SUPERVISOR', 'HOUSEKEEPING_LEADHAND', 'FOOD_SAFETY_LEADHAND', 'SPORT_SUPERVISOR'];
     }
     function chatIsFrontline(r) {
-      return r in ['HOUSEKEEPER', 'HOUSEKEEPING_LAUNDRY', 'HOUSEKEEPING_JANITOR', 'FOOD_SAFETY_TECHNICIAN'];
+      return r in ['HOUSEKEEPER', 'HOUSEKEEPING_LAUNDRY', 'HOUSEKEEPING_JANITOR', 'FOOD_SAFETY_TECHNICIAN', 'SPORT_ATTENDANT'];
     }
     function chatDept(r) {
-      return r == 'GENERAL_MANAGER' ? 'ALL'
-        : (r in ['HOUSEKEEPER', 'HOUSEKEEPING_LAUNDRY', 'HOUSEKEEPING_JANITOR', 'HOUSEKEEPING_LEADHAND', 'HOUSEKEEPING_SUPERVISOR', 'HOUSEKEEPING_MANAGER'] ? 'HK' : 'FS');
+      return r == 'GENERAL_MANAGER' ? 'ALL' : roleDept(r);
     }
     function chatSameDept(a, b) {
       return chatDept(a) == 'ALL' || chatDept(b) == 'ALL' || chatDept(a) == chatDept(b);

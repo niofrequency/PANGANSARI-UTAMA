@@ -54,9 +54,11 @@ export function SupervisorPortal({ store, startTab, onDeepLinkHandled }: Supervi
   const chatTab = useChatTab(store);
   useOpenChatSignal(() => setActiveTab('CHAT'));
   useOpenChecksSignal(() => setActiveTab('CHECKS'));
-  useOpenOpsLogsSignal(() => setActiveTab('OPS_LOGS'));
+  // Sport has no Ops Logs tab: its review queue sits on Inspections.
+  useOpenOpsLogsSignal(() => setActiveTab(isSport ? 'INSPECTIONS' : 'OPS_LOGS'));
   useOpenTabSignal('reports', () => setActiveTab('REPORTS'));
   useOpenTabSignal('actions', () => setActiveTab(isLeadhand ? 'OPS_LOGS' : 'ACTIONS'));
+  const inspectionsIcon = useBadgedIcon(ClipboardCheck, isSport ? store.reviewQueueCount : 0);
   const reportsIcon = useBadgedIcon(MessageSquareWarning, store.openReportsCount);
   const actionsIcon = useBadgedIcon(ListTodo, store.actionsToVerifyCount);
   const opsLogsIcon = useBadgedIcon(ListChecks, store.reviewQueueCount);
@@ -93,8 +95,9 @@ export function SupervisorPortal({ store, startTab, onDeepLinkHandled }: Supervi
 
   const tabs = isSport
     ? [
-        { id: 'INSPECTIONS' as const, icon: ClipboardCheck, label: t('inspection.tabTitle') },
-        { id: 'ACTIONS' as const, icon: ListTodo, label: t('correctiveAction.tabTitle') },
+        { id: 'INSPECTIONS' as const, icon: inspectionsIcon, label: t('inspection.tabTitle') },
+        { id: 'ACTIONS' as const, icon: actionsIcon, label: t('correctiveAction.tabTitle') },
+        { id: 'CHAT' as const, icon: chatTab.icon, label: chatTab.label },
       ]
     : [
         { id: 'OPS_LOGS' as const, icon: opsLogsIcon, label: t('ops.tabTitle') },
@@ -146,6 +149,7 @@ export function SupervisorPortal({ store, startTab, onDeepLinkHandled }: Supervi
           // else in it. See opsLogsCatalog.ts's GYM_INSPECTION chain.
           <div className="space-y-8">
             <OpsLogsTab store={store} department="SPORT_RECREATION" tier="supervisor" mode="queueOnly" />
+            <ExportPanel store={store} department="SPORT_RECREATION" />
             <InspectionsTab store={store} department={department} />
           </div>
         ) : (
@@ -174,7 +178,7 @@ export function SupervisorPortal({ store, startTab, onDeepLinkHandled }: Supervi
 
       {activeTab === 'HISTORY' && (
         <div className="space-y-6">
-          <ExportPanel store={store} department={department as 'HOUSEKEEPING' | 'FOOD_SAFETY'} />
+          <ExportPanel store={store} department={department} />
           <OpsLogsTab store={store} department={department} tier="supervisor" mode="historyOnly" />
         </div>
       )}

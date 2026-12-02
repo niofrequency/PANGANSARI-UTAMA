@@ -282,6 +282,15 @@ Staff without mobile data fill forms offline; they sync on reconnect.
 - Needs one online visit after each install/login (to download the app and sign in); reviewing/stamping needs a connection (stamps are checked against the live log).
 - Test: `tests/e2e/offline.spec.ts` — one online visit, then offline: app and never-opened forms load.
 
+### 9.2f Sport & Recreation department (Camp Gym Inspection, from #114)
+Third department beside Housekeeping and Food Safety. Roles `SPORT_ATTENDANT` (files) and `SPORT_SUPERVISOR` (checks); no Leadhand or Manager tier. Form `GYM_INSPECTION` (40 items, C / NC / NA, rating bands), chain `['checkedBy']` → APPROVED. GM sees it read-only. Integration fixed after #114 (it only changed screens):
+- **Rules:** Sport Supervisor ranked 3 (can check / reject / send back / delete Attendant logs, assign and verify action items); new dept code `SR` (`roleDept`, `deptCode`, `coversDept`) so Sport is no longer treated as Food Safety; an Attendant may raise a Sport action item only from an inspection (`sourceType: 'SUBMISSION'`); chat Attendant ↔ Sport Supervisor.
+- **Functions:** `notifyReviewers` knows the Gym chain and pushes Sport Supervisors at the site (`checkerRoles` / `managerRoles` per department); issue reports route the same way; bulk import accepts both Sport roles.
+- **App:** Sport Supervisor queue, badge (Inspections tab) and push link; `reviewDepartments` includes Sport (GM / Admin dashboard too); Attendants load as frontline (own logs, own action items, Sport contacts only — not the whole site); Attendant portal: Inspections, Sent back, Action items (assigned to me + raised by me to verify), Chat, Training; "Edit & resend" from the fix page works from any tab; Sport in the Excel export.
+- **Import mapping:** Sport Attendant I–III / Gym Instructor / Sport Technician → Attendant; Supervisor / Asst. Manager / L/H Instructor at a Sport & Rechall → Supervisor.
+- **Open:** BC and KK Sport & Rechall have no Supervisor — give a 68/72 Supervisor those sites via Site Access, or create a local Supervisor.
+- Tests: `tests/unit/sportRecreation.test.ts`, 4 Sport rules tests, `tests/e2e/sport.spec.ts` (file → NC action item → check; send back → fix).
+
 ### 9.2d Approval-chain audit and fixes (#112)
 - **Crash fixed — Supervisors / Leadhands couldn't open any checklist** (React error #300 "Rendered fewer hooks than expected"): `useBackToClose` in `OpsLogsTab` ran after the early return that opens a form (introduced in #97). Same class of bug in `RestroomForm` (Janitor: four `useState` after the editing-mode return). Both fixed; **ESLint `react-hooks/rules-of-hooks`** now runs in CI (`npm run lint:hooks`, 0 findings) so this can't ship again.
 - **Managers couldn't see logs waiting for their approval:** a Manager's site scope defaulted to their home site (usually an office where no logs are filed). Department Managers now cover **every site in their department** by default, like the GM (`ALWAYS_UNSCOPED_ROLES`); Admin can still narrow them (Personnel → Site Access → Home Site / Custom). Same default applied to push notifications (`coversSite`, `userCoversSite`).

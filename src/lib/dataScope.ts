@@ -17,7 +17,7 @@ import { localDateISO } from '../utils/localDate';
 // Older history is paged in on demand (LoadOlderHistory / dashboard).
 export type Audience = 'frontline' | 'reviewer' | 'office';
 
-const FRONTLINE: UserRole[] = ['HOUSEKEEPER', 'HOUSEKEEPING_LAUNDRY', 'HOUSEKEEPING_JANITOR', 'FOOD_SAFETY_TECHNICIAN'];
+const FRONTLINE: UserRole[] = ['HOUSEKEEPER', 'HOUSEKEEPING_LAUNDRY', 'HOUSEKEEPING_JANITOR', 'FOOD_SAFETY_TECHNICIAN', 'SPORT_ATTENDANT'];
 export const SHARED_SHEET_TYPES = ['TEMP_CONTROL', 'DISHWASH_TEMP', 'MESS_HALL_HYGIENE', 'RESTROOM', 'LAUNDRY_SHOP'];
 
 export function audienceOf(role?: UserRole): Audience {
@@ -68,9 +68,10 @@ export function submissionSlices(user: User, sinceISO: string): QueryConstraint[
 }
 
 // ── users (chat contacts, names, personnel) ─────────────────────────
-function deptOf(role: UserRole): 'HOUSEKEEPING' | 'FOOD_SAFETY' | null {
+function deptOf(role: UserRole): 'HOUSEKEEPING' | 'FOOD_SAFETY' | 'SPORT' | null {
   if (role.startsWith('HOUSEKEEPING') || role === 'HOUSEKEEPER') return 'HOUSEKEEPING';
   if (role.startsWith('FOOD_SAFETY')) return 'FOOD_SAFETY';
+  if (role.startsWith('SPORT')) return 'SPORT';
   return null;
 }
 
@@ -81,11 +82,16 @@ export function userSlices(user: User): QueryConstraint[][] {
   if (!d) return [[]];
   if (a === 'frontline') {
     // Chat: frontline ↔ their Leadhand / Supervisor, and Admin.
+    // (Sport has no Leadhand; Attendants also need their fellow Sport
+    // staff loaded as action-item assignees for a Gym Inspection.)
+    if (d === 'SPORT') return [[where('role', 'in', ['SPORT_ATTENDANT', 'SPORT_SUPERVISOR', 'ADMIN'])]];
     return [[where('role', 'in', [`${d}_LEADHAND`, `${d}_SUPERVISOR`, 'ADMIN'])]];
   }
   const staff: string[] = d === 'HOUSEKEEPING'
     ? ['HOUSEKEEPER', 'HOUSEKEEPING_LAUNDRY', 'HOUSEKEEPING_JANITOR', 'HOUSEKEEPING_LEADHAND', 'HOUSEKEEPING_SUPERVISOR', 'HOUSEKEEPING_MANAGER']
-    : ['FOOD_SAFETY_TECHNICIAN', 'FOOD_SAFETY_LEADHAND', 'FOOD_SAFETY_SUPERVISOR', 'FOOD_SAFETY_MANAGER'];
+    : d === 'SPORT'
+      ? ['SPORT_ATTENDANT', 'SPORT_SUPERVISOR']
+      : ['FOOD_SAFETY_TECHNICIAN', 'FOOD_SAFETY_LEADHAND', 'FOOD_SAFETY_SUPERVISOR', 'FOOD_SAFETY_MANAGER'];
   return [[where('role', 'in', [...staff, 'GENERAL_MANAGER', 'ADMIN'])]];
 }
 
@@ -106,7 +112,9 @@ export function fieldReportSlices(user: User): QueryConstraint[][] {
 }
 
 export function actionSlices(user: User): QueryConstraint[][] {
-  if (audienceOf(user.role) === 'frontline') return [[where('assignedToId', '==', user.id)]];
+  // Frontline: assigned to them, plus any they raised (a Sport Attendant
+  // raises one from a Gym Inspection non-conformity and verifies it).
+  if (audienceOf(user.role) === 'frontline') return [[where('assignedToId', '==', user.id)], [where('createdById', '==', user.id)]];
   return [
     [where('status', 'in', ['OPEN', 'DONE'])],
     [where('createdAt', '>=', daysAgoISO(60))],
