@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useFixEditor } from '../../lib/fixEditors';
 import { ClipboardList, Plus, ChevronRight, ClipboardCheck, Footprints, Users, Pencil, Trash2, Dumbbell } from 'lucide-react';
 import { cn } from '../../utils/cn';
@@ -59,7 +59,9 @@ function departmentOfRole(role: string): 'HOUSEKEEPING' | 'FOOD_SAFETY' | 'SPORT
   return null;
 }
 
-export function InspectionsTab({ store, department }: { store: ReturnType<typeof useAppStore>; department: 'HOUSEKEEPING' | 'FOOD_SAFETY' | 'SPORT_RECREATION' }) {
+// openEditId: a portal that registers its own fix editor (so "Edit &
+// resend" works from any tab) passes the log to open here.
+export function InspectionsTab({ store, department, openEditId, onOpenEditHandled }: { store: ReturnType<typeof useAppStore>; department: 'HOUSEKEEPING' | 'FOOD_SAFETY' | 'SPORT_RECREATION'; openEditId?: { id: string; type: string } | null; onOpenEditHandled?: () => void }) {
   const { t } = useTranslation();
   const { currentUser, users, submissions, addSubmission, addCorrectiveAction, resubmitAfterRejection, sites } = store;
 
@@ -142,7 +144,14 @@ export function InspectionsTab({ store, department }: { store: ReturnType<typeof
   // neither form has editingSubmission wiring, so this only ever matters
   // for the two types that actually go through review.
   const editingSubmission = editingId ? myAudits.find(s => s.id === editingId) : undefined;
-  useFixEditor((s) => s.type === 'GEMBA_WALK' && s.userId === currentUser?.id, (s) => { setEditingId(s.id); setView('NEW_GEMBA'); });
+  useEffect(() => {
+    if (!openEditId) return;
+    setEditingId(openEditId.id);
+    setView(openEditId.type === 'GYM_INSPECTION' ? 'NEW_GYM' : 'NEW_GEMBA');
+    onOpenEditHandled?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openEditId]);
+  useFixEditor((s) => (s.type === 'GEMBA_WALK' || s.type === 'GYM_INSPECTION') && s.userId === currentUser?.id, (s) => { setEditingId(s.id); setView(s.type === 'GYM_INSPECTION' ? 'NEW_GYM' : 'NEW_GEMBA'); });
 
   const commonSubmissionFields = (type: AuditType) => ({
     userId: currentUser!.id,

@@ -13,7 +13,7 @@ import { buildXlsx, toCsv, downloadBytes, Cell } from '../../lib/xlsxWriter';
 import { localDateISO } from '../../utils/localDate';
 
 type Store = ReturnType<typeof useAppStore>;
-type Dept = 'HOUSEKEEPING' | 'FOOD_SAFETY';
+type Dept = 'HOUSEKEEPING' | 'FOOD_SAFETY' | 'SPORT_RECREATION';
 
 // Bulk export of submissions for a date range — what an auditor or client
 // asks for ("all temperature logs for October at Melati"). Two sheets:
@@ -23,7 +23,7 @@ type Dept = 'HOUSEKEEPING' | 'FOOD_SAFETY';
 // day's paper replica; this is the "give me everything" counterpart.
 
 const ALL_TYPES: Submission['type'][] = [
-  ...OPS_LOG_DEFS.map((d) => d.type), 'FOOD_SAFETY', 'HOUSEKEEPING', 'GEMBA_WALK', 'FOOD_SAFETY_INSPECTION', 'DAILY_FOOD_HANDLER',
+  ...OPS_LOG_DEFS.map((d) => d.type), 'FOOD_SAFETY', 'HOUSEKEEPING', 'GEMBA_WALK', 'FOOD_SAFETY_INSPECTION', 'DAILY_FOOD_HANDLER', 'GYM_INSPECTION',
 ];
 
 function localDateTime(iso?: string): { date: string; time: string } {
@@ -110,7 +110,7 @@ export function ExportPanel({ store, department }: { store: Store; department?: 
   const [status, setStatus] = useState('');
 
   if (!currentUser) return null;
-  const types = ALL_TYPES.filter((ty) => !department || departmentOf({ type: ty, role: currentUser.role }) === department || ty === 'GEMBA_WALK');
+  const types = ALL_TYPES.filter((ty) => !department || departmentOf({ type: ty, role: currentUser.role }) === department || (ty === 'GEMBA_WALK' && department !== 'SPORT_RECREATION'));
   const formName = (s: Submission) => { const k = titleKeyForChainType(s.type); return k ? t(k) : s.type; };
 
   const run = async (format: 'xlsx' | 'csv') => {

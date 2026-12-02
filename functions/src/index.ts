@@ -588,7 +588,7 @@ const LOG_LABELS: Record<string, string> = {
   HOUSEKEEPING: "Today's Checklist", FOOD_SAFETY: 'Daily Food Safety Log', TEMP_CONTROL: 'Temperature Control',
   DISHWASH_TEMP: 'Dishwashing Temperature', MESS_HALL_HYGIENE: 'Mess Hall Hygiene', COOKING_SERVICE: 'Cooking & Service',
   HOT_PACKED_MEAL: 'Hot Packed Meal', THAWING: 'Thawing', STAFF_READY: 'Staff Ready', LAUNDRY_SHOP: 'Laundry Shop',
-  RESTROOM: 'Restroom', GEMBA_WALK: 'Gemba Walk',
+  RESTROOM: 'Restroom', GEMBA_WALK: 'Gemba Walk', GYM_INSPECTION: 'Gym Inspection',
 };
 
 async function pushTo(uids: string[], data: Record<string, string>) {
@@ -716,11 +716,21 @@ const CHAINS: Record<string, string[]> = {
   MESS_HALL_HYGIENE: ['checkedBy', 'approvedBy', 'verifiedBy'], COOKING_SERVICE: ['checkedBy', 'approvedBy'],
   HOT_PACKED_MEAL: ['checkedBy', 'approvedBy'], THAWING: ['checkedBy', 'verifiedBy'], STAFF_READY: ['approvedBy', 'verifiedBy'],
   LAUNDRY_SHOP: ['checkedBy', 'approvedBy'], RESTROOM: ['checkedBy', 'approvedBy'], FOOD_SAFETY: ['checkedBy', 'approvedBy'],
-  HOUSEKEEPING: ['checkedBy', 'approvedBy'], GEMBA_WALK: ['approvedBy'],
+  HOUSEKEEPING: ['checkedBy', 'approvedBy'], GEMBA_WALK: ['approvedBy'], GYM_INSPECTION: ['checkedBy'],
 };
 const HK_TYPES = new Set(['HOUSEKEEPING', 'RESTROOM', 'LAUNDRY_SHOP']);
 
-function logDept(s: any): 'HOUSEKEEPING' | 'FOOD_SAFETY' {
+type Dept = 'HOUSEKEEPING' | 'FOOD_SAFETY' | 'SPORT_RECREATION';
+// Who reviews a department's logs / handles its issues. Sport &
+// Recreation has only a Supervisor tier (no Leadhand, no Manager).
+function checkerRoles(dept: string): string[] {
+  return dept === 'SPORT_RECREATION' ? ['SPORT_SUPERVISOR'] : [`${dept}_SUPERVISOR`, `${dept}_LEADHAND`];
+}
+function managerRoles(dept: string): string[] {
+  return dept === 'SPORT_RECREATION' ? [] : [`${dept}_MANAGER`];
+}
+function logDept(s: any): Dept {
+  if (s.type === 'GYM_INSPECTION') return 'SPORT_RECREATION';
   if (s.type === 'GEMBA_WALK') return String(s.role || '').startsWith('HOUSEKEEPING') ? 'HOUSEKEEPING' : 'FOOD_SAFETY';
   return HK_TYPES.has(s.type) ? 'HOUSEKEEPING' : 'FOOD_SAFETY';
 }
@@ -760,8 +770,9 @@ export const notifyReviewers = functionsV1.firestore
     // Supervisor needed — src/lib/logLifecycle.ts tierSteps).
     const filerIsSupervisor = /_SUPERVISOR$|_MANAGER$|^GENERAL_MANAGER$|^ADMIN$/.test(String(after.role || ''));
     const roles = step === 'checkedBy'
-      ? [`${dept}_SUPERVISOR`, `${dept}_LEADHAND`, ...(filerIsSupervisor ? [`${dept}_MANAGER`] : [])]
-      : [`${dept}_MANAGER`];
+      ? [...checkerRoles(dept), ...(filerIsSupervisor ? managerRoles(dept) : [])]
+      : managerRoles(dept);
+    if (!roles.length) return;
     const so = after.meta?.signoff || {};
     const uids = (await usersWithRoles(roles))
       .filter((u) => coversSite(u, after.siteId) && u.uid !== after.userId)
@@ -790,7 +801,7 @@ export const notifyFieldReport = functionsV1.firestore
   .onCreate((snap) => monitored('notifyFieldReport', async () => {
     const r = snap.data() as any;
     if (!r?.department || !r.siteId) return;
-    const roles = [`${r.department}_LEADHAND`, `${r.department}_SUPERVISOR`, `${r.department}_MANAGER`];
+    const roles = [...checkerRoles(r.department), ...managerRoles(r.department)];
     const uids = (await usersWithRoles(roles))
       .filter((u) => coversSite(u, r.siteId) && u.uid !== r.userId)
       .map((u) => u.uid as string);
@@ -835,6 +846,7 @@ export const notifyActionItem = functionsV1.firestore
 const IMPORT_ROLES = new Set([
   'HOUSEKEEPER', 'HOUSEKEEPING_LAUNDRY', 'HOUSEKEEPING_JANITOR', 'HOUSEKEEPING_LEADHAND', 'HOUSEKEEPING_SUPERVISOR', 'HOUSEKEEPING_MANAGER',
   'FOOD_SAFETY_TECHNICIAN', 'FOOD_SAFETY_LEADHAND', 'FOOD_SAFETY_SUPERVISOR', 'FOOD_SAFETY_MANAGER', 'GENERAL_MANAGER',
+  'SPORT_ATTENDANT', 'SPORT_SUPERVISOR',
 ]);
 const PASSWORD_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
 

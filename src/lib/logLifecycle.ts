@@ -97,9 +97,10 @@ export function tierSteps(tier: ReviewTier, s?: Pick<Submission, 'role'>): Signo
 }
 
 export function reviewDepartments(role?: UserRole): OpsDepartment[] {
-  if (role === 'GENERAL_MANAGER') return ['HOUSEKEEPING', 'FOOD_SAFETY'];
+  if (role === 'GENERAL_MANAGER') return ['HOUSEKEEPING', 'FOOD_SAFETY', 'SPORT_RECREATION'];
   if (role?.startsWith('HOUSEKEEPING')) return ['HOUSEKEEPING'];
   if (role?.startsWith('FOOD_SAFETY')) return ['FOOD_SAFETY'];
+  if (role?.startsWith('SPORT')) return ['SPORT_RECREATION'];
   return [];
 }
 
