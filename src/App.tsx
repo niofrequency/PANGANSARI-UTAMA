@@ -15,6 +15,7 @@ const JanitorPortal = lazy(() => import('./components/Portals/JanitorPortal').th
 const SupervisorPortal = lazy(() => import('./components/Portals/SupervisorPortal').then(m => ({ default: m.SupervisorPortal })));
 const ManagerPortal = lazy(() => import('./components/Portals/ManagerPortal').then(m => ({ default: m.ManagerPortal })));
 const TechnicianPortal = lazy(() => import('./components/Portals/TechnicianPortal').then(m => ({ default: m.TechnicianPortal })));
+const SportAttendantPortal = lazy(() => import('./components/Portals/SportAttendantPortal').then(m => ({ default: m.SportAttendantPortal })));
 import { OlderHistoryContext } from './components/LoadOlderHistory';
 const AdminPortal = lazy(() => import('./components/Admin/AdminPortal').then(m => ({ default: m.AdminPortal })));
 import { PWAInstallPrompt } from './components/PWAInstallPrompt';
@@ -168,10 +169,13 @@ export default function App() {
           />
         );
       }
+      case 'SPORT_ATTENDANT':
+        return <SportAttendantPortal store={store} />;
       case 'HOUSEKEEPING_LEADHAND':
       case 'FOOD_SAFETY_LEADHAND':
       case 'HOUSEKEEPING_SUPERVISOR':
-      case 'FOOD_SAFETY_SUPERVISOR': {
+      case 'FOOD_SAFETY_SUPERVISOR':
+      case 'SPORT_SUPERVISOR': {
         // Only a Food Safety Supervisor's own action (ops_logs) ever
         // reaches here — ACTION_ROLE already dropped anything else above.
         const job = pendingJob && pendingJob.action === 'ops_logs' && currentUser.role === 'FOOD_SAFETY_SUPERVISOR' ? pendingJob : null;

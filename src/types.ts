@@ -22,6 +22,14 @@ export type UserRole =
   // HOUSEKEEPING_MANAGER/FOOD_SAFETY_MANAGER which are each scoped to
   // their own department (see ManagerPortal.tsx).
   | 'GENERAL_MANAGER'
+  // Sport & Recreation department (Camp Gym Inspection) — same two-role
+  // shape as Housekeeping/Food Safety's frontline+supervisor pair, just
+  // without its own Manager role: findings roll up to the General
+  // Manager's cross-department Escalations/Inspections view instead (see
+  // ManagerPortal.tsx), since this department has no dedicated Manager
+  // role of its own yet.
+  | 'SPORT_ATTENDANT'
+  | 'SPORT_SUPERVISOR'
   | 'ADMIN';
 
 export interface User {
@@ -120,7 +128,7 @@ export interface Submission {
   siteId: string;
   siteName: string;
   timestamp: string;
-  type: 'HOUSEKEEPING' | 'FOOD_SAFETY' | 'FOOD_SAFETY_INSPECTION' | 'GEMBA_WALK' | 'DAILY_FOOD_HANDLER' | OpsLogType;
+  type: 'HOUSEKEEPING' | 'FOOD_SAFETY' | 'FOOD_SAFETY_INSPECTION' | 'GEMBA_WALK' | 'DAILY_FOOD_HANDLER' | 'GYM_INSPECTION' | OpsLogType;
   status: SubmissionStatus;
   items: {
     id: string;
@@ -301,7 +309,10 @@ export interface Submission {
     // THAWING (UN.00.43)
     thawMethod?: '1' | '2' | '3' | '4';
 
-    // STAFF_READY (Persiapan Diri Karyawan)
+    // STAFF_READY (Persiapan Diri Karyawan) / GYM_INSPECTION — the latter's
+    // source paper form has the exact same "Shift: [] Day [] Night" line,
+    // same two values, so it reuses this field rather than adding a
+    // duplicate.
     shift?: 'day' | 'night';
 
     // LAUNDRY_SHOP (Laundryshop daily list)
@@ -382,7 +393,7 @@ export interface CorrectiveAction {
   // lookup every render.
   siteId: string;
   siteName: string;
-  department: 'HOUSEKEEPING' | 'FOOD_SAFETY';
+  department: 'HOUSEKEEPING' | 'FOOD_SAFETY' | 'SPORT_RECREATION';
   createdAt: string;
   dueDate: string; // ISO date (yyyy-mm-dd) — no time-of-day, matches how due dates are actually set (a day, not a moment)
   status: CorrectiveActionStatus;
@@ -434,7 +445,7 @@ export interface FieldReport {
   role: UserRole;
   siteId: string;
   siteName: string;
-  department: 'HOUSEKEEPING' | 'FOOD_SAFETY';
+  department: 'HOUSEKEEPING' | 'FOOD_SAFETY' | 'SPORT_RECREATION';
   timestamp: string;
   message: string;
   photoUrl?: string;

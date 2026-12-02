@@ -144,8 +144,22 @@ export function ManagerPortal({ store }: { store: ReturnType<typeof useAppStore>
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.98 }}
+            className="space-y-8"
           >
             <InspectionsTab store={store} department="FOOD_SAFETY" />
+            {/* Gym Inspection never reaches a manager-tier queue on its own
+                — it's a single-step Supervisor review, with no Sport
+                Manager role to escalate to (see types.ts's UserRole
+                comment) — so without this, GENERAL_MANAGER would have no
+                visibility into it at all despite otherwise sitting above
+                every department. FOOD_SAFETY_MANAGER doesn't get this: a
+                department Manager still only sees their own department. */}
+            {isGeneralManager && (
+              <div className="space-y-3">
+                <h3 className="text-[10px] font-black text-psu-gray/30 uppercase tracking-[0.2em] px-2">{t('roles.SPORT_SUPERVISOR')}</h3>
+                <InspectionsTab store={store} department="SPORT_RECREATION" />
+              </div>
+            )}
           </motion.div>
         )}
 

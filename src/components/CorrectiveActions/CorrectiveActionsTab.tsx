@@ -22,7 +22,7 @@ import { localDateISO } from '../../utils/localDate';
 
 interface CorrectiveActionsTabProps {
   store: ReturnType<typeof useAppStore>;
-  department: 'HOUSEKEEPING' | 'FOOD_SAFETY';
+  department: 'HOUSEKEEPING' | 'FOOD_SAFETY' | 'SPORT_RECREATION';
   // GENERAL_MANAGER sits above both departments — sees (and can assign
   // into) both, same exception as everywhere else this shows up
   // (Escalations, Ops Logs, Dashboard).
@@ -35,9 +35,10 @@ const STATUS_STYLE: Record<CorrectiveAction['status'], string> = {
   VERIFIED: 'bg-psu-green/10 text-psu-green',
 };
 
-function departmentOfRole(role: UserRole): 'HOUSEKEEPING' | 'FOOD_SAFETY' | null {
+function departmentOfRole(role: UserRole): 'HOUSEKEEPING' | 'FOOD_SAFETY' | 'SPORT_RECREATION' | null {
   if (role.startsWith('HOUSEKEEPING')) return 'HOUSEKEEPING';
   if (role.startsWith('FOOD_SAFETY')) return 'FOOD_SAFETY';
+  if (role.startsWith('SPORT')) return 'SPORT_RECREATION';
   return null;
 }
 

@@ -44,7 +44,13 @@ export function SupervisorPortal({ store, startTab, onDeepLinkHandled }: Supervi
   // Leadhands share this portal for the "Checked by" step but don't do
   // inspections, action items or warnings — those stay with Supervisors.
   const isLeadhand = currentUser?.role === 'HOUSEKEEPING_LEADHAND' || currentUser?.role === 'FOOD_SAFETY_LEADHAND';
-  const [activeTab, setActiveTab] = useState<'OPS_LOGS' | 'DASHBOARD' | 'HISTORY' | 'REPORTS' | 'ACTIONS' | 'INSPECTIONS' | 'CHAT' | 'CHECKS'>(startTab ?? 'OPS_LOGS');
+  // Sport & Recreation has no Ops Log form of its own and no "something's
+  // broken" Field Reports wiring yet — just Gym Inspection (Inspections
+  // tab) and the Corrective Actions it can spawn on a non-conformity, so
+  // its tab set is trimmed to those two instead of the full set below.
+  const isSport = currentUser?.role === 'SPORT_SUPERVISOR';
+  const department = isSport ? 'SPORT_RECREATION' as const : isFoodSafety ? 'FOOD_SAFETY' as const : 'HOUSEKEEPING' as const;
+  const [activeTab, setActiveTab] = useState<'OPS_LOGS' | 'DASHBOARD' | 'HISTORY' | 'REPORTS' | 'ACTIONS' | 'INSPECTIONS' | 'CHAT' | 'CHECKS'>(startTab ?? (isSport ? 'INSPECTIONS' : 'OPS_LOGS'));
   const chatTab = useChatTab(store);
   useOpenChatSignal(() => setActiveTab('CHAT'));
   useOpenChecksSignal(() => setActiveTab('CHECKS'));
@@ -54,7 +60,6 @@ export function SupervisorPortal({ store, startTab, onDeepLinkHandled }: Supervi
   const reportsIcon = useBadgedIcon(MessageSquareWarning, store.openReportsCount);
   const actionsIcon = useBadgedIcon(ListTodo, store.actionsToVerifyCount);
   const opsLogsIcon = useBadgedIcon(ListChecks, store.reviewQueueCount);
-  const department = isFoodSafety ? 'FOOD_SAFETY' as const : 'HOUSEKEEPING' as const;
   const [showWarningDialog, setShowWarningDialog] = useState(false);
   const [warningData, setWarningData] = useState({ userId: '', reason: '', severity: 'LOW' as any });
 
@@ -86,20 +91,25 @@ export function SupervisorPortal({ store, startTab, onDeepLinkHandled }: Supervi
     setWarningData({ userId: '', reason: '', severity: 'LOW' });
   };
 
-  const tabs = [
-    { id: 'OPS_LOGS' as const, icon: opsLogsIcon, label: t('ops.tabTitle') },
-    { id: 'DASHBOARD' as const, icon: LayoutDashboard, label: t('dash.tab') },
-    { id: 'HISTORY' as const, icon: History, label: t('ops.historySectionTitle') },
-    { id: 'CHECKS' as const, icon: AlarmClock, label: t('checks.tabTitle') },
-    { id: 'REPORTS' as const, icon: reportsIcon, label: t('fieldReport.tabTitle') },
-    ...(isLeadhand ? [] : [
-      { id: 'ACTIONS' as const, icon: actionsIcon, label: t('correctiveAction.tabTitle') },
-      // Housekeeping Supervisor gets this too now, restricted to Gemba
-      // Walk's Section A only — see InspectionsTab.tsx.
-      { id: 'INSPECTIONS' as const, icon: ClipboardCheck, label: t('inspection.tabTitle') },
-    ]),
-    { id: 'CHAT' as const, icon: chatTab.icon, label: chatTab.label },
-  ];
+  const tabs = isSport
+    ? [
+        { id: 'INSPECTIONS' as const, icon: ClipboardCheck, label: t('inspection.tabTitle') },
+        { id: 'ACTIONS' as const, icon: ListTodo, label: t('correctiveAction.tabTitle') },
+      ]
+    : [
+        { id: 'OPS_LOGS' as const, icon: opsLogsIcon, label: t('ops.tabTitle') },
+        { id: 'DASHBOARD' as const, icon: LayoutDashboard, label: t('dash.tab') },
+        { id: 'HISTORY' as const, icon: History, label: t('ops.historySectionTitle') },
+        { id: 'CHECKS' as const, icon: AlarmClock, label: t('checks.tabTitle') },
+        { id: 'REPORTS' as const, icon: reportsIcon, label: t('fieldReport.tabTitle') },
+        ...(isLeadhand ? [] : [
+          { id: 'ACTIONS' as const, icon: actionsIcon, label: t('correctiveAction.tabTitle') },
+          // Housekeeping Supervisor gets this too now, restricted to Gemba
+          // Walk's Section A only — see InspectionsTab.tsx.
+          { id: 'INSPECTIONS' as const, icon: ClipboardCheck, label: t('inspection.tabTitle') },
+        ]),
+        { id: 'CHAT' as const, icon: chatTab.icon, label: chatTab.label },
+      ];
   const activeTabLabel = tabs.find(tab => tab.id === activeTab)?.label ?? '';
 
   return (
@@ -126,7 +136,21 @@ export function SupervisorPortal({ store, startTab, onDeepLinkHandled }: Supervi
 
       <DesktopShell navItems={tabs} activeId={activeTab} onNav={(id) => setActiveTab(id as any)} title={activeTabLabel}>
       {activeTab === 'INSPECTIONS' && !isLeadhand && (
-        <InspectionsTab store={store} department={isFoodSafety ? 'FOOD_SAFETY' : 'HOUSEKEEPING'} />
+        isSport ? (
+          // Sport has no fillable Ops Log form and no Sport Manager tier
+          // to escalate to (see this file's header comment), so Gym
+          // Inspection's one-step "Supervisor reviews" chain is stamped
+          // right here — stacked above the Attendant/Supervisor's own
+          // Inspections browse-and-fill list — instead of under a
+          // separate "Ops Logs" tab that would otherwise have nothing
+          // else in it. See opsLogsCatalog.ts's GYM_INSPECTION chain.
+          <div className="space-y-8">
+            <OpsLogsTab store={store} department="SPORT_RECREATION" tier="supervisor" mode="queueOnly" />
+            <InspectionsTab store={store} department={department} />
+          </div>
+        ) : (
+          <InspectionsTab store={store} department={department} />
+        )
       )}
 
       {activeTab === 'DASHBOARD' && (
@@ -136,28 +160,33 @@ export function SupervisorPortal({ store, startTab, onDeepLinkHandled }: Supervi
 
       {activeTab === 'OPS_LOGS' && (
         <div className="space-y-6">
-          <MissedChecksBanner store={store} department={department} onOpen={() => setActiveTab('CHECKS')} />
+          {/* Sport has no scheduled-check (OPS_LOG_DEFS) forms at all, so
+              its tabs array above never includes OPS_LOGS/HISTORY/CHECKS —
+              this branch is unreachable for a Sport Supervisor, hence the
+              narrower cast these three Missed-Checks/Export components
+              still expect. */}
+          <MissedChecksBanner store={store} department={department as 'HOUSEKEEPING' | 'FOOD_SAFETY'} onOpen={() => setActiveTab('CHECKS')} />
           <OpsLogsTab store={store} department={department} tier="supervisor" mode="queueOnly" />
         </div>
       )}
 
-      {activeTab === 'CHECKS' && <ChecksTab store={store} department={department} canEdit={false} />}
+      {activeTab === 'CHECKS' && <ChecksTab store={store} department={department as 'HOUSEKEEPING' | 'FOOD_SAFETY'} canEdit={false} />}
 
       {activeTab === 'HISTORY' && (
         <div className="space-y-6">
-          <ExportPanel store={store} department={department} />
+          <ExportPanel store={store} department={department as 'HOUSEKEEPING' | 'FOOD_SAFETY'} />
           <OpsLogsTab store={store} department={department} tier="supervisor" mode="historyOnly" />
         </div>
       )}
 
       {activeTab === 'REPORTS' && (
-        <FieldReportsTab store={store} department={isFoodSafety ? 'FOOD_SAFETY' : 'HOUSEKEEPING'} />
+        <FieldReportsTab store={store} department={department} />
       )}
 
       {activeTab === 'CHAT' && <ChatTab store={store} />}
 
       {activeTab === 'ACTIONS' && !isLeadhand && (
-        <CorrectiveActionsTab store={store} department={isFoodSafety ? 'FOOD_SAFETY' : 'HOUSEKEEPING'} />
+        <CorrectiveActionsTab store={store} department={department} />
       )}
 
       {/* Not tied to any one tab — a Food Safety Supervisor can flag a

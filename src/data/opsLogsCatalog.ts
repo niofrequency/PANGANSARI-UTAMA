@@ -18,10 +18,11 @@ export type SignoffStep = 'checkedBy' | 'approvedBy' | 'verifiedBy';
 // of a plain Approve/Reject click — the 7 Ops Log types, plus the 3 types
 // that used to be reviewed through the separate "Escalations" system
 // (Technician's daily Food Safety log, Housekeeper's Room Cleaning, and
-// Gemba Walk). Escalations and Ops Logs are now the same mechanism: every
-// submission has a chain, some chains are just one step long. See
-// SupervisorPortal.tsx / ManagerPortal.tsx's shared review queue.
-export type SignoffChainType = OpsLogType | 'HOUSEKEEPING' | 'FOOD_SAFETY' | 'GEMBA_WALK';
+// Gemba Walk), plus Gym Inspection. Escalations and Ops Logs are now the
+// same mechanism: every submission has a chain, some chains are just one
+// step long. See SupervisorPortal.tsx / ManagerPortal.tsx's shared review
+// queue.
+export type SignoffChainType = OpsLogType | 'HOUSEKEEPING' | 'FOOD_SAFETY' | 'GEMBA_WALK' | 'GYM_INSPECTION';
 
 // Which named stamps a form's paper sign-off chain uses, in order.
 // draftedBy is always set automatically at submit time (the logged-in
@@ -51,9 +52,14 @@ export const SIGNOFF_CHAINS: Record<SignoffChainType, SignoffStep[]> = {
   // separate "checked" step — it goes straight to their Manager/Assistant
   // Manager for approval. See InspectionsTab.tsx.
   GEMBA_WALK: ['approvedBy'],
+  // Gym Inspection: the Attendant files it, the Supervisor reviews it —
+  // there's no Sport Manager role to escalate a further step to (see
+  // types.ts's UserRole comment), so this chain is exactly one step,
+  // reviewed at the 'supervisor' tier (see OpsLogsTab.tsx's queue filter).
+  GYM_INSPECTION: ['checkedBy'],
 };
 
-export type OpsDepartment = 'HOUSEKEEPING' | 'FOOD_SAFETY';
+export type OpsDepartment = 'HOUSEKEEPING' | 'FOOD_SAFETY' | 'SPORT_RECREATION';
 
 export interface OpsLogDef {
   type: OpsLogType;
@@ -131,12 +137,13 @@ export function opsLogDef(type: OpsLogType): OpsLogDef {
 // through Ops Logs' own picker, so these have no fillerRoles/form
 // component the way OPS_LOG_DEFS entries do; this just tells the review
 // queue what to display for them.
-export type ReviewOnlyType = 'HOUSEKEEPING' | 'FOOD_SAFETY' | 'GEMBA_WALK';
+export type ReviewOnlyType = 'HOUSEKEEPING' | 'FOOD_SAFETY' | 'GEMBA_WALK' | 'GYM_INSPECTION';
 
 export const REVIEW_ONLY_TITLE_KEY: Record<ReviewOnlyType, string> = {
   FOOD_SAFETY: 'technician.dailyLogTitle',
   HOUSEKEEPING: 'housekeeper.today',
   GEMBA_WALK: 'inspection.pickerGemba',
+  GYM_INSPECTION: 'inspection.pickerGym',
 };
 
 // Gemba Walk is the one type that belongs to either department depending
@@ -160,6 +167,7 @@ export function titleKeyForChainType(type: Submission['type']): string | undefin
 // queue at all.
 export function departmentOf(s: Pick<Submission, 'type' | 'role'>): OpsDepartment | undefined {
   if (s.type === 'GEMBA_WALK') return HOUSEKEEPING_GEMBA_ROLES.includes(s.role) ? 'HOUSEKEEPING' : 'FOOD_SAFETY';
+  if (s.type === 'GYM_INSPECTION') return 'SPORT_RECREATION';
   if (s.type === 'HOUSEKEEPING' || s.type === 'FOOD_SAFETY') return s.type;
   return OPS_LOG_DEFS.find(d => d.type === s.type)?.department;
 }

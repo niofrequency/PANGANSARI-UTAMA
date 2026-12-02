@@ -188,6 +188,8 @@ export const ROLE_TITLE: Record<UserRole, string> = {
   HOUSEKEEPING_LAUNDRY: 'Laundry',
   HOUSEKEEPING_JANITOR: 'Janitor',
   FOOD_SAFETY_TECHNICIAN: 'Food Safety Technician',
+  SPORT_SUPERVISOR: 'Sport Supervisor',
+  SPORT_ATTENDANT: 'Sport Attendant',
 };
 
 export function StampMark({ step, stamp, small = false }: { step: SignStep; stamp?: StampData; small?: boolean }) {
