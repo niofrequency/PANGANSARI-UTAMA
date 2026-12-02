@@ -14,7 +14,7 @@ interface ReportIssueButtonProps {
   // against that site, not necessarily their Home Site.
   siteId: string;
   siteName: string;
-  department: 'HOUSEKEEPING' | 'FOOD_SAFETY';
+  department: 'HOUSEKEEPING' | 'FOOD_SAFETY' | 'SPORT_RECREATION';
   className?: string;
 }
 
