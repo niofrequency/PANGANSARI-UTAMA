@@ -109,3 +109,26 @@ test('admin drops an employee list on the Import box and sees the Sport roles', 
   await expect(page.locator('text=Sport Supervisor >> visible=true').first()).toBeVisible();
   noErrors();
 });
+
+test('import updates the role of supervisors already in the app as Housekeeping', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'admin import runs once');
+  const noErrors = failOnPageErrors(page);
+  const admin = U('adm', 'Ada', 'Admin', 'ADMIN', 'site-townsite', { assignedSites: 'ALL' });
+  const old = U('jw', 'Jerry', 'Wawoh', 'HOUSEKEEPING_SUPERVISOR', 'loc-68-sport-rechall', { staffCode: '265113' });
+  await seed(page, { users: [admin, old], as: admin });
+  await page.locator('nav button[title="Import"]').first().click();
+  const csv = 'NO,NO. ID,NAMA,LOKASI KERJA,JABATAN\n1,265113,JERRY WAWOH,68 SPORT & RECHALL,SUPERVISOR\n';
+  const dt = await page.evaluateHandle((text) => {
+    const d = new DataTransfer();
+    d.items.add(new File([text], 'sup.csv', { type: 'text/csv' }));
+    return d;
+  }, csv);
+  await page.getByTestId('import-drop').dispatchEvent('drop', { dataTransfer: dt });
+  const card = page.getByTestId('role-updates');
+  await expect(card).toContainText('Jerry Wawoh');
+  await card.getByRole('button', { name: /Update roles \(1\)/ }).click();
+  await expect(card).toContainText('Roles updated: 1');
+  const role = await page.evaluate(() => JSON.parse(localStorage.getItem('psu_users_v4') || '[]').find((u: { id: string }) => u.id === 'jw')?.role);
+  expect(role).toBe('SPORT_SUPERVISOR');
+  noErrors();
+});
