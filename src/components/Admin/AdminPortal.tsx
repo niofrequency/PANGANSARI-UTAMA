@@ -59,18 +59,23 @@ export function AdminPortal({ store }: { store: ReturnType<typeof useAppStore> }
   // viewer's own site/department); these two filters just let the Admin
   // narrow that down instead of always scrolling through everything.
   const [scopeSite, setScopeSite] = useState<'ALL' | string>('ALL');
-  const [scopeDept, setScopeDept] = useState<'ALL' | 'HOUSEKEEPING' | 'FOOD_SAFETY'>('ALL');
+  const [scopeDept, setScopeDept] = useState<'ALL' | 'HOUSEKEEPING' | 'FOOD_SAFETY' | 'SPORT_RECREATION'>('ALL');
 
-  const departmentOfSubmissionType = (type: Submission['type']): 'HOUSEKEEPING' | 'FOOD_SAFETY' =>
-    type === 'HOUSEKEEPING' ? 'HOUSEKEEPING' : 'FOOD_SAFETY';
+  // GYM_INSPECTION gets its own explicit branch rather than falling into
+  // the HOUSEKEEPING/FOOD_SAFETY binary below it — everything else here
+  // keeps its existing (admittedly crude: Gemba Walk's role-based dual
+  // department isn't accounted for either) type-only guess, unchanged.
+  const departmentOfSubmissionType = (type: Submission['type']): 'HOUSEKEEPING' | 'FOOD_SAFETY' | 'SPORT_RECREATION' =>
+    type === 'HOUSEKEEPING' ? 'HOUSEKEEPING' : type === 'GYM_INSPECTION' ? 'SPORT_RECREATION' : 'FOOD_SAFETY';
 
   // GENERAL_MANAGER and ADMIN sit above both departments rather than
   // inside one — a warning tied to one of them (shouldn't normally
   // happen, but nothing stops it structurally) never matches a specific
   // department filter.
-  const departmentOfRole = (role: UserRole): 'HOUSEKEEPING' | 'FOOD_SAFETY' | null => {
+  const departmentOfRole = (role: UserRole): 'HOUSEKEEPING' | 'FOOD_SAFETY' | 'SPORT_RECREATION' | null => {
     if (role.startsWith('HOUSEKEEPING')) return 'HOUSEKEEPING';
     if (role.startsWith('FOOD_SAFETY')) return 'FOOD_SAFETY';
+    if (role.startsWith('SPORT')) return 'SPORT_RECREATION';
     return null;
   };
 
@@ -136,6 +141,7 @@ export function AdminPortal({ store }: { store: ReturnType<typeof useAppStore> }
         <option value="ALL">{t('admin.filterAllDepartments')}</option>
         <option value="HOUSEKEEPING">{t('admin.filterDeptHousekeeping')}</option>
         <option value="FOOD_SAFETY">{t('admin.filterDeptFoodSafety')}</option>
+        <option value="SPORT_RECREATION">{t('admin.filterDeptSportRecreation')}</option>
       </select>
     </div>
   );

@@ -16,7 +16,7 @@ interface FieldReportsTabProps {
   // Same site+department scoping as the Supervisor's Queue tab — a
   // Housekeeping Supervisor sees Housekeeper/Janitor/Laundry reports, a
   // Food Safety Supervisor sees Technician reports.
-  department: 'HOUSEKEEPING' | 'FOOD_SAFETY';
+  department: 'HOUSEKEEPING' | 'FOOD_SAFETY' | 'SPORT_RECREATION';
 }
 
 const STATUS_STYLE: Record<FieldReport['status'], string> = {
