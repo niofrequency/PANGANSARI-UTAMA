@@ -5,7 +5,7 @@ import { useAppStore } from '../../store/useAppStore';
 import { useTranslation } from '../../i18n/LanguageContext';
 import { functions, isFirebaseConfigured } from '../../lib/firebase';
 import { readSpreadsheet } from '../../lib/spreadsheetReader';
-import { extractEmployees, planImport, credentialsCsv, PlannedRow, SkipReason } from '../../lib/employeeImport';
+import { extractEmployees, planImport, credentialsCsv, roleUpdatesFor, PlannedRow, SkipReason } from '../../lib/employeeImport';
 import { User, UserRole } from '../../types';
 import { cn } from '../../utils/cn';
 import { localDateISO } from '../../utils/localDate';
@@ -23,7 +23,7 @@ const BATCH = 100;
 // bulkImportStaff in functions/src/index.ts for the server side.
 export function ImportStaffPanel({ store }: { store: Store }) {
   const { t } = useTranslation();
-  const { users, sites, addUser } = store;
+  const { users, sites, addUser, updateUserRole } = store;
   const [fileName, setFileName] = useState('');
   const [plan, setPlan] = useState<PlannedRow[] | null>(null);
   const [error, setError] = useState('');
@@ -35,9 +35,15 @@ export function ImportStaffPanel({ store }: { store: Store }) {
 
   const siteName = (id?: string) => sites.find(s => s.id === id)?.name || id || '';
   const toImport = useMemo(() => (plan || []).filter(p => !p.skip), [plan]);
+  const roleUpdates = useMemo(() => roleUpdatesFor(plan || [], users), [plan, users]);
+  const [rolesUpdated, setRolesUpdated] = useState(0);
+  const applyRoleUpdates = () => {
+    for (const u of roleUpdates) updateUserRole(u.userId, u.to);
+    setRolesUpdated(roleUpdates.length);
+  };
 
   const onFile = async (file: File) => {
-    setError(''); setPlan(null); setResults(null); setFileName(file.name);
+    setError(''); setPlan(null); setResults(null); setRolesUpdated(0); setFileName(file.name);
     try {
       const sheets = await readSpreadsheet(file);
       const rows = extractEmployees(sheets);
@@ -174,6 +180,30 @@ export function ImportStaffPanel({ store }: { store: Store }) {
               </div>
             ))}
           </div>
+
+          {(roleUpdates.length > 0 || rolesUpdated > 0) && (
+            <div className="card space-y-3" data-testid="role-updates">
+              <p className="text-[10px] font-black text-psu-gray/40 uppercase tracking-widest">{t('import.roleUpdatesTitle')}</p>
+              {rolesUpdated > 0 ? (
+                <p className="flex items-center gap-2 text-sm font-bold text-psu-green"><CheckCircle2 size={16} /> {t('import.roleUpdatesDone', { count: rolesUpdated })}</p>
+              ) : (
+                <>
+                  <p className="text-[11px] text-psu-gray/50">{t('import.roleUpdatesHint')}</p>
+                  <div className="text-xs divide-y divide-psu-gray/5">
+                    {roleUpdates.map(u => (
+                      <div key={u.userId} className="flex flex-wrap justify-between gap-2 py-1.5">
+                        <span className="text-psu-gray font-medium">{u.name} <span className="font-mono text-psu-gray/40">{u.staffId}</span></span>
+                        <span className="text-psu-gray/60">{t(`rolesShort.${u.from}`)} → <b className="text-psu-gray">{t(`rolesShort.${u.to}`)}</b></span>
+                      </div>
+                    ))}
+                  </div>
+                  <button onClick={applyRoleUpdates} className="w-full py-3 rounded-2xl bg-psu-blue text-white font-black text-[11px] uppercase tracking-widest">
+                    {t('import.roleUpdatesButton', { count: roleUpdates.length })}
+                  </button>
+                </>
+              )}
+            </div>
+          )}
 
           {plan.length - toImport.length > 0 && (
             <div className="card space-y-2">

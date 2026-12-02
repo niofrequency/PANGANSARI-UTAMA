@@ -66,3 +66,28 @@ describe('Sport & Recreation', () => {
     expect(roleFor('Camp Attendant', camp)).toBe('HOUSEKEEPER');
   });
 });
+
+describe('import: people already in the app', () => {
+  it('offers a role update when the HR title now maps to a Sport role', async () => {
+    const { planImport, roleUpdatesFor } = await import('../../src/lib/employeeImport');
+    const { SITES } = await import('../../src/data/mockData');
+    const rows = [
+      { staffId: '265113', name: 'JERRY', locationText: '68 SPORT & RECHALL', title: 'SUPERVISOR' },
+      { staffId: '815361', name: 'SAUL', locationText: '68 SPORT & RECHALL', title: 'ASST. MANAGER' },
+      { staffId: '900009', name: 'SAME', locationText: '68 SPORT & RECHALL', title: 'SUPERVISOR' },
+      { staffId: '900010', name: 'BOSS', locationText: '68 SPORT & RECHALL', title: 'SUPERVISOR' },
+    ];
+    const plan = planImport(rows, SITES, new Set(['265113', '815361', '900009', '900010']));
+    expect(plan.every(p => p.skip === 'exists')).toBe(true);
+    const users = [
+      { id: 'a', name: 'Jerry', role: 'HOUSEKEEPING_SUPERVISOR' as const, staffCode: '265113' },
+      { id: 'b', name: 'Saul', role: 'HOUSEKEEPING_MANAGER' as const, staffCode: '815361' },
+      { id: 'c', name: 'Same', role: 'SPORT_SUPERVISOR' as const, staffCode: '900009' },
+      { id: 'd', name: 'Boss', role: 'ADMIN' as const, staffCode: '900010' },
+    ];
+    expect(roleUpdatesFor(plan, users).map(u => [u.userId, u.from, u.to])).toEqual([
+      ['a', 'HOUSEKEEPING_SUPERVISOR', 'SPORT_SUPERVISOR'],
+      ['b', 'HOUSEKEEPING_MANAGER', 'SPORT_SUPERVISOR'],
+    ]);
+  });
+});

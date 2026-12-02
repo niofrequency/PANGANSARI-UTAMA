@@ -143,13 +143,33 @@ export function planImport(rows: EmployeeRow[], sites: Site[], existingStaffCode
     if (!/^[A-Z0-9]{3,12}$/.test(r.staffId)) return { ...r, skip: 'bad-id' as const };
     if (seen.has(r.staffId)) return { ...r, skip: 'duplicate-id' as const };
     seen.add(r.staffId);
-    if (existingStaffCodes.has(r.staffId)) return { ...r, skip: 'exists' as const };
     const site = matchSite(r.locationText, sites);
+    const role = site ? roleFor(r.title, site) : undefined;
+    // Already in the app: skipped, but keep the role the HR title maps to
+    // now, so a role that changed since (e.g. Sport roles added later) can
+    // be offered as an update — see roleUpdatesFor.
+    if (existingStaffCodes.has(r.staffId)) return { ...r, siteId: site?.id, role, skip: 'exists' as const };
     if (!site) return { ...r, skip: 'unknown-location' as const };
-    const role = roleFor(r.title, site);
     if (!role) return { ...r, siteId: site.id, skip: 'no-role' as const };
     return { ...r, siteId: site.id, role };
   });
+}
+
+// People already in the app whose role differs from what their HR job
+// title maps to now — e.g. Sport Supervisors imported as Housekeeping
+// Supervisors before the Sport roles existed. The Admin reviews the list
+// and applies it; Admin accounts are never changed this way.
+export interface RoleUpdate { userId: string; staffId: string; name: string; from: UserRole; to: UserRole }
+export function roleUpdatesFor(plan: PlannedRow[], users: { id: string; name: string; role: UserRole; staffCode?: string }[]): RoleUpdate[] {
+  const byCode = new Map(users.filter(u => u.staffCode).map(u => [u.staffCode!.toUpperCase(), u] as const));
+  const out: RoleUpdate[] = [];
+  for (const p of plan) {
+    if (p.skip !== 'exists' || !p.role) continue;
+    const u = byCode.get(p.staffId);
+    if (!u || u.role === p.role || u.role === 'ADMIN') continue;
+    out.push({ userId: u.id, staffId: p.staffId, name: u.name, from: u.role, to: p.role });
+  }
+  return out;
 }
 
 // Credentials sheet for the Admin to hand out — CSV that opens in Excel.
