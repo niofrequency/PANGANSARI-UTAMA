@@ -91,3 +91,15 @@ describe('import: people already in the app', () => {
     ]);
   });
 });
+
+describe('stale release detection', () => {
+  it('recognises a missing code file from an older release', async () => {
+    const { isStaleBuildError } = await import('../../src/lib/staleBuild');
+    expect(isStaleBuildError(new TypeError("'text/html' is not a valid JavaScript MIME type.")))
+      .toBe(true);
+    expect(isStaleBuildError(new TypeError('Failed to fetch dynamically imported module: https://x/assets/SupervisorPortal-D7v.js'))).toBe(true);
+    expect(isStaleBuildError(new Error('Importing a module script failed.'))).toBe(true);
+    expect(isStaleBuildError(new Error('Missing or insufficient permissions.'))).toBe(false);
+    expect(isStaleBuildError(new TypeError("undefined is not an object (evaluating 't.filter')"))).toBe(false);
+  });
+});

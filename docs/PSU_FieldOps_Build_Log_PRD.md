@@ -4,7 +4,8 @@
 **Repo:** `niofrequency/PANGANSARI-UTAMA` · **Live:** https://pangansari-utama.vercel.app · **Firebase project:** `pangansari-utama`
 **Covers:** the work merged in PRs #79 – #97 (13 – 16 November 2026), plus the state of the system a follow-up session needs to know about.
 **Workstreams so far:** features & roles (#79–#91), storage, monitoring & reporting (#93–#96, see §9.2a), chain of command for logs (#97, see §3.3), paper-form review with stamps and e-signatures (#99 – #100, see §3.4).
-**Last updated:** 16 November 2026.
+**Later workstreams:** work offline (#113, §9.2e), Sport & Recreation department / Camp Gym Inspection (#113–#116, §9.2f), import drag-and-drop and role updates (#115–#116, §3.2), error log review (§9.2g).
+**Last updated:** 8 December 2026.
 
 ---
 
@@ -38,6 +39,8 @@ State lives in one hook, `useAppStore` (`src/store/useAppStore.ts`): live Firest
 | Supervisor | `HOUSEKEEPING_SUPERVISOR` | `FOOD_SAFETY_SUPERVISOR` | `Portals/SupervisorPortal.tsx` |
 | **Leadhand** (new) | `HOUSEKEEPING_LEADHAND` | `FOOD_SAFETY_LEADHAND` | `SupervisorPortal` (Checked-by only; no Inspections / Actions / Warnings) |
 | Frontline | `HOUSEKEEPER` (Room Cleaning), `HOUSEKEEPING_JANITOR` (Restroom), `HOUSEKEEPING_LAUNDRY` (Laundryshop) | `FOOD_SAFETY_TECHNICIAN` (kitchen staff) | Technician / Housekeeper / Janitor / LaundryStaff portals |
+
+**Sport & Recreation** (third department, #113): `SPORT_ATTENDANT` (frontline, files the Camp Gym Inspection, `Portals/SportAttendantPortal.tsx`) and `SPORT_SUPERVISOR` (rank 3, checks it, `SupervisorPortal` with Inspections / Action items / Chat). No Leadhand or Manager tier; the GM sees Sport read-only. Gym Inspection chain: Checked → APPROVED. See §9.2f.
 
 Sign-off chain per form: `SIGNOFF_CHAINS` in `src/data/opsLogsCatalog.ts` — frontline fills → Leadhand/Supervisor **Checked by** → Manager **Approved / Verified by**. Since #97 **every chain ends with a Manager step**:
 
@@ -89,6 +92,11 @@ Chain of command (rank) for returning and deleting logs: Admin 6 › General Man
 | #99 | **Review on the paper form**: the review page shows the filled-in PSU paper sheet (the Print layout) instead of answer cards, for every form, at every level. See §3.4. | `OpsLogs/SubmissionDetailPage.tsx` |
 | #100 | **Stamps, e-signatures and a better viewer**: a rubber stamp (step, job title, name, date) on the sheet's signature line for every reviewer; optional e-signature when stamping; zoom / pinch / full-screen / rotate viewer for phone and desktop. See §3.4. | `OpsLogs/PaperViewer.tsx`, `OpsLogs/SignatureStampDialog.tsx`, `OpsLogs/print/*`, `store/useAppStore.ts` |
 
+| #113 | **Work offline** (whole app cached after one online visit, no duplicate logs on reconnect — §9.2e); **Gemba Walk A-1** wording adds plastic curtains; **Sport & Recreation** department wired end-to-end (rules, notifications, portals, import — §9.2f). Supersedes #114. | `public/sw.js`, `vite.config.ts`, `data/gembaWalkData.ts`, `firestore.rules`, `functions/src/index.ts` |
+| #115 | **Import: drag the employee list onto the box** (highlights while dragging). | `Admin/ImportStaffPanel.tsx` |
+| #116 | **Import: update roles of people already in the app** — "Already in the app — role to update" card (old → new, one button; Admin accounts never changed). Used to move the 9 Sport Supervisors off the Housekeeping roles the first import gave them. | `lib/employeeImport.ts` (`roleUpdatesFor`), `Admin/ImportStaffPanel.tsx` |
+| #117 | **Error log review** (§9.2g): reload into the new release instead of erroring on old code files; monthly export permission documented and the deploy step no longer stops before photo soft delete. | `lib/staleBuild.ts`, `lib/errorReporter.ts`, `deploy-functions.yml`, `docs/BACKUP_AND_RESTORE.md` |
+
 ### 3.1 Chat rules (summary)
 - Admin ↔ everyone. Manager ↔ Supervisor/Leadhand, Manager. Supervisor/Leadhand ↔ Manager, Supervisor/Leadhand, frontline. Frontline ↔ Supervisor/Leadhand only.
 - Same department except GM/Admin. Food Safety Technicians only with a Supervisor/Leadhand whose **home site** is one of the Technician's sites.
@@ -99,6 +107,8 @@ Chain of command (rank) for returning and deleting logs: Admin 6 › General Man
 - Role = job title + location kind (`roleFor()` in `employeeImport.ts`). Unmapped jobs are skipped and listed.
 - `bulkImportStaff` (admin only, ≤100 rows/call): synthetic email `<id>@staff.psu.local`, random 8-char password, writes `users/{email}` + `staffCodes/{ID}` **before** creating the Auth user, sets `requirePassword: true`. Existing IDs are skipped → re-runs are safe. Passwords returned once → CSV download.
 - Result of the 5 Nov 2026 list: **1,589 rows → 1,381 imported, 208 skipped** (no matching role). Import was run successfully in production.
+- **Sport & Recreation (Dec 2026):** Sport job titles now map (Sport Attendant I–III, Instruktur Gym, Sport Technician, Gym & Rechall Attendant → `SPORT_ATTENDANT`; Supervisor / Asst. Manager / L/H Instructor at a Sport & Rechall → `SPORT_SUPERVISOR`). **25 Sport Attendants imported** in production; the **9 Sport Supervisors** were already in the app from the first import (as Housekeeping Supervisor / Manager / Leadhand) and were **moved to Sport Supervisor** with the new role-update card (#116).
+- The box accepts a dragged file (#115). Rows already in the app are never created twice; if their job title now maps to a different role, the preview offers **Update roles (N)** (#116).
 
 ### 3.3 Chain of command for logs (how it behaves, #97)
 - **Who:** a Supervisor, Manager, General Manager or Admin, on a log filed by someone ranked **below** them, in their **own department** (Admin and GM: both) and within their site access. Peers and Leadhands can't. Enforced in `firestore.rules` (`outranksSubmitter()`); site access is checked in the app only.
@@ -217,7 +227,8 @@ Rules: `firestore.rules` (deployed automatically by CI). Storage rules: `storage
 1. **Retire "Main Site" (`site-1`) and "SPCS" (`site-spcs`)** — not real locations. Proposal: remove from pickers, flag users on them as "No location set", add a "No location" filter, stop defaulting self-signups to `site-1` (`authService.ts` + `createUserProfile`).
 2. **Clearer Site Access labels**: "Home Site" → "Only <their location>", "All Sites" → "All locations", "Custom" → "Choose locations"; hide Site Access for frontline roles.
 3. **12 duplicate accounts** from the import (hand-made originals without Staff IDs). Clean-up: delete the `@staff.psu.local` copy, set original's site + Staff ID. Personnel → "Possible duplicates" lists them.
-4. **208 staff not imported** (drivers 53, clerks 51, maintenance 36, sport & rec 35, SSO 22, office 4, 68 SGH leads 3, storemen 3, artist 1). Proposals: *Maintenance* role that resolves wrench-icon reports; *Support Staff* (chat + issues only); Sport & Rec under Housekeeping. Visual: "PSU FieldOps Role Pyramid" artifact.
+0. **BC and KK Sport & Rechall have no Sport Supervisor** — give a 68 / 72 Sport Supervisor those sites under Site Access, or create one there; until then Gym Inspections from those sites have no approver. **Monthly export permission** — one-time Cloud Shell command by a project Owner (§9.2g).
+4. **208 staff not imported** (drivers 53, clerks 51, maintenance 36, sport & rec 35 — the Sport Attendants and Supervisors among them are now in, Dec 2026 — SSO 22, office 4, 68 SGH leads 3, storemen 3, artist 1). Proposals: *Maintenance* role that resolves wrench-icon reports; *Support Staff* (chat + issues only); Sport & Rec under Housekeeping. Visual: "PSU FieldOps Role Pyramid" artifact.
 5. **14 Leadhands from support jobs** (L/H Clerk 9, L/H Driver 2, L/H Electrician 2, L/H Instructor 1) — confirm or move.
 6. **Townsite Asst. Managers (4)** imported as FS Manager; **Head of General Services / Manager COC** imported as GM — confirm.
 7. **68 SGH** is mixed (kitchen + camp); treat kitchen jobs → FS, camp jobs → HK.
@@ -290,6 +301,16 @@ Third department beside Housekeeping and Food Safety. Roles `SPORT_ATTENDANT` (f
 - **Import mapping:** Sport Attendant I–III / Gym Instructor / Sport Technician → Attendant; Supervisor / Asst. Manager / L/H Instructor at a Sport & Rechall → Supervisor.
 - **Open:** BC and KK Sport & Rechall have no Supervisor — give a 68/72 Supervisor those sites via Site Access, or create a local Supervisor.
 - Tests: `tests/unit/sportRecreation.test.ts`, 4 Sport rules tests, `tests/e2e/sport.spec.ts` (file → NC action item → check; send back → fix).
+
+### 9.2g Error log review (App health, 8 Dec 2026)
+No app errors in the 21 days before the review. Each entry in Admin → Analytics → App health, with its cause:
+| Error | Version | Cause | Status |
+|---|---|---|---|
+| `monthlyFirestoreExport: 7 PERMISSION_DENIED` (server, 1 Dec) | — | The function's account (`<number>-compute@developer`) lacks `roles/datastore.importExportAdmin`. The deploy step that grants it is refused: the deploy account has no Project IAM Admin, and the step then stopped before photo soft delete too. | **Needs a project Owner once** — Cloud Shell commands in `docs/BACKUP_AND_RESTORE.md` ("One-time setup"), which also take the missed December export. The deploy step now applies soft delete first and prints the command as a warning. |
+| `'text/html' is not a valid JavaScript MIME type` (×2) | f5d23b3 (17 Nov) | A phone on an older release asked for a screen's code file the new release replaced; the server answered with the page HTML. | Fixed: `lib/staleBuild.ts` reloads once into the new release (max once a minute) instead of an error screen; #113's full offline precache also makes it rare. |
+| `Minified React error #300` (×6) | f5d23b3 | Hooks after early returns in checklists (Food Safety Supervisor crash). | Fixed in #112; ESLint rules-of-hooks in CI. |
+| `undefined is not an object (evaluating 't.filter')` | 53dfa0c (a direct commit to `main`, live a few hours) | History passed `items=` instead of `submissions=`. | Fixed in #112. |
+| `Missing or insufficient permissions` (×1) | dc212e4 (#112 deploy) | One-off while the new rules were rolling out. | Not seen since. |
 
 ### 9.2d Approval-chain audit and fixes (#112)
 - **Crash fixed — Supervisors / Leadhands couldn't open any checklist** (React error #300 "Rendered fewer hooks than expected"): `useBackToClose` in `OpsLogsTab` ran after the early return that opens a form (introduced in #97). Same class of bug in `RestroomForm` (Janitor: four `useState` after the editing-mode return). Both fixed; **ESLint `react-hooks/rules-of-hooks`** now runs in CI (`npm run lint:hooks`, 0 findings) so this can't ship again.
