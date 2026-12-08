@@ -23,6 +23,20 @@ The deploy workflow (`.github/workflows/deploy-functions.yml`) sets up layers 1�
 
 Without them, those steps are skipped and the log says why. Grant them in Google Cloud Console → IAM, on the account named in the `FIREBASE_SERVICE_ACCOUNT` secret.
 
+### One-time setup: permission for the monthly export
+The 1 December 2026 export failed with `PERMISSION_DENIED` (App health → server error `monthlyFirestoreExport`): the deploy account has no **Project IAM Admin**, so it could not give the function's account permission to start exports. A project **Owner** fixes it once, in Google Cloud Console → **Cloud Shell** (project `pangansari-utama`):
+
+```
+P=pangansari-utama
+N=$(gcloud projects describe $P --format='value(projectNumber)')
+gcloud projects add-iam-policy-binding $P --member="serviceAccount:${N}-compute@developer.gserviceaccount.com" --role=roles/datastore.importExportAdmin
+gcloud storage buckets add-iam-policy-binding gs://$P-firestore-exports --member="serviceAccount:service-${N}@gcp-sa-firestore.iam.gserviceaccount.com" --role=roles/storage.admin
+gcloud storage buckets update gs://$P.firebasestorage.app --soft-delete-duration=30d
+gcloud firestore export gs://$P-firestore-exports/$(date +%F)-manual
+```
+
+The last line takes the missed December export now; check it in Cloud Storage → `pangansari-utama-firestore-exports`. From then on the export runs by itself on the 1st of each month.
+
 ---
 
 ## Restoring

@@ -35,6 +35,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
   }
 
   componentDidCatch(error: unknown) {
+    // reportError reloads into the new release for a stale-build error.
     console.error('Uncaught error, showing fallback screen:', error);
     reportError(error, 'render');
   }
