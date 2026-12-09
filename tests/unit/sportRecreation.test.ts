@@ -103,3 +103,34 @@ describe('stale release detection', () => {
     expect(isStaleBuildError(new TypeError("undefined is not an object (evaluating 't.filter')"))).toBe(false);
   });
 });
+
+describe('import SITE ACCESS column', () => {
+  it('reads the column and plans access updates for people in the app', async () => {
+    const { extractEmployees, planImport, accessUpdatesFor } = await import('../../src/lib/employeeImport');
+    const { SITES } = await import('../../src/data/mockData');
+    const rows = extractEmployees([{ name: 'ALL EMPLOYEE', rows: [
+      ['NO', 'NO. ID', 'NAMA', 'LOKASI KERJA', 'JABATAN', 'SITE ACCESS'],
+      ['1', '265113', 'JERRY', '68 SPORT & RECHALL', 'SUPERVISOR', 'BC Sport & Rechall, KK SPORT & RECHALL'],
+      ['2', '812994', 'MEIDY', '68 SPORT & RECHALL', 'SUPERVISOR', 'BC Sport & Rechall; Nowhere Camp'],
+      ['3', '852401', 'DWI', '68 SPORT & RECHALL', 'SUPERVISOR', 'BC Sport & Rechall, KK Sport & Rechall'],
+      ['4', '899941', 'SOPIYAN', '72 SPORT & RECHALL', 'SUPERVISOR', 'ALL'],
+      ['5', '900001', 'NO ACCESS', '68 SPORT & RECHALL', 'SUPERVISOR', ''],
+    ] }])!;
+    const plan = planImport(rows, SITES, new Set(['265113', '812994', '852401', '899941', '900001']));
+    expect(plan[0].access).toEqual(['loc-68-sport-rechall', 'loc-bc-sport-rechall', 'loc-kk-sport-rechall']);
+    expect(plan[1].accessUnknown).toEqual(['Nowhere Camp']);
+    expect(plan[3].access).toBe('ALL');
+    expect(plan[4].access).toBeUndefined();
+    const users = [
+      { id: 'a', name: 'Jerry', role: 'SPORT_SUPERVISOR' as const, staffCode: '265113' },
+      { id: 'b', name: 'Meidy', role: 'SPORT_SUPERVISOR' as const, staffCode: '812994' },
+      { id: 'c', name: 'Dwi', role: 'SPORT_SUPERVISOR' as const, staffCode: '852401', assignedSites: ['loc-kk-sport-rechall', 'loc-bc-sport-rechall', 'loc-68-sport-rechall'] },
+      { id: 'd', name: 'Sopiyan', role: 'SPORT_SUPERVISOR' as const, staffCode: '899941' },
+    ];
+    expect(accessUpdatesFor(plan, users).map(u => [u.userId, u.to])).toEqual([
+      ['a', ['loc-68-sport-rechall', 'loc-bc-sport-rechall', 'loc-kk-sport-rechall']],
+      ['b', ['loc-68-sport-rechall', 'loc-bc-sport-rechall']],
+      ['d', 'ALL'],
+    ]);
+  });
+});

@@ -96,6 +96,7 @@ Chain of command (rank) for returning and deleting logs: Admin 6 › General Man
 | #115 | **Import: drag the employee list onto the box** (highlights while dragging). | `Admin/ImportStaffPanel.tsx` |
 | #116 | **Import: update roles of people already in the app** — "Already in the app — role to update" card (old → new, one button; Admin accounts never changed). Used to move the 9 Sport Supervisors off the Housekeeping roles the first import gave them. | `lib/employeeImport.ts` (`roleUpdatesFor`), `Admin/ImportStaffPanel.tsx` |
 | #117 | **Error log review** (§9.2g): reload into the new release instead of erroring on old code files; monthly export permission documented and the deploy step no longer stops before photo soft delete. | `lib/staleBuild.ts`, `lib/errorReporter.ts`, `deploy-functions.yml`, `docs/BACKUP_AND_RESTORE.md` |
+| #118 | **Import: SITE ACCESS column.** An optional `SITE ACCESS` / `AKSES LOKASI` column (site names separated by commas, or `ALL`) sets Site Access for people already in the app, from a "Site access to update" card. The home site is always kept; unknown names are listed and ignored. Used to give the seven 68 Sport Supervisors BC and KK Sport & Rechall. | `lib/employeeImport.ts` (`parseAccess`, `accessUpdatesFor`), `ImportStaffPanel.tsx` |
 
 ### 3.1 Chat rules (summary)
 - Admin ↔ everyone. Manager ↔ Supervisor/Leadhand, Manager. Supervisor/Leadhand ↔ Manager, Supervisor/Leadhand, frontline. Frontline ↔ Supervisor/Leadhand only.

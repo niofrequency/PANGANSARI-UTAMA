@@ -132,3 +132,26 @@ test('import updates the role of supervisors already in the app as Housekeeping'
   expect(role).toBe('SPORT_SUPERVISOR');
   noErrors();
 });
+
+test('import SITE ACCESS column gives a supervisor extra sites', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'admin import runs once');
+  const noErrors = failOnPageErrors(page);
+  const admin = U('adm', 'Ada', 'Admin', 'ADMIN', 'site-townsite', { assignedSites: 'ALL' });
+  const sup = U('jw', 'Jerry', 'Wawoh', 'SPORT_SUPERVISOR', 'loc-68-sport-rechall', { staffCode: '265113' });
+  await seed(page, { users: [admin, sup], as: admin });
+  await page.locator('nav button[title="Import"]').first().click();
+  const csv = 'NO,NO. ID,NAMA,LOKASI KERJA,JABATAN,SITE ACCESS\n1,265113,JERRY WAWOH,68 SPORT & RECHALL,SUPERVISOR,"BC Sport & Rechall, KK Sport & Rechall"\n';
+  const dt = await page.evaluateHandle((text) => {
+    const d = new DataTransfer();
+    d.items.add(new File([text], 'access.csv', { type: 'text/csv' }));
+    return d;
+  }, csv);
+  await page.getByTestId('import-drop').dispatchEvent('drop', { dataTransfer: dt });
+  const card = page.getByTestId('access-updates');
+  await expect(card).toContainText('KK Sport & Rechall');
+  await card.getByRole('button', { name: /Update site access \(1\)/ }).click();
+  await expect(card).toContainText('Site access updated: 1');
+  const access = await page.evaluate(() => JSON.parse(localStorage.getItem('psu_users_v4') || '[]').find((u: { id: string }) => u.id === 'jw')?.assignedSites);
+  expect(access).toEqual(['loc-68-sport-rechall', 'loc-bc-sport-rechall', 'loc-kk-sport-rechall']);
+  noErrors();
+});
