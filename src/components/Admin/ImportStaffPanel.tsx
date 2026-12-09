@@ -5,7 +5,7 @@ import { useAppStore } from '../../store/useAppStore';
 import { useTranslation } from '../../i18n/LanguageContext';
 import { functions, isFirebaseConfigured } from '../../lib/firebase';
 import { readSpreadsheet } from '../../lib/spreadsheetReader';
-import { extractEmployees, planImport, credentialsCsv, roleUpdatesFor, PlannedRow, SkipReason } from '../../lib/employeeImport';
+import { extractEmployees, planImport, credentialsCsv, roleUpdatesFor, accessUpdatesFor, PlannedRow, SkipReason } from '../../lib/employeeImport';
 import { User, UserRole } from '../../types';
 import { cn } from '../../utils/cn';
 import { localDateISO } from '../../utils/localDate';
@@ -23,7 +23,7 @@ const BATCH = 100;
 // bulkImportStaff in functions/src/index.ts for the server side.
 export function ImportStaffPanel({ store }: { store: Store }) {
   const { t } = useTranslation();
-  const { users, sites, addUser, updateUserRole } = store;
+  const { users, sites, addUser, updateUserRole, updateUserAssignedSites } = store;
   const [fileName, setFileName] = useState('');
   const [plan, setPlan] = useState<PlannedRow[] | null>(null);
   const [error, setError] = useState('');
@@ -41,9 +41,16 @@ export function ImportStaffPanel({ store }: { store: Store }) {
     for (const u of roleUpdates) updateUserRole(u.userId, u.to);
     setRolesUpdated(roleUpdates.length);
   };
+  const accessUpdates = useMemo(() => accessUpdatesFor(plan || [], users), [plan, users]);
+  const accessUnknown = useMemo(() => [...new Set((plan || []).flatMap(p => p.accessUnknown || []))], [plan]);
+  const [accessUpdated, setAccessUpdated] = useState(0);
+  const applyAccessUpdates = () => {
+    for (const u of accessUpdates) updateUserAssignedSites(u.userId, u.to);
+    setAccessUpdated(accessUpdates.length);
+  };
 
   const onFile = async (file: File) => {
-    setError(''); setPlan(null); setResults(null); setRolesUpdated(0); setFileName(file.name);
+    setError(''); setPlan(null); setResults(null); setRolesUpdated(0); setAccessUpdated(0); setFileName(file.name);
     try {
       const sheets = await readSpreadsheet(file);
       const rows = extractEmployees(sheets);
@@ -199,6 +206,33 @@ export function ImportStaffPanel({ store }: { store: Store }) {
                   </div>
                   <button onClick={applyRoleUpdates} className="w-full py-3 rounded-2xl bg-psu-blue text-white font-black text-[11px] uppercase tracking-widest">
                     {t('import.roleUpdatesButton', { count: roleUpdates.length })}
+                  </button>
+                </>
+              )}
+            </div>
+          )}
+
+          {(accessUpdates.length > 0 || accessUpdated > 0 || accessUnknown.length > 0) && (
+            <div className="card space-y-3" data-testid="access-updates">
+              <p className="text-[10px] font-black text-psu-gray/40 uppercase tracking-widest">{t('import.accessUpdatesTitle')}</p>
+              {accessUnknown.length > 0 && (
+                <p className="flex items-start gap-2 text-[11px] text-psu-rejected font-medium"><AlertTriangle size={14} className="shrink-0 mt-0.5" /> {t('import.accessUnknown', { names: accessUnknown.join(' · ') })}</p>
+              )}
+              {accessUpdated > 0 ? (
+                <p className="flex items-center gap-2 text-sm font-bold text-psu-green"><CheckCircle2 size={16} /> {t('import.accessUpdatesDone', { count: accessUpdated })}</p>
+              ) : accessUpdates.length > 0 && (
+                <>
+                  <p className="text-[11px] text-psu-gray/50">{t('import.accessUpdatesHint')}</p>
+                  <div className="text-xs divide-y divide-psu-gray/5">
+                    {accessUpdates.map(u => (
+                      <div key={u.userId} className="flex flex-wrap justify-between gap-2 py-1.5">
+                        <span className="text-psu-gray font-medium">{u.name} <span className="font-mono text-psu-gray/40">{u.staffId}</span></span>
+                        <span className="text-psu-gray/60">{u.to === 'ALL' ? t('admin.siteAccessAll') : u.to.map(id => siteName(id)).join(', ')}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <button onClick={applyAccessUpdates} className="w-full py-3 rounded-2xl bg-psu-blue text-white font-black text-[11px] uppercase tracking-widest">
+                    {t('import.accessUpdatesButton', { count: accessUpdates.length })}
                   </button>
                 </>
               )}
