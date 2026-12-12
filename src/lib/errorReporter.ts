@@ -12,7 +12,7 @@
 
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { captureToSentry, setSentryUser } from './sentry';
-import { isStaleBuildError, reloadForNewVersion } from './staleBuild';
+import { isReloading, isStaleBuildError, reloadForNewVersion } from './staleBuild';
 import { auth, db, isFirebaseConfigured } from './firebase';
 
 const MAX_PER_PAGE = 10;
@@ -41,7 +41,8 @@ export function fingerprintOf(message: string, stack?: string): string {
 
 export function reportError(err: unknown, kind: 'error' | 'rejection' | 'render' = 'error'): void {
   // Old release asking for a file the new one replaced: reload, not an error.
-  if (isStaleBuildError(err) && reloadForNewVersion()) return;
+  // Reloading into the new release: this page's errors are expected.
+  if (isReloading() || (isStaleBuildError(err) && reloadForNewVersion())) return;
   captureToSentry(err);
   try {
     if (!isFirebaseConfigured || !db || !auth?.currentUser) return;
@@ -73,7 +74,11 @@ export function reportError(err: unknown, kind: 'error' | 'rejection' | 'render'
 
 export function installErrorReporting(): void {
   // Vite's own signal that a screen's code failed to load (see staleBuild.ts).
-  window.addEventListener('vite:preloadError', (ev) => { if (reloadForNewVersion()) ev.preventDefault(); });
+  // Never preventDefault here: that makes the failed import resolve to
+  // undefined, and lazy screens then crash with "Cannot read properties of
+  // undefined (reading 'AdminPortal')". Letting it fail keeps the real
+  // error, which reportError recognises.
+  window.addEventListener('vite:preloadError', () => { reloadForNewVersion(); });
   window.addEventListener('error', (ev) => reportError(ev.error || ev.message, 'error'));
   window.addEventListener('unhandledrejection', (ev) => reportError(ev.reason, 'rejection'));
 }

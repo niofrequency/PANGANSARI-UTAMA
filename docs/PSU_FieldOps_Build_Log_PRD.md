@@ -97,6 +97,7 @@ Chain of command (rank) for returning and deleting logs: Admin 6 › General Man
 | #116 | **Import: update roles of people already in the app** — "Already in the app — role to update" card (old → new, one button; Admin accounts never changed). Used to move the 9 Sport Supervisors off the Housekeeping roles the first import gave them. | `lib/employeeImport.ts` (`roleUpdatesFor`), `Admin/ImportStaffPanel.tsx` |
 | #117 | **Error log review** (§9.2g): reload into the new release instead of erroring on old code files; monthly export permission documented and the deploy step no longer stops before photo soft delete. | `lib/staleBuild.ts`, `lib/errorReporter.ts`, `deploy-functions.yml`, `docs/BACKUP_AND_RESTORE.md` |
 | #118 | **Import: SITE ACCESS column.** An optional `SITE ACCESS` / `AKSES LOKASI` column (site names separated by commas, or `ALL`) sets Site Access for people already in the app, from a "Site access to update" card. The home site is always kept; unknown names are listed and ignored. Used to give the seven 68 Sport Supervisors BC and KK Sport & Rechall. | `lib/employeeImport.ts` (`parseAccess`, `accessUpdatesFor`), `ImportStaffPanel.tsx` |
+| #119 | **Error log fix:** the #117 reload made a failed screen load resolve to nothing, so lazy screens crashed ("reading 'AdminPortal'") while the phone reloaded. Fixed, with an E2E test that reproduces it (§9.2g). | `lib/staleBuild.ts`, `lib/errorReporter.ts`, `tests/e2e/staleBuild.spec.ts` |
 
 ### 3.1 Chat rules (summary)
 - Admin ↔ everyone. Manager ↔ Supervisor/Leadhand, Manager. Supervisor/Leadhand ↔ Manager, Supervisor/Leadhand, frontline. Frontline ↔ Supervisor/Leadhand only.
@@ -228,7 +229,7 @@ Rules: `firestore.rules` (deployed automatically by CI). Storage rules: `storage
 1. **Retire "Main Site" (`site-1`) and "SPCS" (`site-spcs`)** — not real locations. Proposal: remove from pickers, flag users on them as "No location set", add a "No location" filter, stop defaulting self-signups to `site-1` (`authService.ts` + `createUserProfile`).
 2. **Clearer Site Access labels**: "Home Site" → "Only <their location>", "All Sites" → "All locations", "Custom" → "Choose locations"; hide Site Access for frontline roles.
 3. **12 duplicate accounts** from the import (hand-made originals without Staff IDs). Clean-up: delete the `@staff.psu.local` copy, set original's site + Staff ID. Personnel → "Possible duplicates" lists them.
-0. **BC and KK Sport & Rechall have no Sport Supervisor** — give a 68 / 72 Sport Supervisor those sites under Site Access, or create one there; until then Gym Inspections from those sites have no approver. **Monthly export permission** — one-time Cloud Shell command by a project Owner (§9.2g).
+0. ~~BC and KK Sport & Rechall have no Sport Supervisor~~ — **done 9 Dec**: the seven 68 Sport Supervisors were given 68 + BC + KK through the import SITE ACCESS column (#118). **Monthly export permission** — one-time Cloud Shell command by a project Owner (§9.2g).
 4. **208 staff not imported** (drivers 53, clerks 51, maintenance 36, sport & rec 35 — the Sport Attendants and Supervisors among them are now in, Dec 2026 — SSO 22, office 4, 68 SGH leads 3, storemen 3, artist 1). Proposals: *Maintenance* role that resolves wrench-icon reports; *Support Staff* (chat + issues only); Sport & Rec under Housekeeping. Visual: "PSU FieldOps Role Pyramid" artifact.
 5. **14 Leadhands from support jobs** (L/H Clerk 9, L/H Driver 2, L/H Electrician 2, L/H Instructor 1) — confirm or move.
 6. **Townsite Asst. Managers (4)** imported as FS Manager; **Head of General Services / Manager COC** imported as GM — confirm.
@@ -300,7 +301,7 @@ Third department beside Housekeeping and Food Safety. Roles `SPORT_ATTENDANT` (f
 - **Functions:** `notifyReviewers` knows the Gym chain and pushes Sport Supervisors at the site (`checkerRoles` / `managerRoles` per department); issue reports route the same way; bulk import accepts both Sport roles.
 - **App:** Sport Supervisor queue, badge (Inspections tab) and push link; `reviewDepartments` includes Sport (GM / Admin dashboard too); Attendants load as frontline (own logs, own action items, Sport contacts only — not the whole site); Attendant portal: Inspections, Sent back, Action items (assigned to me + raised by me to verify), Chat, Training; "Edit & resend" from the fix page works from any tab; Sport in the Excel export.
 - **Import mapping:** Sport Attendant I–III / Gym Instructor / Sport Technician → Attendant; Supervisor / Asst. Manager / L/H Instructor at a Sport & Rechall → Supervisor.
-- **Open:** BC and KK Sport & Rechall have no Supervisor — give a 68/72 Supervisor those sites via Site Access, or create a local Supervisor.
+- **Done (9 Dec):** BC and KK Sport & Rechall are covered by the seven 68 Sport Supervisors (Site Access 68 + BC + KK, set by import, #118).
 - Tests: `tests/unit/sportRecreation.test.ts`, 4 Sport rules tests, `tests/e2e/sport.spec.ts` (file → NC action item → check; send back → fix).
 
 ### 9.2g Error log review (App health, 8 Dec 2026)
@@ -312,6 +313,7 @@ No app errors in the 21 days before the review. Each entry in Admin → Analytic
 | `Minified React error #300` (×6) | f5d23b3 | Hooks after early returns in checklists (Food Safety Supervisor crash). | Fixed in #112; ESLint rules-of-hooks in CI. |
 | `undefined is not an object (evaluating 't.filter')` | 53dfa0c (a direct commit to `main`, live a few hours) | History passed `items=` instead of `submissions=`. | Fixed in #112. |
 | `Missing or insufficient permissions` (×1) | dc212e4 (#112 deploy) | One-off while the new rules were rolling out. | Not seen since. |
+| `Cannot read properties of undefined (reading 'AdminPortal')` (×1, 9 Dec) | 73ae08b (#117) | Caused by #117's own reload: on `vite:preloadError` it called `preventDefault()`, which makes Vite resolve the failed screen import to `undefined`; the lazy screen then crashed and was reported while the phone was still reloading. | Fixed in #119: no `preventDefault` (the import fails with the real error) and nothing is reported from a page that is already reloading (`isReloading`). E2E `staleBuild.spec.ts` serves the Admin screen file as HTML once and reproduces the old crash. |
 
 ### 9.2d Approval-chain audit and fixes (#112)
 - **Crash fixed — Supervisors / Leadhands couldn't open any checklist** (React error #300 "Rendered fewer hooks than expected"): `useBackToClose` in `OpsLogsTab` ran after the early return that opens a form (introduced in #97). Same class of bug in `RestroomForm` (Janitor: four `useState` after the editing-mode return). Both fixed; **ESLint `react-hooks/rules-of-hooks`** now runs in CI (`npm run lint:hooks`, 0 findings) so this can't ship again.
