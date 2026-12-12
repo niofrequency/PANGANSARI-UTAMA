@@ -6,6 +6,10 @@
 // the new release — reload once, quietly, instead of showing an error.
 const STALE = /not a valid JavaScript MIME type|dynamically imported module|Importing a module script failed|error loading dynamically imported module|ChunkLoadError|Loading chunk \d+ failed/i;
 const KEY = 'psu_stale_reload_at';
+// Set once this page has asked for a reload: anything that fails on it
+// while the browser is leaving is expected, not worth reporting.
+let reloading = false;
+export const isReloading = () => reloading;
 
 export function isStaleBuildError(err: unknown): boolean {
   const msg = err instanceof Error ? `${err.name} ${err.message}` : String(err ?? '');
@@ -20,6 +24,7 @@ export function reloadForNewVersion(): boolean {
     if (Date.now() - last < 60_000) return false;
     sessionStorage.setItem(KEY, String(Date.now()));
   } catch { /* private mode: still reload once */ }
+  reloading = true;
   window.location.reload();
   return true;
 }
