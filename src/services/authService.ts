@@ -26,7 +26,6 @@
 import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
-  signInWithCustomToken,
   signInWithPopup,
   GoogleAuthProvider,
   signOut,
@@ -73,7 +72,8 @@ export type LoginResult =
         | 'signup-disabled'
         | 'network'
         | 'too-many-requests'
-        | 'profile-setup-failed';
+        | 'profile-setup-failed'
+        | 'pending-approval';
     };
 
 // Runs a Firestore write (setDoc/updateDoc) that follows a Firebase Auth
@@ -159,6 +159,9 @@ interface FirestoreUserProfile {
   // Set on staff created by the bulk employee import: their Staff ID is
   // their HR number (not secret), so they must also enter a password.
   requirePassword?: boolean;
+  // Open sign-up waiting for an Admin or Manager to approve it (with
+  // isActive false). Cleared in effect once isActive is turned on.
+  pendingApproval?: boolean;
 }
 
 function userDocRef(email: string) {
@@ -177,6 +180,66 @@ function splitName(fullName: string): { firstName: string; lastName: string } {
   return { firstName: parts[0], lastName: parts.slice(1).join(' ') };
 }
 
+// What the login screen may know before sign-in (lookupAccount in
+// functions/src/index.ts). Profiles aren't readable until you're signed
+// in (firestore.rules). null = the lookup itself failed (offline, or the
+// function isn't deployed yet) — callers then fall back to a plain
+// sign-in attempt.
+interface AccountLookup {
+  exists: boolean;
+  activated?: boolean;
+  isActive?: boolean;
+  pendingApproval?: boolean;
+  email?: string;
+}
+async function lookupAccount(params: { email: string } | { staffCode: string }): Promise<AccountLookup | null> {
+  if (!functions) return null;
+  try {
+    const result = await httpsCallable(functions, 'lookupAccount')(params);
+    return (result.data as AccountLookup) || { exists: false };
+  } catch (err) {
+    console.error('lookupAccount failed:', err);
+    return null;
+  }
+}
+
+// Your own profile, read right after signing in (allowed even while it
+// waits for approval).
+async function readOwnProfile(emailLower: string): Promise<FirestoreUserProfile | null> {
+  const snap = await getDoc(userDocRef(emailLower));
+  return snap.exists() ? (snap.data() as FirestoreUserProfile) : null;
+}
+
+// Signed in, but the profile says no: say why and end the session.
+async function refuse(profile: FirestoreUserProfile | null): Promise<LoginResult | null> {
+  if (!profile) {
+    if (auth) await signOut(auth);
+    return { ok: false, error: 'invalid' };
+  }
+  if (profile.isActive === false) {
+    if (auth) await signOut(auth);
+    return { ok: false, error: profile.pendingApproval ? 'pending-approval' : 'inactive' };
+  }
+  return null;
+}
+
+// Open sign-up profile: default frontline role at the placeholder site,
+// inactive until an Admin or Manager approves it (firestore.rules only
+// accepts exactly this shape).
+function pendingProfile(emailLower: string, uid: string, firstName: string, lastName: string): FirestoreUserProfile {
+  return {
+    name: `${firstName} ${lastName}`.trim(),
+    firstName,
+    lastName,
+    email: emailLower,
+    role: 'FOOD_SAFETY_TECHNICIAN',
+    site: 'site-1',
+    isActive: false,
+    pendingApproval: true,
+    uid,
+  };
+}
+
 export async function loginOrRegister(
   email: string,
   password: string,
@@ -186,64 +249,70 @@ export async function loginOrRegister(
   if (!auth || !db) return { ok: false, error: 'invalid' };
   const emailLower = email.trim().toLowerCase();
   const ref = userDocRef(emailLower);
-  const snap = await getDoc(ref);
+  const info = await lookupAccount({ email: emailLower });
 
-  if (snap.exists()) {
-    const data = snap.data() as FirestoreUserProfile;
-    if (data.isActive === false) return { ok: false, error: 'inactive' };
+  // Lookup unavailable: an existing account can still sign in normally;
+  // nothing new is created without knowing whether an invite exists.
+  if (info === null) {
+    try {
+      await signInWithEmailAndPassword(auth, emailLower, password);
+    } catch (err: any) {
+      return err?.code === 'auth/network-request-failed' ? { ok: false, error: 'network' } : { ok: false, error: 'invalid' };
+    }
+    const profile = await readOwnProfile(emailLower);
+    return (await refuse(profile)) || { ok: true, profile: profile! };
+  }
 
-    if (data.uid) {
-      // Already activated — normal sign-in. Use emailLower, not the raw
-      // `email` argument: Firebase Auth was created with emailLower too
-      // (see below), so signing in with anything that differs only by
-      // case or stray whitespace from what was typed at signup would
-      // otherwise risk a mismatch. Always go through the same normalized
-      // string both times.
+  if (info.exists) {
+    if (info.pendingApproval) return { ok: false, error: 'pending-approval' };
+    if (info.isActive === false) return { ok: false, error: 'inactive' };
+
+    if (info.activated) {
+      // Already activated — normal sign-in. Always the normalized email:
+      // Firebase Auth was created with it.
       try {
         await signInWithEmailAndPassword(auth, emailLower, password);
-        return { ok: true, profile: data };
       } catch {
         return { ok: false, error: 'invalid' };
       }
-    } else {
-      // Invited but never logged in yet: this login *creates* the account,
-      // using whatever password they just typed. If they entered a name
-      // on the Sign Up form, save it now — it's more authoritative than
-      // whatever the admin guessed when creating the invite.
-      const nameUpdate =
-        firstName && lastName
-          ? { firstName, lastName, name: `${firstName} ${lastName}`.trim() }
-          : {};
-      let cred;
-      try {
-        cred = await createUserWithEmailAndPassword(auth, emailLower, password);
-      } catch (err: any) {
-        // The Auth account can already exist here if a previous attempt got
-        // as far as creating it but failed before the updateDoc below — e.g.
-        // the Firestore write hitting the propagation race explained above.
-        // Without this fallback that person is stuck forever: every future
-        // login re-tries createUserWithEmailAndPassword, which always fails
-        // with "already exists", and they'd see a generic invalid-credentials
-        // error with no way out. Try signing in with what they just typed
-        // instead, and finish the activation (write the uid) if it works.
-        if (err?.code === 'auth/email-already-in-use' || err?.code === 'auth/credential-already-in-use') {
-          try {
-            cred = await signInWithEmailAndPassword(auth, emailLower, password);
-          } catch {
-            return { ok: false, error: 'invalid' };
-          }
-        } else {
-          return mapAuthError(err, 'loginOrRegister: invite activation failed');
+      const profile = await readOwnProfile(emailLower);
+      return (await refuse(profile)) || { ok: true, profile: profile! };
+    }
+
+    // Invited but never logged in yet: this login *creates* the account,
+    // using whatever password they just typed. If they entered a name
+    // on the Sign Up form, save it now — it's more authoritative than
+    // whatever the admin guessed when creating the invite.
+    const nameUpdate =
+      firstName && lastName
+        ? { firstName, lastName, name: `${firstName} ${lastName}`.trim() }
+        : {};
+    let cred;
+    try {
+      cred = await createUserWithEmailAndPassword(auth, emailLower, password);
+    } catch (err: any) {
+      // The Auth account can already exist if a previous attempt created
+      // it but failed before the profile update below — sign in with what
+      // they typed and finish the activation.
+      if (err?.code === 'auth/email-already-in-use' || err?.code === 'auth/credential-already-in-use') {
+        try {
+          cred = await signInWithEmailAndPassword(auth, emailLower, password);
+        } catch {
+          return { ok: false, error: 'invalid' };
         }
+      } else {
+        return mapAuthError(err, 'loginOrRegister: invite activation failed');
       }
-      // Auth succeeded — from here on the credentials are proven correct,
-      // no matter what happens to the Firestore write below. Never let a
-      // failure here read as "wrong password."
-      const uid = cred.user.uid;
+    }
+    // Auth succeeded — the credentials are proven correct from here on.
+    const uid = cred.user.uid;
+    const current = await readOwnProfile(emailLower);
+    if (current && !current.uid) {
       const wrote = await writeProfileWithRetry(() => updateDoc(ref, { uid, ...nameUpdate }));
       if (!wrote) return { ok: false, error: 'profile-setup-failed' };
-      return { ok: true, profile: { ...data, ...nameUpdate, uid } };
     }
+    const profile = await readOwnProfile(emailLower);
+    return (await refuse(profile)) || { ok: true, profile: profile! };
   }
 
   if (emailLower === SUPER_ADMIN_EMAIL) {
@@ -255,17 +324,12 @@ export async function loginOrRegister(
     try {
       cred = await createUserWithEmailAndPassword(auth, emailLower, password);
     } catch {
-      // The Auth account may already exist from an earlier bootstrap whose
-      // Firestore doc got deleted or never wrote (the propagation race
-      // explained above). Fall back to a normal sign-in.
       try {
         cred = await signInWithEmailAndPassword(auth, emailLower, password);
       } catch {
         return { ok: false, error: 'invalid' };
       }
     }
-    // Auth succeeded either way — the credentials are proven correct from
-    // here on.
     const profile: FirestoreUserProfile = {
       name: `${fn} ${ln}`.trim(),
       firstName: fn,
@@ -281,77 +345,47 @@ export async function loginOrRegister(
     return { ok: true, profile };
   }
 
-  // Open self-signup: anyone can create an account. Default role is a safe
-  // field role — admin can promote later from the Admin Portal. First name
-  // is required; last name is optional.
+  // Open sign-up: the account is created, then waits for an Admin or
+  // Manager to approve it (Users → Active). First name is required.
   if (!firstName?.trim()) {
     return { ok: false, error: 'invalid' };
   }
   const fn = firstName.trim();
   const ln = (lastName || '').trim();
-  const buildProfile = (uid: string): FirestoreUserProfile => ({
-    name: `${fn} ${ln}`.trim(),
-    firstName: fn,
-    lastName: ln,
-    email: emailLower,
-    role: 'FOOD_SAFETY_TECHNICIAN',
-    site: 'site-1',
-    isActive: true,
-    uid,
-  });
   let cred;
   try {
     cred = await createUserWithEmailAndPassword(auth, emailLower, password);
   } catch (err: any) {
-    // The Auth account can already exist here even on a "first" signup —
-    // e.g. this exact email already ran this branch once, the Auth account
-    // was created, but the Firestore write below failed (the propagation
-    // race explained above) or the profile was later deleted. Without this
-    // recovery, every retry re-fails forever with "email already in use"
-    // and a generic, unhelpful error — this is the exact "I signed up,
-    // logged out, now I can't log back in" trap.
-    if (err?.code === 'auth/email-already-in-use' || err?.code === 'auth/credential-already-in-use') {
-      // First choice: the account is genuinely orphaned (no active or
-      // deactivated profile claims it), so clear it server-side and create
-      // a brand new one with whatever password they just typed. This is
-      // what makes a *deleted* profile's email reusable — without it,
-      // they'd be stuck unless they happened to remember a password that
-      // was never actually reset.
-      if (await tryReclaimAbandonedSignup(emailLower)) {
-        try {
-          cred = await createUserWithEmailAndPassword(auth, emailLower, password);
-        } catch {
-          return { ok: false, error: 'invalid' };
-        }
-      } else {
-        // Not reclaimable (a live profile still claims it, or the reclaim
-        // call failed) — fall back to a normal sign-in, in case they
-        // simply forgot they already had an account and typed the right
-        // password.
-        try {
-          cred = await signInWithEmailAndPassword(auth, emailLower, password);
-        } catch {
-          return { ok: false, error: 'invalid' };
-        }
+    // An orphaned Auth account (deleted profile, or a sign-up that never
+    // wrote its profile) is cleared server-side and created again.
+    if ((err?.code === 'auth/email-already-in-use' || err?.code === 'auth/credential-already-in-use')
+      && await tryReclaimAbandonedSignup(emailLower)) {
+      try {
+        cred = await createUserWithEmailAndPassword(auth, emailLower, password);
+      } catch {
+        return { ok: false, error: 'invalid' };
       }
+    } else if (err?.code === 'auth/email-already-in-use' || err?.code === 'auth/credential-already-in-use') {
+      return { ok: false, error: 'invalid' };
     } else {
       return mapAuthError(err, 'loginOrRegister: self-signup failed');
     }
   }
-  // Auth succeeded, one way or another — the credentials are proven
-  // correct from here on. Never let a failure below this line read as
-  // "wrong password."
-  const profile = buildProfile(cred.user.uid);
-  const wrote = await writeProfileWithRetry(() => setDoc(ref, profile));
+  const profile = pendingProfile(emailLower, cred.user.uid, fn, ln);
+  const wrote = await writeProfileWithRetry(async () => {
+    // The server trigger (createUserProfile) may have written the same
+    // pending profile first.
+    if (await readOwnProfile(emailLower)) return;
+    await setDoc(ref, profile);
+  });
+  await signOut(auth);
   if (!wrote) return { ok: false, error: 'profile-setup-failed' };
-  return { ok: true, profile };
+  return { ok: false, error: 'pending-approval' };
 }
 
-// Google Sign-In, using the same invite-based activation rule as email
-// login: signing in with Google only succeeds if an admin already created
-// an invite for that Google account's email (or it's the bootstrap
-// super-admin). This keeps "anyone with a Google account can sign in"
-// from bypassing the same access control email/password login has.
+// Google Sign-In: an invited or existing account signs straight in; a new
+// Google account gets a pending profile and waits for approval, like
+// email sign-up.
 export async function loginWithGoogle(): Promise<LoginResult> {
   if (!auth || !db) return { ok: false, error: 'invalid' };
 
@@ -373,26 +407,21 @@ export async function loginWithGoogle(): Promise<LoginResult> {
   }
 
   const ref = userDocRef(emailLower);
-  const snap = await getDoc(ref);
+  const existing = await readOwnProfile(emailLower);
 
-  if (snap.exists()) {
-    const data = snap.data() as FirestoreUserProfile;
-    if (data.isActive === false) {
-      await signOut(auth);
-      return { ok: false, error: 'inactive' };
-    }
-    if (!data.uid) {
+  if (existing) {
+    const refused = await refuse(existing);
+    if (refused) return refused;
+    if (!existing.uid) {
       // Invited but never activated: this Google sign-in activates it.
-      // Google already knows their name, so fill firstName/lastName from
-      // it if the invite didn't have one set.
       const nameUpdate =
-        !data.firstName && firebaseUser.displayName
+        !existing.firstName && firebaseUser.displayName
           ? { ...splitName(firebaseUser.displayName), name: firebaseUser.displayName }
           : {};
       await updateDoc(ref, { uid: firebaseUser.uid, ...nameUpdate });
-      return { ok: true, profile: { ...data, ...nameUpdate, uid: firebaseUser.uid } };
+      return { ok: true, profile: { ...existing, ...nameUpdate, uid: firebaseUser.uid } };
     }
-    return { ok: true, profile: data };
+    return { ok: true, profile: existing };
   }
 
   if (emailLower === SUPER_ADMIN_EMAIL) {
@@ -411,115 +440,52 @@ export async function loginWithGoogle(): Promise<LoginResult> {
     return { ok: true, profile };
   }
 
-  // Open self-signup via Google — same default role as email signup.
   const { firstName, lastName } = splitName(firebaseUser.displayName || emailLower.split('@')[0]);
-  const profile: FirestoreUserProfile = {
-    name: firebaseUser.displayName || `${firstName} ${lastName}`.trim(),
-    firstName,
-    lastName,
-    email: emailLower,
-    role: 'FOOD_SAFETY_TECHNICIAN',
-    site: 'site-1',
-    isActive: true,
-    uid: firebaseUser.uid,
-  };
-  await setDoc(ref, profile);
-  return { ok: true, profile };
+  await writeProfileWithRetry(async () => {
+    if (await readOwnProfile(emailLower)) return;
+    await setDoc(ref, pendingProfile(emailLower, firebaseUser.uid, firstName, lastName));
+  });
+  await signOut(auth);
+  return { ok: false, error: 'pending-approval' };
 }
 
 export type StaffCodeLoginResult =
-  // authUpgraded: true once this session also has a real Firebase Auth
-  // session behind it (see below) — false means it's running in the old
-  // local-only mode, where firestore.rules' isSignedIn() blocks every
-  // read/write, submissions and warnings included. useAppStore.ts uses
-  // this to decide whether to skip subscribing to the live collections
-  // (pinSessionActive), same as it always has for a session that never
-  // got a real Auth token.
-  | { ok: true; profile: FirestoreUserProfile; authUpgraded: boolean }
-  | { ok: false; error: 'unknown-id' | 'inactive' | 'password-required' | 'wrong-password' };
+  | { ok: true; profile: FirestoreUserProfile }
+  | { ok: false; error: 'unknown-id' | 'inactive' | 'password-required' | 'wrong-password' | 'pending-approval' };
 
-// Scan-to-Job login (StaffIdGate.tsx): a Staff ID instead of email/
-// password — no PIN, the code itself is the credential (only an Admin
-// ever hands one out; see AdminPortal.tsx).
-//
-// This used to deliberately skip Firebase Auth entirely — there's no
-// password to sign in with, and submissions/warnings lived only in
-// localStorage regardless of Firebase mode anyway, so nothing downstream
-// needed a real Auth session. Now that those actually sync through
-// Firestore (submissionsService.ts / warningsService.ts), that no longer
-// holds: firestore.rules gates every read/write on isSignedIn(), which a
-// session with no real Auth token can never satisfy. This now calls
-// mintStaffCodeToken (functions/src/index.ts) to get a real session via a
-// custom Auth token minted for the SAME uid this profile already has —
-// signInWithCustomToken below resolves to the exact identity everything
-// else in the app already expects.
-//
-// That call is best-effort, not required: if the Cloud Function isn't
-// deployed yet, or the call fails for any other reason, this still
-// returns ok:true with authUpgraded:false — the old local-only session,
-// exactly as it always worked, rather than blocking login on a function
-// that might not exist yet.
-//
-// Two-step lookup (staffCode -> email -> profile) because Firestore can't
-// fetch a doc by an arbitrary field without a `list`-permission query
-// (which firestore.rules gates on isSignedIn() — not available pre-login
-// here, same reason the users/{id} doc itself allows a public single-doc
-// `get`): staffCodes/{CODE} is a small public-read index doc that only
-// stores which email owns that code.
-//
-// Wrapped in try/catch on purpose: if this ever throws instead of
-// resolving (e.g. firestore.rules for staffCodes hasn't actually been
-// deployed to this project yet — `firebase deploy --only
-// firestore:rules` — so the read comes back permission-denied instead of
-// "not found"), an un-caught rejection here left StaffIdGate's Log In
-// button stuck on "Loading..." forever with no error shown, which is
-// worse than a wrong answer.
+// Staff ID login (StaffIdGate.tsx): Staff ID + password, always. The
+// Staff ID is an HR number other people know, so it is never enough on
+// its own (the old "Staff ID alone" token login is gone). The code is
+// resolved to its login email by lookupAccount, then it's a normal
+// email/password sign-in. Accounts that never had a password get one from
+// an Admin or Manager (Users → Reset login).
 export async function loginByStaffCode(staffCode: string, password?: string): Promise<StaffCodeLoginResult> {
-  if (!db) return { ok: false, error: 'unknown-id' };
+  if (!db || !auth) return { ok: false, error: 'unknown-id' };
   const codeUpper = staffCode.trim().toUpperCase();
-
   try {
-    const mapSnap = await getDoc(doc(db, 'staffCodes', codeUpper));
-    if (!mapSnap.exists()) return { ok: false, error: 'unknown-id' };
-    const { email } = mapSnap.data() as { email: string };
-
-    const snap = await getDoc(userDocRef(email));
-    if (!snap.exists()) return { ok: false, error: 'unknown-id' };
-    const data = snap.data() as FirestoreUserProfile;
-
-    if (data.isActive === false) return { ok: false, error: 'inactive' };
-
-    // Imported staff: Staff ID + password, a normal email/password sign-in
-    // against their (hidden) login email. Never a local-only fallback.
-    if (data.requirePassword) {
-      if (!password) return { ok: false, error: 'password-required' };
-      if (!auth) return { ok: false, error: 'unknown-id' };
-      try {
-        await signInWithEmailAndPassword(auth, email.trim().toLowerCase(), password);
-        return { ok: true, profile: data, authUpgraded: true };
-      } catch {
-        return { ok: false, error: 'wrong-password' };
-      }
+    const info = await lookupAccount({ staffCode: codeUpper });
+    // Lookup unavailable: imported staff use a predictable login email.
+    const email = info === null ? `${codeUpper.toLowerCase()}@staff.psu.local` : info.email;
+    if (info && !info.exists) return { ok: false, error: 'unknown-id' };
+    if (info?.pendingApproval) return { ok: false, error: 'pending-approval' };
+    if (info && info.isActive === false) return { ok: false, error: 'inactive' };
+    if (!email) return { ok: false, error: 'unknown-id' };
+    if (!password) return { ok: false, error: 'password-required' };
+    try {
+      await signInWithEmailAndPassword(auth, email.trim().toLowerCase(), password);
+    } catch {
+      return { ok: false, error: info === null ? 'unknown-id' : 'wrong-password' };
     }
-
-    let authUpgraded = false;
-    if (functions && auth) {
-      try {
-        const callable = httpsCallable(functions, 'mintStaffCodeToken');
-        const result = await callable({ staffCode: codeUpper });
-        const token = (result.data as { token: string }).token;
-        await signInWithCustomToken(auth, token);
-        authUpgraded = true;
-        // watchAuthAndProfile's listener takes it from here — it'll fire
-        // with this real signed-in uid and set currentUser itself, on top
-        // of the profile this function is about to return directly for
-        // instant feedback.
-      } catch (err) {
-        console.error('mintStaffCodeToken failed, falling back to local-only Staff ID session:', err);
-      }
+    const profile = await readOwnProfile(email.trim().toLowerCase());
+    if (!profile) {
+      await signOut(auth);
+      return { ok: false, error: 'unknown-id' };
     }
-
-    return { ok: true, profile: data, authUpgraded };
+    if (profile.isActive === false) {
+      await signOut(auth);
+      return { ok: false, error: profile.pendingApproval ? 'pending-approval' : 'inactive' };
+    }
+    return { ok: true, profile };
   } catch (err) {
     console.error('loginByStaffCode failed:', err);
     return { ok: false, error: 'unknown-id' };

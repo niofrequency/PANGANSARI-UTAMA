@@ -5,7 +5,9 @@ import { canChatUsers, conversationId, canStillEdit } from '../lib/chatPolicy';
 import { canManageSubmission } from '../lib/submissionAuthority';
 import { registerPush, unregisterPush, setAppBadgeCount } from '../lib/pushNotifications';
 import { INITIAL_USERS, INITIAL_SUBMISSIONS, INITIAL_WARNINGS, INITIAL_FIELD_REPORTS, INITIAL_CORRECTIVE_ACTIONS, SITES, TRAINING_MODULES } from '../data/mockData';
-import { isFirebaseConfigured } from '../lib/firebase';
+import { auth, isFirebaseConfigured } from '../lib/firebase';
+import { hasInlinePhotos, uploadInlinePhotos, isPermanentWriteError } from '../lib/inlinePhotos';
+import { uploadSubmissionPhoto } from '../services/storagePhotoService';
 import {
   loginOrRegister,
   loginWithGoogle as loginWithGoogleService,
@@ -19,7 +21,7 @@ import { createStaffAccountDirect } from '../services/adminCreateAccount';
 import { resetStaffCredentials } from '../services/adminResetCredentials';
 import { subscribeSubmissions, fetchOlderSubmissions, liveWindowStartISO, addSubmissionDoc, newSubmissionId, submissionOnServer, updateSubmissionDoc, stampSubmissionTx, appendHistory, CLEAR_FIELD, type SubmissionScope } from '../services/submissionsService';
 import { LogEvent, chainOf, eventBy, stampProblem, reviewQueueFor, reviewTierOf, reviewDepartments } from '../lib/logLifecycle';
-import { reportLogError, notifySavedOffline } from '../lib/logMessages';
+import { reportLogError, notifySavedOffline, notifyQueuedLogRefused } from '../lib/logMessages';
 import { userCanSeeSite } from '../lib/siteScope';
 import { audienceOf, actionSlices, fieldReportSlices, liveWindowDaysFor, submissionSlices, userSlices, warningSlices, wantsMissedChecks } from '../lib/dataScope';
 import { sitesForScope } from '../lib/siteScope';
@@ -59,30 +61,15 @@ import { outboxDb } from '../lib/outboxDb';
 // Every component using this hook is unaffected by which mode is active;
 // the returned shape is identical either way.
 
-// Staff ID sessions that couldn't be upgraded to a real Firebase Auth
-// session (mintStaffCodeToken unavailable) live only in React state, so a
-// mobile browser reloading a backgrounded tab would sign them out. Kept in
-// localStorage until they press Logout (or the shared-device auto-logout
-// after a scanned job runs).
-const PIN_SESSION_KEY = 'psu_pin_session_v1';
-function readPinSession(): User | null {
-  try {
-    const raw = localStorage.getItem(PIN_SESSION_KEY);
-    return raw ? (JSON.parse(raw) as User) : null;
-  } catch {
-    return null;
-  }
-}
-function writePinSession(user: User) {
-  try {
-    localStorage.setItem(PIN_SESSION_KEY, JSON.stringify(user));
-  } catch {
-    // storage blocked — session just won't survive a reload
-  }
-}
+// Old app versions kept a local-only Staff ID session here. Staff ID
+// login is now always a real sign-in, so any leftover is just removed.
+// Outbox entries being sent right now (an upload can take a while on a
+// weak signal; the 'online' retry must not send the same one twice).
+const sendingQueued = new Set<string>();
+
 function clearPinSession() {
   try {
-    localStorage.removeItem(PIN_SESSION_KEY);
+    localStorage.removeItem('psu_pin_session_v1');
   } catch {
     // ignore
   }
@@ -128,13 +115,6 @@ export function useAppStore() {
   // auth check has actually resolved.
   const [isAuthResolving, setIsAuthResolving] = useState(isFirebaseConfigured);
 
-  // True while currentUser was set by loginByStaffCode (Scan-to-Job) rather
-  // than a real Firebase Auth sign-in. These sessions have no ID token, so
-  // the users-collection subscription below (which needs isSignedIn() per
-  // firestore.rules) is skipped for them rather than left to fail with a
-  // logged permission-denied on every one — see loginByStaffCode's comment
-  // in authService.ts for why that's an accepted tradeoff, not a bug.
-  const [pinSessionActive, setPinSessionActive] = useState(false);
 
   const [users, setUsers] = useState<User[]>(() => {
     if (isFirebaseConfigured) return []; // populated by subscribeUsers below
@@ -206,19 +186,6 @@ export function useAppStore() {
   useEffect(() => {
     if (!isFirebaseConfigured) return;
     const unsubAuth = watchAuthAndProfile((user) => {
-      if (!user) {
-        // A Staff ID session that never got a real Firebase Auth token
-        // (see loginByStaffCode) has nothing for Firebase to restore, so on
-        // a phone that reloaded the tab after the person switched apps it
-        // used to land back on Login. Restore it from localStorage instead.
-        const saved = readPinSession();
-        if (saved) {
-          setPinSessionActive(true);
-          setCurrentUser(saved);
-          setIsAuthResolving(false);
-          return;
-        }
-      }
       setCurrentUser(user);
       setIsAuthResolving(false); // first callback = the initial check is done, whatever it found
     });
@@ -227,20 +194,18 @@ export function useAppStore() {
 
   useEffect(() => {
     if (!isFirebaseConfigured) return;
-    if (!currentUser || pinSessionActive) {
+    if (!currentUser) {
       setUsers([]);
       return;
     }
     const unsubUsers = subscribeUsers(setUsers, userSlices(currentUser));
     return () => unsubUsers();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isFirebaseConfigured, currentUser?.id, currentUser?.role, pinSessionActive]);
+  }, [isFirebaseConfigured, currentUser?.id, currentUser?.role]);
 
   // Same live-subscription pattern as users above — this is what actually
   // makes a submission a Technician files show up on a Supervisor's
-  // different device. pinSessionActive is skipped for the same reason it
-  // is above: a Staff ID session that never got a real Firebase Auth
-  // session can't satisfy firestore.rules' isSignedIn().
+  // different device.
   //
   // Scoped, not the whole collection (see submissionsService.ts's header):
   // a live listener on the last LIVE_WINDOW_DAYS days + anything still
@@ -261,7 +226,7 @@ export function useAppStore() {
     setOlderSubmissions([]);
     setOlderCursor(null);
     setHasMoreOlder(true);
-    if (!currentUser || pinSessionActive) {
+    if (!currentUser) {
       setLiveSubmissions([]);
       return;
     }
@@ -271,7 +236,7 @@ export function useAppStore() {
     const unsubSubmissions = subscribeSubmissions(submissionSlices(currentUser, since), setLiveSubmissions);
     return () => unsubSubmissions();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isFirebaseConfigured, currentUser?.id, currentUser?.role, submissionScopeKey, pinSessionActive]);
+  }, [isFirebaseConfigured, currentUser?.id, currentUser?.role, submissionScopeKey]);
 
   useEffect(() => {
     if (!isFirebaseConfigured) return;
@@ -286,7 +251,7 @@ export function useAppStore() {
   // Fetches the next page of history older than what's loaded (one-off
   // read, not live). No-op in demo mode, where everything is local anyway.
   const loadOlderSubmissions = async () => {
-    if (!isFirebaseConfigured || !currentUser || pinSessionActive) return;
+    if (!isFirebaseConfigured || !currentUser) return;
     if (isLoadingOlder || !hasMoreOlder) return;
     setIsLoadingOlder(true);
     try {
@@ -317,47 +282,47 @@ export function useAppStore() {
 
   useEffect(() => {
     if (!isFirebaseConfigured) return;
-    if (!currentUser || pinSessionActive) {
+    if (!currentUser) {
       setWarnings([]);
       return;
     }
     const unsubWarnings = subscribeWarnings(setWarnings, warningSlices(currentUser));
     return () => unsubWarnings();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isFirebaseConfigured, currentUser?.id, currentUser?.role, pinSessionActive]);
+  }, [isFirebaseConfigured, currentUser?.id, currentUser?.role]);
 
   useEffect(() => {
     if (!isFirebaseConfigured) return;
-    if (!currentUser || pinSessionActive) {
+    if (!currentUser) {
       setFieldReports([]);
       return;
     }
     const unsubFieldReports = subscribeFieldReports(setFieldReports, fieldReportSlices(currentUser));
     return () => unsubFieldReports();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isFirebaseConfigured, currentUser?.id, currentUser?.role, pinSessionActive]);
+  }, [isFirebaseConfigured, currentUser?.id, currentUser?.role]);
 
   useEffect(() => {
     if (!isFirebaseConfigured) return;
-    if (!currentUser || pinSessionActive) {
+    if (!currentUser) {
       setCorrectiveActions([]);
       return;
     }
     const unsubCorrectiveActions = subscribeCorrectiveActions(setCorrectiveActions, actionSlices(currentUser));
     return () => unsubCorrectiveActions();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isFirebaseConfigured, currentUser?.id, currentUser?.role, pinSessionActive]);
+  }, [isFirebaseConfigured, currentUser?.id, currentUser?.role]);
 
   useEffect(() => {
     if (!isFirebaseConfigured) return;
-    if (!currentUser || pinSessionActive) {
+    if (!currentUser) {
       setTrainings([]);
       return;
     }
     const unsubTrainings = subscribeTrainings(setTrainings);
     return () => unsubTrainings();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isFirebaseConfigured, currentUser?.id, currentUser?.role, pinSessionActive]);
+  }, [isFirebaseConfigured, currentUser?.id, currentUser?.role]);
 
   // Missed-check alerts (functions/src/missedChecks.ts) — only people who
   // review or manage sites need them; frontline phones skip both
@@ -375,7 +340,7 @@ export function useAppStore() {
 
   useEffect(() => {
     if (!isFirebaseConfigured) return;
-    if (!currentUser || pinSessionActive || !canSeeChecks) {
+    if (!currentUser || !canSeeChecks) {
       setCheckSchedules([]);
       setMissedChecks([]);
       return;
@@ -386,7 +351,7 @@ export function useAppStore() {
     const unsubMissed = subscribeMissedChecks(localDateISO(weekAgo), setMissedChecks);
     return () => { unsubSchedules(); unsubMissed(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isFirebaseConfigured, currentUser?.id, pinSessionActive, canSeeChecks]);
+  }, [isFirebaseConfigured, currentUser?.id, canSeeChecks]);
 
   useEffect(() => {
     if (isFirebaseConfigured) return;
@@ -478,7 +443,7 @@ export function useAppStore() {
 
   useEffect(() => {
     if (!isFirebaseConfigured) return;
-    if (!currentUser || pinSessionActive) {
+    if (!currentUser) {
       setMessages([]);
       return;
     }
@@ -488,7 +453,7 @@ export function useAppStore() {
     registerPush(currentUser.id, currentUser.email, false).catch(() => {});
     return () => unsub();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isFirebaseConfigured, currentUser?.id, currentUser?.role, pinSessionActive]);
+  }, [isFirebaseConfigured, currentUser?.id, currentUser?.role]);
 
   // Unread chat count on the installed app's icon.
   // Messages this user cleared / deleted "for me" never reach the UI.
@@ -587,28 +552,21 @@ export function useAppStore() {
     return result.ok ? null : ('error' in result ? result.error : 'unknown');
   };
 
-  // Scan-to-Job login (StaffIdGate.tsx): a Staff ID instead of email/
-  // password — no PIN, the code itself is the credential (only an Admin
-  // ever hands one out). See authService.ts's loginByStaffCode: this now
-  // tries to upgrade to a real Firebase Auth session (needed for
-  // submissions/warnings to actually sync — see submissionsService.ts),
-  // falling back to the old local-only session if that upgrade fails
-  // (e.g. the mintStaffCodeToken Cloud Function isn't deployed yet).
-  // pinSessionActive stays true only for that fallback case — see the
-  // subscription effects above, which skip live Firestore subscriptions
-  // for exactly the sessions that have no real Auth token to back them.
+  // Staff ID login (StaffIdGate.tsx): Staff ID + password, a real sign-in
+  // (authService.ts's loginByStaffCode). watchAuthAndProfile then keeps
+  // the profile live; currentUser is set here too for instant feedback.
   const loginByStaffCode = async (
     staffCode: string,
     password?: string,
-  ): Promise<{ ok: boolean; error?: 'unknown-id' | 'inactive' | 'password-required' | 'wrong-password' }> => {
+  ): Promise<{ ok: boolean; error?: 'unknown-id' | 'inactive' | 'password-required' | 'wrong-password' | 'pending-approval' }> => {
     const codeUpper = staffCode.trim().toUpperCase();
 
     if (isFirebaseConfigured) {
       const result = await loginByStaffCodeService(codeUpper, password);
       if (!result.ok) return result;
       const p = result.profile;
-      setPinSessionActive(!result.authUpgraded);
-      const staffUser: User = {
+      clearPinSession();
+      setCurrentUser({
         id: p.uid || codeUpper,
         name: p.name,
         firstName: p.firstName || '',
@@ -619,10 +577,7 @@ export function useAppStore() {
         isActive: p.isActive,
         staffCode: p.staffCode,
         assignedSites: p.assignedSites,
-      };
-      if (result.authUpgraded) clearPinSession();
-      else writePinSession(staffUser);
-      setCurrentUser(staffUser);
+      });
       return { ok: true };
     }
 
@@ -635,23 +590,12 @@ export function useAppStore() {
   };
 
   const logout = () => {
-    // A Staff ID session never touches Firebase Auth in the first place
-    // (see loginByStaffCode above — currentUser is set directly, no
-    // signInWith... call happens), so signOut(auth) below has no real
-    // session to end and fires no onAuthStateChanged callback — the
-    // watchAuthAndProfile effect that normally clears currentUser on
-    // logout never runs. Without this, the Logout button was a dead click
-    // for anyone signed in with a Staff ID: pinSessionActive flipped off,
-    // but currentUser stayed populated forever.
-    const wasPinSession = pinSessionActive;
-    setPinSessionActive(false);
     clearPinSession();
     setAppBadgeCount(0);
     if (isFirebaseConfigured) {
       // Stop this account's chat pushes reaching this device, then sign
       // out (the token doc can only be deleted while still signed in).
       unregisterPush().finally(() => firebaseLogout());
-      if (wasPinSession) setCurrentUser(null);
       return;
     }
     setCurrentUser(null);
@@ -663,18 +607,45 @@ export function useAppStore() {
   // pending" chip; nothing renders submissions from this table.
   const [outboxPendingCount, setOutboxPendingCount] = useState(0);
   const refreshOutboxCount = () => {
-    outboxDb.outbox.count().then(setOutboxPendingCount).catch(() => {});
+    outboxDb.outbox.where('status').equals('pending').count().then(setOutboxPendingCount).catch(() => {});
   };
-  // Retries whatever's still queued — on mount (covers "closed the tab
-  // mid-outage, reopened it already back online") and every time the
-  // browser fires 'online' (covers "stayed on the same screen the whole
-  // time Wi-Fi was down"). Each entry is only removed from the outbox
-  // once Firestore actually confirms the write; a second failed attempt
-  // just leaves it queued for the next trigger.
+  // Sends one queued log: photos taken offline are uploaded first (a log
+  // carrying them inline is over Firestore's 1 MB limit — lib/inlinePhotos.ts),
+  // then the log is written and the entry removed. Only the person who
+  // filed it can send it (firestore.rules), so on a shared phone another
+  // account's entries just wait. A write the server refuses for good is
+  // kept as 'failed' and reported, instead of retrying forever.
+  const sendQueued = async (id: string, payload: Omit<Submission, 'id'>, docId?: string): Promise<void> => {
+    const me = auth?.currentUser;
+    if (!me || me.uid !== payload.userId || sendingQueued.has(id)) return;
+    sendingQueued.add(id);
+    try {
+      let ready = payload;
+      if (hasInlinePhotos(payload)) {
+        ready = await uploadInlinePhotos(payload, (d) => uploadSubmissionPhoto(d, me.uid));
+        await outboxDb.outbox.update(id, { payload: ready });
+      }
+      await addSubmissionDoc(ready, docId);
+      await outboxDb.outbox.delete(id);
+    } catch (err) {
+      if (isPermanentWriteError(err)) {
+        await outboxDb.outbox.update(id, { status: 'failed', error: String((err as { code?: string })?.code || err) }).catch(() => {});
+        notifyQueuedLogRefused(err);
+      } else {
+        console.error('Queued log not sent yet, will retry:', id, err);
+      }
+    } finally {
+      sendingQueued.delete(id);
+      refreshOutboxCount();
+    }
+  };
+  // Retries whatever's still queued — on start, when someone signs in
+  // (the session may not exist yet on start), and every time the browser
+  // fires 'online'.
   useEffect(() => {
     if (!isFirebaseConfigured) return;
     const flushOutbox = async () => {
-      const pending = await outboxDb.outbox.toArray();
+      const pending = await outboxDb.outbox.where('status').equals('pending').toArray();
       for (const entry of pending) {
         if (typeof navigator !== 'undefined' && navigator.onLine === false) break;
         try {
@@ -684,11 +655,11 @@ export function useAppStore() {
             await outboxDb.outbox.delete(entry.id);
             continue;
           }
-          await addSubmissionDoc(entry.payload as Omit<Submission, 'id'>, entry.docId);
-          await outboxDb.outbox.delete(entry.id);
         } catch (err) {
-          console.error('Outbox flush failed, still queued:', entry.id, err);
+          console.error('Outbox check failed, still queued:', entry.id, err);
+          continue;
         }
+        await sendQueued(entry.id, entry.payload as Omit<Submission, 'id'>, entry.docId);
       }
       refreshOutboxCount();
     };
@@ -696,7 +667,7 @@ export function useAppStore() {
     window.addEventListener('online', flushOutbox);
     return () => window.removeEventListener('online', flushOutbox);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [currentUser?.id]);
 
   // Log actions report their own failures (toast, in the person's
   // language) and resolve to null instead of throwing, so fire-and-forget
@@ -725,9 +696,7 @@ export function useAppStore() {
       outboxDb.outbox
         .add({ id: outboxId, type: 'submission', payload: submission, docId, createdAt: new Date().toISOString(), status: 'pending' })
         .then(refreshOutboxCount)
-        .then(() => addSubmissionDoc(submission, docId))
-        .then(() => outboxDb.outbox.delete(outboxId))
-        .then(refreshOutboxCount)
+        .then(() => sendQueued(outboxId, submission, docId))
         .catch((err) => console.error('addSubmission failed, queued for retry:', err));
       return;
     }

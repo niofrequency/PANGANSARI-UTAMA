@@ -214,8 +214,10 @@ Rules: `firestore.rules` (deployed automatically by CI). Storage rules: `storage
 
 ## 7. Security decisions worth keeping
 
-- Imported staff's Staff ID is their HR number (not secret) → **Staff ID + password** required (`requirePassword`), enforced client-side and in `mintStaffCodeToken`.
-- **Open gap:** accounts that existed before the import still allow **Staff ID-only** login; 11 of them have their HR number as Staff ID (e.g. managers). Proposed fix: require a password on Staff ID login for any account that has one.
+- **Every Staff ID login is Staff ID + password (#120).** The Staff ID is resolved to its login email by the `lookupAccount` function, then it's a normal email/password sign-in. `mintStaffCodeToken` (Staff ID alone → session) and the local-only "Staff ID session" are removed. Anyone who never had a password gets one from Admin / Manager (Users → Reset login).
+- **Open sign-up waits for approval (#120).** A self-signup (email or Google) can only create a Food Safety Technician profile at `site-1` with `isActive: false, pendingApproval: true`; it sees nothing until an Admin or Manager turns it on. Before, the rules accepted any non-ADMIN role (e.g. General Manager).
+- **Reads need an active profile (#120):** `isMember()` (signed in + active profile) gates every read of company data, `users` and `staffCodes`. Profiles and Staff IDs are no longer readable before sign-in. Not done: limiting reads to your own department/sites (needs every query rewritten to match).
+- **`adminResetCredentials` checks the real target (#120):** it loads the account by `uid` and refuses if its email ≠ `currentEmail`; the Admin-account check runs on that account. Before, a Manager could pass a staff email with an Admin's uid.
 - Managers cannot create/edit/delete ADMIN accounts or point a Staff ID at an Admin (rules + `adminResetCredentials`).
 - Chat pairs and the 15-min edit window are enforced in `firestore.rules`, not just the UI.
 - Returning or deleting someone else's log requires outranking the filer in the same department (`outranksSubmitter()`); a superior can't change the answers while sending a log back. Covered by rules tests.
@@ -314,6 +316,17 @@ No app errors in the 21 days before the review. Each entry in Admin → Analytic
 | `undefined is not an object (evaluating 't.filter')` | 53dfa0c (a direct commit to `main`, live a few hours) | History passed `items=` instead of `submissions=`. | Fixed in #112. |
 | `Missing or insufficient permissions` (×1) | dc212e4 (#112 deploy) | One-off while the new rules were rolling out. | Not seen since. |
 | `Cannot read properties of undefined (reading 'AdminPortal')` (×1, 9 Dec) | 73ae08b (#117) | Caused by #117's own reload: on `vite:preloadError` it called `preventDefault()`, which makes Vite resolve the failed screen import to `undefined`; the lazy screen then crashed and was reported while the phone was still reloading. | Fixed in #119: no `preventDefault` (the import fails with the real error) and nothing is reported from a page that is already reloading (`isReloading`). E2E `staleBuild.spec.ts` serves the Admin screen file as HTML once and reproduces the old crash. |
+
+### 9.2h System audit — Critical and High fixes (#120, Dec 2026)
+| Finding | Fix |
+|---|---|
+| Critical: self-signup could pick any non-ADMIN role | Rules + client + `createUserProfile`: pending, inactive frontline profile only; "waiting for approval" message (EN/ID). |
+| Critical: `adminResetCredentials` checked the email, changed the uid | Target loaded by uid; email and profile uid must match; Admin check on that account. |
+| High: Staff ID alone gave a session; Staff IDs publicly readable | Password always; `lookupAccount` callable; `mintStaffCodeToken` + local fallback removed. |
+| High: any signed-in account could read everything | `isMember()` on all reads; no pre-sign-in reads of `users` / `staffCodes`. |
+| High: offline photos stored inline → log over 1 MB, retried forever | `lib/inlinePhotos.ts` uploads them before the write; permanent refusals marked `failed` in the outbox with a toast. |
+| High: 618 KB catch-all `vendor` file at start-up | Removed; QR decoder and photo compression load on use; shared helpers split so charts no longer load at start. Start-up JS+CSS 2,056 → 1,639 KB (580 → 443 KB gzip). |
+Tests: rules 31/31 (new: signed-out reads, pending signup, no-profile/deactivated reads), unit 46/46 (`inlinePhotos.test.ts`), e2e 90/90.
 
 ### 9.2d Approval-chain audit and fixes (#112)
 - **Crash fixed — Supervisors / Leadhands couldn't open any checklist** (React error #300 "Rendered fewer hooks than expected"): `useBackToClose` in `OpsLogsTab` ran after the early return that opens a form (introduced in #97). Same class of bug in `RestroomForm` (Janitor: four `useState` after the editing-mode return). Both fixed; **ESLint `react-hooks/rules-of-hooks`** now runs in CI (`npm run lint:hooks`, 0 findings) so this can't ship again.

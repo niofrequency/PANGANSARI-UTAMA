@@ -30,3 +30,11 @@ export function reportLogError(err: unknown) {
 export function notifySavedOffline() {
   toast.success((translations[lang()].logOk as Record<string, string>).savedOffline);
 }
+
+// A log saved on this phone that the server refused for good (e.g. no
+// permission). It stays on the phone (outbox, status 'failed'), so say so.
+export function notifyQueuedLogRefused(err: unknown) {
+  console.error('Queued log refused by the server:', err);
+  toast.error((translations[lang()].logErrors as Record<string, string>).queuedRefused, { duration: 15000 });
+  captureToSentry(err);
+}

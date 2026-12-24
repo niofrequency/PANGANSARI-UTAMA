@@ -44,8 +44,9 @@ const LETTER_ROWS = ['ABCDEF', 'GHIJKL', 'MNOPQR', 'STUVWX', 'YZ'];
 // Scan-to-Job login screen (see deepLink.ts / PSU_QR_JobDeepLink_PRD.md) —
 // also reachable directly from the normal Login screen ("Sign in with
 // Staff ID") for anyone who'd rather use their Staff ID than email/
-// password day to day, job QR or not. Staff ID alone is the credential —
-// no PIN — entered on an on-screen keypad rather than a text field, for
+// password day to day, job QR or not. Staff ID + password (the Staff ID
+// is an HR number, never enough alone), the ID entered on an on-screen
+// keypad rather than a text field, for
 // large touch targets on a shared, possibly wet- or gloved-thumb kiosk
 // device. IDs can mix digits and letters (e.g. "TECH01" — see
 // utils/staffCode.ts), so the keypad has a 123/ABC toggle rather than
@@ -56,8 +57,8 @@ export function StaffIdGate({ pendingJob, sites, loginByStaffCode, onSuccess, on
   const [keypadMode, setKeypadMode] = useState<'digits' | 'letters'>('digits');
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  // Imported staff (bulk employee import) must also enter a password —
-  // asked for only once the Staff ID turns out to need one.
+  // Every Staff ID login needs a password too — the box appears once the
+  // Staff ID is entered and found.
   const [needPassword, setNeedPassword] = useState(false);
   const [password, setPassword] = useState('');
 
@@ -75,6 +76,7 @@ export function StaffIdGate({ pendingJob, sites, loginByStaffCode, onSuccess, on
       case 'inactive': return t('staffIdGate.errorInactive');
       case 'password-required': return t('staffIdGate.enterPassword');
       case 'wrong-password': return t('staffIdGate.errorWrongPassword');
+      case 'pending-approval': return t('staffIdGate.errorPendingApproval');
       default: return t('staffIdGate.errorGeneric');
     }
   };

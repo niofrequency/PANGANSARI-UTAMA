@@ -175,77 +175,38 @@ export const reclaimAbandonedSignup = onCall(
   }
 );
 
-// Upgrades a Staff ID login (StaffIdGate.tsx) to a real Firebase Auth
-// session. Staff ID sign-in was originally built to deliberately skip
-// Firebase Auth entirely (no password to sign in with) — see
-// loginByStaffCode's comment in src/services/authService.ts — on the
-// premise that nothing downstream needed a real Auth session anyway,
-// since submissions/warnings lived only in localStorage regardless of
-// Firebase mode. Now that those actually sync through Firestore (see
-// submissionsService.ts / warningsService.ts), that premise no longer
-// holds: firestore.rules gates every read/write on isSignedIn(), i.e.
-// request.auth != null, which is never true for a session that skipped
-// Auth — so a Staff-ID-only session could never read or write anything.
-//
-// A custom Auth token is the only way to fix this client-side-adjacent:
-// only the Admin SDK can mint one, and it has to be minted for the SAME
-// uid already on that person's users/{email} profile (set when their
-// account was created — see adminCreateAccount.ts's
-// createStaffAccountDirect, which always creates a real Firebase Auth
-// account even for someone who'll only ever sign in with a Staff ID), so
-// that signing in with it resolves to the exact same identity everywhere
-// else in the app already expects (submission ownership, Site Access,
-// the works).
-//
-// No auth required to call this — same reasoning as reclaimAbandonedSignup
-// above: it's the pre-auth entry point itself. It only ever mints a token
-// for a uid that a real, active users/{email} profile already names, gated
-// by the same staffCode -> email -> profile lookup the client already did
-// itself before Firebase Auth existed in this flow — this doesn't widen
-// who could already sign in, it just gives that same person a real session.
-export const mintStaffCodeToken = onCall(
+// Pre-login lookup (Auth.tsx / StaffIdGate.tsx). Profiles are no longer
+// readable before sign-in (firestore.rules), so the login screen asks
+// here instead, and only gets what it needs to choose the next step —
+// never the profile itself.
+//   { email }      → is there an account / invite, is it activated, active?
+//   { staffCode }  → the login email behind a Staff ID. Every Staff ID
+//                    login is Staff ID + password (Dec 2026); a Staff ID
+//                    alone never gives a session any more — the old
+//                    mintStaffCodeToken function is gone.
+export const lookupAccount = onCall(
   { region: 'us-central1', invoker: 'public', cors: true },
   async (request) => {
-    const staffCode = String(request.data?.staffCode || '').trim().toUpperCase();
-    if (!staffCode) {
-      throw new HttpsError('invalid-argument', 'Missing staff code.');
+    const db = admin.firestore();
+    const code = String(request.data?.staffCode || '').trim().toUpperCase();
+    let email = String(request.data?.email || '').trim().toLowerCase();
+    if (code) {
+      if (!/^[A-Z0-9]{2,20}$/.test(code)) return { exists: false };
+      const mapSnap = await db.collection('staffCodes').doc(code).get();
+      email = String(mapSnap.data()?.email || '').toLowerCase();
+      if (!email) return { exists: false };
     }
-
-    const mapSnap = await admin.firestore().collection('staffCodes').doc(staffCode).get();
-    if (!mapSnap.exists) {
-      throw new HttpsError('not-found', 'unknown-id');
-    }
-    const { email } = mapSnap.data() as { email?: string };
-    if (!email) {
-      throw new HttpsError('not-found', 'unknown-id');
-    }
-
-    const userSnap = await admin.firestore().collection('users').doc(email).get();
-    if (!userSnap.exists) {
-      throw new HttpsError('not-found', 'unknown-id');
-    }
-    const profile = userSnap.data() as { uid?: string; isActive?: boolean };
-
-    if (profile.isActive === false) {
-      throw new HttpsError('permission-denied', 'inactive');
-    }
-    if (!profile.uid) {
-      // A Staff ID was assigned before this profile was ever activated via
-      // email (createStaffAccountDirect always creates the Auth account up
-      // front, so this shouldn't normally happen) — fail clearly rather
-      // than minting a token for a uid that doesn't exist.
-      throw new HttpsError('failed-precondition', 'not-activated');
-    }
-
-    // Imported staff (bulkImportStaff) log in with Staff ID + password —
-    // their Staff ID is their HR number, which other people know, so the ID
-    // alone must never be enough to get a session.
-    if ((profile as { requirePassword?: boolean }).requirePassword) {
-      throw new HttpsError('failed-precondition', 'password-required');
-    }
-
-    const token = await admin.auth().createCustomToken(profile.uid);
-    return { token };
+    if (!email || email.length > 200) return { exists: false };
+    const snap = await db.collection('users').doc(email).get();
+    if (!snap.exists) return { exists: false };
+    const d = snap.data() || {};
+    return {
+      exists: true,
+      activated: !!d.uid,
+      isActive: d.isActive !== false,
+      pendingApproval: d.isActive === false && d.pendingApproval === true,
+      ...(code ? { email } : {}),
+    };
   }
 );
 
@@ -328,7 +289,10 @@ export const createUserProfile = functionsV1.auth.user().onCreate(async (user) =
         email: emailLower,
         role: isSuperAdmin ? 'ADMIN' : 'FOOD_SAFETY_TECHNICIAN',
         site: isSuperAdmin ? '' : 'site-1',
-        isActive: true,
+        // Open sign-up: the account waits until an Admin or Manager turns
+        // it on (Users → Active), so a stranger gets no access to data.
+        isActive: isSuperAdmin,
+        ...(isSuperAdmin ? {} : { pendingApproval: true }),
         uid: user.uid,
       });
       return;
@@ -362,7 +326,7 @@ interface AdminResetCredentialsData {
 // touched it again — including never re-applying its IAM invoker
 // binding. It was first deployed before the deploy service account had
 // the "Cloud Functions Admin" role (added later while fixing
-// mintStaffCodeToken's IAM binding), so its own public-invoker
+// the old Staff ID token function's IAM binding), so its own public-invoker
 // permission on Cloud Run likely never actually got set, even though
 // the config below has always said invoker: 'public'. That's the exact
 // shape of the CORS-preflight-blocked error the Admin Portal's reset
@@ -392,13 +356,28 @@ export const adminResetCredentials = onCall(
     }
     const currentEmailLower = String(currentEmail).trim().toLowerCase();
 
+    // The account changed below is the one named by `uid`, so every check
+    // must be about THAT account. Load it and make sure `currentEmail` is
+    // really its email — otherwise a Manager could pass a staff member's
+    // email with an Admin's uid and set the Admin's password.
+    let target: admin.auth.UserRecord;
+    try {
+      target = await admin.auth().getUser(String(uid));
+    } catch {
+      throw new HttpsError('not-found', "That account's login couldn't be found.");
+    }
+    if ((target.email || '').toLowerCase() !== currentEmailLower) {
+      throw new HttpsError('invalid-argument', "That uid doesn't belong to that email.");
+    }
+    const targetSnap = await admin.firestore().doc(`users/${currentEmailLower}`).get();
+    const targetProfile = targetSnap.exists ? targetSnap.data() || {} : {};
+    if (targetProfile.uid && targetProfile.uid !== target.uid) {
+      throw new HttpsError('invalid-argument', "That uid doesn't belong to that profile.");
+    }
     // Managers can reset anyone's login except an ADMIN account's — same
     // limit as firestore.rules' isManager() on users/{email}.
-    if (!callerIsAdmin) {
-      const targetSnap = await admin.firestore().doc(`users/${currentEmailLower}`).get();
-      if (targetSnap.exists && targetSnap.data()?.role === 'ADMIN') {
-        throw new HttpsError('permission-denied', "A manager can't reset an admin account's login.");
-      }
+    if (!callerIsAdmin && targetProfile.role === 'ADMIN') {
+      throw new HttpsError('permission-denied', "A manager can't reset an admin account's login.");
     }
     const newEmailLower = newEmail ? String(newEmail).trim().toLowerCase() : undefined;
 
@@ -421,7 +400,7 @@ export const adminResetCredentials = onCall(
 
     if (Object.keys(authUpdate).length > 0) {
       try {
-        await admin.auth().updateUser(uid, authUpdate);
+        await admin.auth().updateUser(target.uid, authUpdate);
       } catch (err: any) {
         if (err.code === 'auth/email-already-exists') {
           throw new HttpsError('already-exists', 'Another account already uses that email.');
@@ -445,7 +424,7 @@ export const adminResetCredentials = onCall(
         await admin.firestore().collection('users').doc(newEmailLower!).set({
           ...oldData,
           email: newEmailLower,
-          uid,
+          uid: target.uid,
         });
         await oldRef.delete();
       } catch (err) {

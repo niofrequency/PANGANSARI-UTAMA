@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { X, Camera, AlertCircle } from 'lucide-react';
-import jsQR from 'jsqr';
 import { useTranslation } from '../i18n/LanguageContext';
 
 interface QrScannerProps {
@@ -87,6 +86,10 @@ export function QrScanner({ onDetected, onClose }: QrScannerProps) {
       if (!canvas) return;
       const ctx = canvas.getContext('2d', { willReadFrequently: true });
       if (!ctx) return;
+      // The decoder (~270 KB) only downloads when a scan actually needs it,
+      // not on every app start.
+      const { default: jsQR } = await import('jsqr');
+      if (cancelled) return;
 
       const tick = () => {
         if (cancelled || !video.videoWidth) {

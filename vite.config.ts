@@ -42,14 +42,25 @@ export default defineConfig(() => {
       rollupOptions: {
         output: {
           manualChunks: (id: string) => {
+            // Small helpers the app AND the charts library both use (clsx,
+            // the CommonJS interop shim…). Left alone they land in whichever
+            // manual chunk claims them first — once that was charts, so
+            // start-up downloaded ~400 KB of charts for a 1 KB helper.
+            // (Nothing in 'shared' may import React: react's own file
+            // imports the helper shim, and a loop between the two broke
+            // start-up.)
+            if (id.startsWith('\0commonjsHelpers') || /node_modules\/clsx\//.test(id)) return 'shared';
+            if (/node_modules\/(react-is|use-sync-external-store)\//.test(id)) return 'react';
             if (!id.includes('node_modules')) return undefined;
             if (id.includes('firebase') || id.includes('@firebase')) return 'firebase';
             if (id.includes('recharts') || id.includes('d3-')) return 'charts';
             if (id.includes('react-dom') || id.includes('/react/') || id.includes('scheduler')) return 'react';
             if (id.includes('motion') || id.includes('framer')) return 'motion';
-            // Everything else shared (incl. bundler helpers) — keeps the
-            // charts file from being pulled in at start-up by a helper.
-            return 'vendor';
+            // Everything else goes with the screen that uses it (QR
+            // scanner, spreadsheet tools, image compression…), so start-up
+            // only downloads what the login screen needs. A catch-all
+            // "vendor" file used to put ~600 KB of these on every start.
+            return undefined;
           },
         },
       },

@@ -1,7 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { Camera, Clock, X, MapPin } from 'lucide-react';
 import { motion } from 'motion/react';
-import imageCompression from 'browser-image-compression';
 import { useTranslation } from '../i18n/LanguageContext';
 import { isFirebaseConfigured, auth } from '../lib/firebase';
 import { uploadSubmissionPhoto } from '../services/storagePhotoService';
@@ -54,6 +53,8 @@ function canvasToCompactDataUrl(canvas: HTMLCanvasElement): string {
 // rather than losing the photo entirely.
 async function compressPhoto(file: File): Promise<File> {
   try {
+    // Loaded on first photo, not at app start.
+    const { default: imageCompression } = await import('browser-image-compression');
     return await imageCompression(file, {
       maxWidthOrHeight: MAX_DIMENSION,
       initialQuality: OUTPUT_QUALITY,
