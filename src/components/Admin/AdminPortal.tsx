@@ -9,7 +9,6 @@ import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '../../utils/cn';
 import { UserRole, Submission, User, Site } from '../../types';
 import { useTranslation } from '../../i18n/LanguageContext';
-import { SUPER_ADMIN_EMAIL } from '../../services/authService';
 import { isFirebaseConfigured } from '../../lib/firebase';
 import { Modal } from '../Modal';
 import { ChecksTab, useOpenChecksSignal } from '../Checks/ChecksTab';
@@ -33,10 +32,12 @@ import { ImportStaffPanel } from './ImportStaffPanel';
 import { titleKeyForChainType } from '../../data/opsLogsCatalog';
 import { SiteOptions } from '../SiteOptions';
 
+type AdminTab = 'USERS' | 'ACTIVITY' | 'ANALYTICS' | 'PRINT' | 'CHAT' | 'IMPORT' | 'CHECKS';
+
 export function AdminPortal({ store }: { store: ReturnType<typeof useAppStore> }) {
   const { t } = useTranslation();
   const { users, sites, submissions, warnings, correctiveActions } = store;
-  const [activeTab, setActiveTab] = useState<'USERS' | 'ACTIVITY' | 'ANALYTICS' | 'PRINT' | 'CHAT' | 'IMPORT' | 'CHECKS'>('USERS');
+  const [activeTab, setActiveTab] = useState<AdminTab>('USERS');
   const chatTab = useChatTab(store);
   useOpenChatSignal(() => setActiveTab('CHAT'));
   useOpenChecksSignal(() => setActiveTab('CHECKS'));
@@ -135,7 +136,7 @@ export function AdminPortal({ store }: { store: ReturnType<typeof useAppStore> }
       </select>
       <select
         value={scopeDept}
-        onChange={(e) => setScopeDept(e.target.value as any)}
+        onChange={(e) => setScopeDept(e.target.value as typeof scopeDept)}
         className="flex-1 min-w-0 p-3 bg-white border border-psu-gray/5 rounded-2xl text-[10px] font-black uppercase tracking-tighter shadow-sm outline-none focus:ring-2 focus:ring-psu-gray/10"
       >
         <option value="ALL">{t('admin.filterAllDepartments')}</option>
@@ -175,7 +176,7 @@ export function AdminPortal({ store }: { store: ReturnType<typeof useAppStore> }
         {tabs.map(tab => (
           <button
             key={tab.id}
-            onClick={() => setActiveTab(tab.id as any)}
+            onClick={() => setActiveTab(tab.id as AdminTab)}
             className={cn(
               "flex-1 min-w-[72px] shrink-0 flex flex-col items-center justify-center gap-1 py-3 px-1 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all",
               activeTab === tab.id
@@ -189,7 +190,7 @@ export function AdminPortal({ store }: { store: ReturnType<typeof useAppStore> }
         ))}
       </div>
 
-      <DesktopShell navItems={tabs} activeId={activeTab} onNav={(id) => setActiveTab(id as any)} title={activeTabLabel}>
+      <DesktopShell navItems={tabs} activeId={activeTab} onNav={(id) => setActiveTab(id as AdminTab)} title={activeTabLabel}>
 
       <AnimatePresence mode="wait">
         {activeTab === 'USERS' && (
@@ -228,7 +229,7 @@ export function AdminPortal({ store }: { store: ReturnType<typeof useAppStore> }
               ].map(seg => (
                 <button
                   key={seg.id}
-                  onClick={() => setActivitySegment(seg.id as any)}
+                  onClick={() => setActivitySegment(seg.id as typeof activitySegment)}
                   className={cn(
                     "flex-1 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all",
                     activitySegment === seg.id ? "bg-psu-blue text-white shadow-sm" : "text-psu-gray/85"

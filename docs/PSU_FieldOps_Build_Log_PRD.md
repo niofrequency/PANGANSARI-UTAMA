@@ -343,6 +343,18 @@ Tests: rules 31/31 (new: signed-out reads, pending signup, no-profile/deactivate
 | **Not done:** whole app re-renders on every store change | Needs the store split into contexts/selectors — a separate, larger change. |
 Tests: rules 34/34 (new: own role/site on a new log, deactivated Admin, Manager Staff IDs), unit 46/46, e2e 90/90.
 
+### 9.2j System audit — Low fixes (#122, Dec 2026)
+| Finding | Fix |
+|---|---|
+| Super-admin's personal email in the public app code | Removed from `src/` (0 matches in `dist/`). The login screen gets `bootstrap: true` from `lookupAccount`; the Users screen reads a server-set `superAdmin` flag on that profile (set by `createUserProfile` and on that account's next email login via `lookupAccount`). Rules: only the bootstrap profile may carry the flag. The email stays in `functions/src/index.ts` and `firestore.rules` (server-side, not shipped to browsers). |
+| `reclaimAbandonedSignup` open, revealed account state | Same answer shape either way (`{ reclaimed }`); it and `lookupAccount` limited to 30 calls/min per address per instance; App Check enforced when `ENFORCE_APP_CHECK=true` in `functions/.env` (off until `VITE_APPCHECK_SITE_KEY` is set on Vercel). |
+| No security headers | `vercel.json`: nosniff, `X-Frame-Options: DENY`, Referrer-Policy, Permissions-Policy (camera/location: self), HSTS, CSP `frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'`. Full script/connect CSP not added (needs testing against live Firebase/Sentry). |
+| Update listener never removed; prompt language fixed at start | `App.tsx`: listener and update timer cleaned up; the toast uses the current language. |
+| `any` in app code | 0 left in `src/` (typed tab IDs, events, errors). Functions still use `any` for Firestore document data. |
+| Inter from Google Fonts | The app actually renders in the system font (`font-sans` on the root), so the download was unused: removed. |
+| Functions deployed before rules tests | Rules tests now run first; a failure stops functions and rules. |
+Tests: rules 35/35 (new: superAdmin flag), unit 46/46, e2e 90/90.
+
 ### 9.2d Approval-chain audit and fixes (#112)
 - **Crash fixed — Supervisors / Leadhands couldn't open any checklist** (React error #300 "Rendered fewer hooks than expected"): `useBackToClose` in `OpsLogsTab` ran after the early return that opens a form (introduced in #97). Same class of bug in `RestroomForm` (Janitor: four `useState` after the editing-mode return). Both fixed; **ESLint `react-hooks/rules-of-hooks`** now runs in CI (`npm run lint:hooks`, 0 findings) so this can't ship again.
 - **Managers couldn't see logs waiting for their approval:** a Manager's site scope defaulted to their home site (usually an office where no logs are filed). Department Managers now cover **every site in their department** by default, like the GM (`ALWAYS_UNSCOPED_ROLES`); Admin can still narrow them (Personnel → Site Access → Home Site / Custom). Same default applied to push notifications (`coversSite`, `userCoversSite`).

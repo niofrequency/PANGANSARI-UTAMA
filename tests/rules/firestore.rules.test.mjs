@@ -149,6 +149,13 @@ test('a new log carries your own role and a site you work at', async () => {
   await assertSucceeds(addDoc(collection(as(people.fsManager), 'submissions'), { ...ok, userId: people.fsManager.uid, role: 'FOOD_SAFETY_MANAGER', siteId: 'site-z' }));
 });
 
+test('only the bootstrap account can carry the superAdmin flag', async () => {
+  await assertFails(updateDoc(doc(as(people.admin), 'users', people.admin.email), { superAdmin: true }));
+  await assertFails(updateDoc(doc(as(people.fsManager), 'users', people.tech.email), { superAdmin: true }));
+  await assertSucceeds(updateDoc(doc(as(people.superAdmin), 'users', SUPER), { superAdmin: true }));
+  await assertSucceeds(updateDoc(doc(as(people.admin), 'users', people.tech.email), { site: 'site-b' }));
+});
+
 test('a deactivated Admin has no Admin powers', async () => {
   await env.withSecurityRulesDisabled((ctx) => updateDoc(doc(ctx.firestore(), 'users', people.admin.email), { isActive: false }));
   await assertFails(updateDoc(doc(as(people.admin), 'users', people.tech.email), { role: 'FOOD_SAFETY_MANAGER' }));

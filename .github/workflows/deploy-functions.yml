@@ -53,18 +53,9 @@ jobs:
         with:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
 
-      # --force lets the Firebase CLI set up the Artifact Registry cleanup
-      # policy for old function container images on its own; without it a
-      # non-interactive deploy succeeds but still exits 1.
-      - name: Deploy to Firebase
-        run: npx firebase-tools@14 deploy --only functions --project "$FIREBASE_PROJECT_ID" --non-interactive --force
-
-      # Security rules live in this repo (firestore.rules / storage.rules)
-      # but used to be deployed by hand, so the live rules drifted behind
-      # what the app expects. Deploy them on every push that touches them.
-      # Needs the service account to have the "Firebase Rules Admin" role.
       # Security-rule tests (tests/rules) against the Firestore emulator.
-      # If any fails, the rules below are NOT deployed.
+      # Run BEFORE anything deploys: if any fails, neither the functions
+      # nor the rules below go live (functions used to deploy first).
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
@@ -75,6 +66,16 @@ jobs:
           npm ci --no-audit --no-fund
           npm run test:rules
 
+      # --force lets the Firebase CLI set up the Artifact Registry cleanup
+      # policy for old function container images on its own; without it a
+      # non-interactive deploy succeeds but still exits 1.
+      - name: Deploy to Firebase
+        run: npx firebase-tools@14 deploy --only functions --project "$FIREBASE_PROJECT_ID" --non-interactive --force
+
+      # Security rules live in this repo (firestore.rules / storage.rules)
+      # but used to be deployed by hand, so the live rules drifted behind
+      # what the app expects. Deploy them on every push that touches them.
+      # Needs the service account to have the "Firebase Rules Admin" role.
       # firestore.indexes.json: composite indexes the site-scoped submissions
       # queries need (src/services/submissionsService.ts). Without --force,
       # an index that exists live but not in the file is left alone, never

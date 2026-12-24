@@ -66,10 +66,12 @@ interface TechnicianPortalProps {
   onScanJob?: (job: DeepLinkJob) => void;
 }
 
+type PortalTab = 'TASKS' | 'HISTORY' | 'REJECTED' | 'CHAT' | 'TRAINING';
+
 export function TechnicianPortal({ store, startAt, onDeepLinkHandled, onScanJob }: TechnicianPortalProps) {
   const { t } = useTranslation();
   const { currentUser, submissions, addSubmission, trainings, completeTraining, warnings, sites } = store;
-  const [activeTab, setActiveTab] = useState<'TASKS' | 'HISTORY' | 'REJECTED' | 'CHAT' | 'TRAINING'>('TASKS');
+  const [activeTab, setActiveTab] = useState<PortalTab>('TASKS');
   const rejectedCount = useRejectedCount(store);
   // Open action items assigned to me live at the bottom of History.
   const historyIcon = useBadgedIcon(History, store.myOpenActionsCount);
@@ -288,7 +290,7 @@ export function TechnicianPortal({ store, startAt, onDeepLinkHandled, onScanJob 
         ].map(tab => (
           <button
             key={tab.id}
-            onClick={() => setActiveTab(tab.id as any)}
+            onClick={() => setActiveTab(tab.id as PortalTab)}
             className={cn(
               "flex-1 flex flex-col items-center justify-center gap-1 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all",
               activeTab === tab.id 

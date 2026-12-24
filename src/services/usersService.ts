@@ -20,6 +20,7 @@ interface FirestoreUserDoc {
   isActive: boolean;
   uid: string | null;
   staffCode?: string;
+  superAdmin?: boolean;
 }
 
 // Live-subscribes to the users collection. Returns an unsubscribe function.
@@ -39,6 +40,7 @@ export function subscribeUsers(onChange: (users: User[]) => void, slices: QueryC
       assignedSites: data.assignedSites,
       isActive: data.isActive,
       staffCode: data.staffCode,
+      superAdmin: data.superAdmin === true,
     };
   }, onChange, 'subscribeUsers');
 }

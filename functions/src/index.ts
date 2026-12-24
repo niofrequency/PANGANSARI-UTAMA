@@ -139,9 +139,36 @@ export const createStaffAccount = onCall(
 // nothing in the app currently claims. An ACTIVE profile (a real signed-in
 // person) or a DEACTIVATED one (an admin's deliberate lockout) both refuse
 // the reclaim below, so this can never be used to bypass either.
+// The two functions the login screen calls before anyone is signed in
+// (reclaimAbandonedSignup, lookupAccount) are open by nature, so:
+// - each internet address gets at most 30 calls a minute per server
+//   instance (enough for a crowded shared phone, not for scanning emails);
+// - with ENFORCE_APP_CHECK=true in functions/.env, only the real app
+//   (Firebase App Check, src/lib/firebase.ts) may call them. Off by
+//   default: turn it on only once VITE_APPCHECK_SITE_KEY is set on Vercel,
+//   or every login breaks.
+const PUBLIC_CALLS_PER_MINUTE = 30;
+const publicCallLog = new Map<string, number[]>();
+function guardPublicCall(request: { app?: unknown; rawRequest?: { ip?: string; headers?: Record<string, unknown> } }) {
+  if (process.env.ENFORCE_APP_CHECK === 'true' && !request.app) {
+    throw new HttpsError('failed-precondition', 'Please update the app and try again.');
+  }
+  const forwarded = String(request.rawRequest?.headers?.['x-forwarded-for'] || '').split(',')[0].trim();
+  const ip = forwarded || request.rawRequest?.ip || 'unknown';
+  const now = Date.now();
+  const recent = (publicCallLog.get(ip) || []).filter((t) => now - t < 60_000);
+  if (recent.length >= PUBLIC_CALLS_PER_MINUTE) {
+    throw new HttpsError('resource-exhausted', 'Too many attempts. Please wait a minute.');
+  }
+  recent.push(now);
+  publicCallLog.set(ip, recent);
+  if (publicCallLog.size > 5000) publicCallLog.clear();
+}
+
 export const reclaimAbandonedSignup = onCall(
   { region: 'us-central1', invoker: 'public', cors: true },
   async (request) => {
+    guardPublicCall(request);
     const email = String(request.data?.email || '').trim().toLowerCase();
     if (!email) {
       throw new HttpsError('invalid-argument', 'Missing email.');
@@ -153,7 +180,7 @@ export const reclaimAbandonedSignup = onCall(
     } catch {
       // No Auth account at all for this email — nothing to reclaim, the
       // normal self-signup path will just create one from scratch.
-      return { reclaimed: false, reason: 'no-account' };
+      return { reclaimed: false };
     }
 
     const docSnap = await admin.firestore().collection('users').doc(email).get();
@@ -168,11 +195,11 @@ export const reclaimAbandonedSignup = onCall(
     const data = docSnap.data() || {};
     if (data.isActive === false) {
       // Deliberately deactivated by an admin — not ours to override here.
-      return { reclaimed: false, reason: 'deactivated' };
+      return { reclaimed: false };
     }
     // A live profile still claims this account (active, or an unactivated
     // invite waiting for its owner) — leave it alone.
-    return { reclaimed: false, reason: 'active' };
+    return { reclaimed: false };
   }
 );
 
@@ -188,6 +215,7 @@ export const reclaimAbandonedSignup = onCall(
 export const lookupAccount = onCall(
   { region: 'us-central1', invoker: 'public', cors: true },
   async (request) => {
+    guardPublicCall(request);
     const db = admin.firestore();
     const code = String(request.data?.staffCode || '').trim().toUpperCase();
     let email = String(request.data?.email || '').trim().toLowerCase();
@@ -199,8 +227,15 @@ export const lookupAccount = onCall(
     }
     if (!email || email.length > 200) return { exists: false };
     const snap = await db.collection('users').doc(email).get();
-    if (!snap.exists) return { exists: false };
+    // The bootstrap super-admin's email stays here on the server; the app
+    // only learns "create the first Admin" for that one email.
+    if (!snap.exists) return email === SUPER_ADMIN_EMAIL && !code ? { exists: false, bootstrap: true } : { exists: false };
     const d = snap.data() || {};
+    // Mark the bootstrap account's profile (Users screen: nobody else may
+    // edit or delete it). Done here because every email login asks first.
+    if (email === SUPER_ADMIN_EMAIL && d.superAdmin !== true) {
+      await snap.ref.set({ superAdmin: true }, { merge: true });
+    }
     return {
       exists: true,
       activated: !!d.uid,
@@ -293,7 +328,7 @@ export const createUserProfile = functionsV1.auth.user().onCreate(async (user) =
         // Open sign-up: the account waits until an Admin or Manager turns
         // it on (Users → Active), so a stranger gets no access to data.
         isActive: isSuperAdmin,
-        ...(isSuperAdmin ? {} : { pendingApproval: true }),
+        ...(isSuperAdmin ? { superAdmin: true } : { pendingApproval: true }),
         uid: user.uid,
       });
       return;

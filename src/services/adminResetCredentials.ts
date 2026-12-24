@@ -27,7 +27,7 @@ export async function resetStaffCredentials(
     const callable = httpsCallable(functions, 'adminResetCredentials');
     await callable(params);
     return { ok: true };
-  } catch (err: any) {
+  } catch (err) {
     const code = String(err?.code || '').replace('functions/', '');
     if (code === 'already-exists' || code === 'not-found' || code === 'invalid-argument') {
       return { ok: false, error: code };

@@ -58,6 +58,9 @@ export interface User {
   // authService.ts for where it's handled (hashed in Firebase mode,
   // demo-only plaintext `pin` field on the raw seed data in mockData.ts).
   staffCode?: string;
+  // The bootstrap account nobody else can edit or delete. Set only by the
+  // server (functions/src/index.ts), so its email isn't in the app code.
+  superAdmin?: boolean;
 }
 
 export type SiteKind = 'kitchen' | 'camp' | 'laundry' | 'cleaning' | 'hotel' | 'sport' | 'warehouse' | 'maintenance' | 'library' | 'office' | 'other';

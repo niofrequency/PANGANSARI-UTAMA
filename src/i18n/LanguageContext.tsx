@@ -30,8 +30,8 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
-function getPath(obj: any, path: string): any {
-  return path.split('.').reduce((acc, key) => (acc == null ? acc : acc[key]), obj);
+function getPath(obj: unknown, path: string): unknown {
+  return path.split('.').reduce<unknown>((acc, key) => (acc == null ? acc : (acc as Record<string, unknown>)[key]), obj);
 }
 
 // Usage: const { t } = useTranslation(); t('common.approve')

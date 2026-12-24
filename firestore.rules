@@ -110,6 +110,15 @@ service cloud.firestore {
         || me.role in ['GENERAL_MANAGER', 'ADMIN', 'HOUSEKEEPING_MANAGER', 'FOOD_SAFETY_MANAGER'];
     }
 
+    // `superAdmin` (the Users screen's "can't touch this account" flag) is
+    // set by the server; from the app it may only ever be true on the
+    // bootstrap account's own profile, and never be changed elsewhere.
+    function superAdminFlagKept(userId) {
+      let before = resource == null ? false : resource.data.get('superAdmin', false);
+      let after = request.resource.data.get('superAdmin', false);
+      return userId == 'mpigome44@gmail.com' || after == before;
+    }
+
     function onlyChanged(allowedKeys) {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly(allowedKeys);
     }
@@ -154,18 +163,21 @@ service cloud.firestore {
       // itself, so there's always at least one admin nobody else can
       // demote, delete, or lock out (accidentally or otherwise).
       allow create, update: if isAdmin()
-        && (userId != 'mpigome44@gmail.com' || isSuperAdmin());
+        && (userId != 'mpigome44@gmail.com' || isSuperAdmin())
+        && superAdminFlagKept(userId);
 
       allow delete: if isAdmin() && userId != 'mpigome44@gmail.com';
 
       // Managers: same as above for every non-ADMIN account.
       allow create: if isManager()
         && userId != 'mpigome44@gmail.com'
-        && request.resource.data.role != 'ADMIN';
+        && request.resource.data.role != 'ADMIN'
+        && superAdminFlagKept(userId);
       allow update: if isManager()
         && userId != 'mpigome44@gmail.com'
         && resource.data.role != 'ADMIN'
-        && request.resource.data.role != 'ADMIN';
+        && request.resource.data.role != 'ADMIN'
+        && superAdminFlagKept(userId);
       allow delete: if isManager()
         && userId != 'mpigome44@gmail.com'
         && resource.data.role != 'ADMIN';

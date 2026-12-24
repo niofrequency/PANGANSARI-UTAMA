@@ -14,7 +14,6 @@ import {
   loginByStaffCode as loginByStaffCodeService,
   logout as firebaseLogout,
   watchAuthAndProfile,
-  SUPER_ADMIN_EMAIL,
 } from '../services/authService';
 import { subscribeUsers, updateUserRoleDoc, updateUserSiteDoc, updateUserAssignedSitesDoc, setStaffIdentityDoc, toggleUserActiveDoc, deleteUserDoc } from '../services/usersService';
 import { createStaffAccountDirect } from '../services/adminCreateAccount';
@@ -979,7 +978,7 @@ export function useAppStore() {
   // lock out.
   const updateUserRole = (userId: string, role: UserRole) => {
     const target = users.find(u => u.id === userId);
-    if (target && target.email.toLowerCase() === SUPER_ADMIN_EMAIL) return;
+    if (target?.superAdmin) return;
     if (isFirebaseConfigured) {
       if (target) updateUserRoleDoc(target.email, role).catch(reportLogError);
       return;
@@ -1066,7 +1065,7 @@ export function useAppStore() {
 
   const deleteUser = (userId: string) => {
     const target = users.find(u => u.id === userId);
-    if (!target || target.email.toLowerCase() === SUPER_ADMIN_EMAIL) return; // super-admin can never be deleted
+    if (!target || target.superAdmin) return; // super-admin can never be deleted
     if (isFirebaseConfigured) {
       deleteUserDoc(target.email, target.staffCode).catch(reportLogError);
       return;

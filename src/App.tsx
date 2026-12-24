@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState, useEffect, lazy, Suspense } from 'react';
+import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { toast } from 'sonner';
 import { useAppStore } from './store/useAppStore';
 import { Login } from './components/Auth';
@@ -127,7 +127,7 @@ export default function App() {
     switch (currentUser.role) {
       case 'ADMIN':
         // Any account whose Firestore role is ADMIN gets the Admin Portal
-        // — not just the original bootstrap account (SUPER_ADMIN_EMAIL).
+        // — not just the original bootstrap account (profile flag superAdmin).
         // That's trustworthy on its own now: only an existing admin can
         // ever set someone else's role to ADMIN in the first place (see
         // firestore.rules' isAdmin()/updateUserRole in useAppStore.ts), so
@@ -218,28 +218,34 @@ export default function App() {
     }
   };
 
+  // The update prompt reads the language chosen NOW, not at start-up.
+  const tRef = useRef(t);
+  tRef.current = t;
   useEffect(() => {
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js').then((reg) => {
-        // Long-open phones (a shift) still pick up new releases.
-        const timer = window.setInterval(() => { reg.update().catch(() => {}); }, 30 * 60 * 1000);
-        window.addEventListener('pagehide', () => window.clearInterval(timer), { once: true });
-      }).catch(err => {
-        console.error('SW registration failed:', err);
+    if (!('serviceWorker' in navigator)) return;
+    let timer: number | undefined;
+    navigator.serviceWorker.register('/sw.js').then((reg) => {
+      // Long-open phones (a shift) still pick up new releases.
+      timer = window.setInterval(() => { reg.update().catch(() => {}); }, 30 * 60 * 1000);
+    }).catch(err => {
+      console.error('SW registration failed:', err);
+    });
+    // A new version took over (sw.js skips waiting): the page is still
+    // running the old code — offer a one-tap reload instead of leaving
+    // staff on a stale version until they happen to close the app.
+    const hadController = !!navigator.serviceWorker.controller;
+    const onChange = () => {
+      if (!hadController) return;
+      toast(tRef.current('update.ready'), {
+        duration: Infinity,
+        action: { label: tRef.current('update.reload'), onClick: () => window.location.reload() },
       });
-      // A new version took over (sw.js skips waiting): the page is still
-      // running the old code — offer a one-tap reload instead of leaving
-      // staff on a stale version until they happen to close the app.
-      const hadController = !!navigator.serviceWorker.controller;
-      const onChange = () => {
-        if (!hadController) return;
-        toast(t('update.ready'), {
-          duration: Infinity,
-          action: { label: t('update.reload'), onClick: () => window.location.reload() },
-        });
-      };
-      navigator.serviceWorker.addEventListener('controllerchange', onChange);
-    }
+    };
+    navigator.serviceWorker.addEventListener('controllerchange', onChange);
+    return () => {
+      navigator.serviceWorker.removeEventListener('controllerchange', onChange);
+      if (timer) window.clearInterval(timer);
+    };
   }, []);
 
   // Notification bell (Layout.tsx): this person's own submissions

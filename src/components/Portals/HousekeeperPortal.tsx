@@ -59,10 +59,12 @@ interface HousekeeperPortalProps {
   onScanJob?: (job: DeepLinkJob) => void;
 }
 
+type PortalTab = 'TASKS' | 'HISTORY' | 'REJECTED' | 'CHAT' | 'TRAINING';
+
 export function HousekeeperPortal({ store, startBarak, startRoom, expectedSite, onDeepLinkHandled, onScanJob }: HousekeeperPortalProps) {
   const { t, language } = useTranslation();
   const { currentUser, submissions, addSubmission, trainings, completeTraining, sites } = store;
-  const [activeTab, setActiveTab] = useState<'TASKS' | 'HISTORY' | 'REJECTED' | 'CHAT' | 'TRAINING'>('TASKS');
+  const [activeTab, setActiveTab] = useState<PortalTab>('TASKS');
   const rejectedCount = useRejectedCount(store);
   // Open action items assigned to me live at the bottom of History.
   const historyIcon = useBadgedIcon(History, store.myOpenActionsCount);
@@ -263,7 +265,7 @@ export function HousekeeperPortal({ store, startBarak, startRoom, expectedSite, 
         ].map(tab => (
           <button
             key={tab.id}
-            onClick={() => setActiveTab(tab.id as any)}
+            onClick={() => setActiveTab(tab.id as PortalTab)}
             className={cn(
               "flex-1 flex flex-col items-center justify-center gap-1 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all",
               activeTab === tab.id

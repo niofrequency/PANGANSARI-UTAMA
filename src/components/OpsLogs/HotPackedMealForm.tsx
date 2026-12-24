@@ -30,7 +30,7 @@ export function HotPackedMealForm({ store, onCancel, onSubmitted }: {
   const [packType, setPackType] = useState<HotPackTypeId>('1');
   const [selectedMeals, setSelectedMeals] = useState<HotPackMealPeriodId[]>([]);
   const [activeMeal, setActiveMeal] = useState<HotPackMealPeriodId | null>(null);
-  const [rowsByMeal, setRowsByMeal] = useState<Record<HotPackMealPeriodId, Record<string, RowEntry>>>({} as any);
+  const [rowsByMeal, setRowsByMeal] = useState<Record<HotPackMealPeriodId, Record<string, RowEntry>>>({} as Record<HotPackMealPeriodId, Record<string, RowEntry>>);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const toggleMeal = (id: HotPackMealPeriodId) => {
@@ -41,7 +41,7 @@ export function HotPackedMealForm({ store, onCancel, onSubmitted }: {
     });
   };
 
-  const setField = (meal: HotPackMealPeriodId, rowId: string, field: keyof RowEntry, value: any) => {
+  const setField = (meal: HotPackMealPeriodId, rowId: string, field: keyof RowEntry, value: RowEntry[keyof RowEntry]) => {
     setRowsByMeal(prev => ({ ...prev, [meal]: { ...prev[meal], [rowId]: { ...(prev[meal]?.[rowId] || emptyRow), [field]: value } } }));
   };
 
