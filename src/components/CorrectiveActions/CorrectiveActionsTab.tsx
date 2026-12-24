@@ -19,6 +19,7 @@ import { MyActionItems } from './MyActionItems';
 import { Modal } from '../Modal';
 import { ListCard } from '../ListCard';
 import { localDateISO } from '../../utils/localDate';
+import { ownStore } from '../../store/useStore';
 
 interface CorrectiveActionsTabProps {
   store: ReturnType<typeof useAppStore>;
@@ -57,7 +58,7 @@ function todayISO(): string {
   return localDateISO();
 }
 
-export function CorrectiveActionsTab({ store, department, isGeneralManager, canCreate = true }: CorrectiveActionsTabProps) {
+function CorrectiveActionsTabView({ store, department, isGeneralManager, canCreate = true }: CorrectiveActionsTabProps) {
   const { t } = useTranslation();
   const { currentUser, users, sites, correctiveActions, addCorrectiveAction, verifyCorrectiveAction, reopenCorrectiveAction } = store;
   const [showNew, setShowNew] = useState(false);
@@ -498,3 +499,7 @@ export function CorrectiveActionsTab({ store, department, isGeneralManager, canC
     </div>
   );
 }
+
+// Subscribes to the store itself (store/useStore.tsx): redrawn only when
+// the fields it shows change.
+export const CorrectiveActionsTab = ownStore(CorrectiveActionsTabView);

@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 import { isFirebaseConfigured } from '../../lib/firebase';
 import { cn } from '../../utils/cn';
 import { User } from '../../types';
+import { ownStore } from '../../store/useStore';
 
 type Store = ReturnType<typeof useAppStore>;
 
@@ -29,7 +30,7 @@ function timeLabel(iso: string): string {
 // In-app chat. Who appears as a contact comes from lib/chatPolicy.ts:
 // Managers <-> Supervisors, Supervisors <-> frontline staff (Technicians,
 // Housekeepers, Janitors, Laundry), frontline only with Supervisors.
-export function ChatTab({ store }: { store: Store }) {
+function ChatTabView({ store }: { store: Store }) {
   const { t } = useTranslation();
   const { currentUser, users, messages, sendChatMessage, markConversationRead, editChatMessage, deleteChatMessageForEveryone, hideChatMessagesForMe } = store;
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -364,3 +365,7 @@ export function useOpenChatSignal(open: () => void) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 }
+
+// Subscribes to the store itself (store/useStore.tsx): redrawn only when
+// the fields it shows change.
+export const ChatTab = ownStore(ChatTabView);

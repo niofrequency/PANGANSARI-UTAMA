@@ -25,6 +25,7 @@ import { RestroomForm } from './RestroomForm';
 import { TempControlForm } from './TempControlForm';
 import { DishwashForm } from './DishwashForm';
 import { SubmissionDetailPage, isNotReadyToWork, useBackToClose } from './SubmissionDetailPage';
+import { ownStore } from '../../store/useStore';
 
 // Which OpsLogTypes actually reconstruct their form state from an
 // existing submission (see each form's own `editingSubmission` handling)
@@ -61,7 +62,7 @@ const FORM_COMPONENTS: Record<OpsLogType, ComponentType<OpsFormProps>> = {
 // later approve/verify steps). The 3 merged-in types are still filled
 // through their own dedicated portals (TechnicianPortal, HousekeeperPortal,
 // InspectionsTab) — REVIEW_ONLY_TITLE_KEY covers just their display here.
-export function OpsLogsTab({
+function OpsLogsTabView({
   store, department, tier, mode = 'full',
 }: {
   store: ReturnType<typeof useAppStore>;
@@ -479,3 +480,7 @@ export function OpsLogsTab({
     </div>
   );
 }
+
+// Subscribes to the store itself (store/useStore.tsx): redrawn only when
+// the fields it shows change.
+export const OpsLogsTab = ownStore(OpsLogsTabView);

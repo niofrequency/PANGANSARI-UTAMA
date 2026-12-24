@@ -16,6 +16,7 @@ import { cn } from '../../utils/cn';
 import { CorrectiveAction } from '../../types';
 import { Modal } from '../Modal';
 import { ListCard } from '../ListCard';
+import { ownStore } from '../../store/useStore';
 
 const STATUS_STYLE: Record<CorrectiveAction['status'], string> = {
   OPEN: 'bg-psu-rejected/10 text-psu-rejected',
@@ -27,7 +28,7 @@ function isOverdue(action: CorrectiveAction): boolean {
   return action.status === 'OPEN' && new Date(action.dueDate) < new Date(new Date().toDateString());
 }
 
-export function MyActionItems({ store }: { store: ReturnType<typeof useAppStore> }) {
+function MyActionItemsView({ store }: { store: ReturnType<typeof useAppStore> }) {
   const { t } = useTranslation();
   const { currentUser, correctiveActions, markCorrectiveActionDone } = store;
   const [doing, setDoing] = useState<CorrectiveAction | null>(null);
@@ -165,3 +166,7 @@ export function MyActionItems({ store }: { store: ReturnType<typeof useAppStore>
     </div>
   );
 }
+
+// Subscribes to the store itself (store/useStore.tsx): redrawn only when
+// the fields it shows change.
+export const MyActionItems = ownStore(MyActionItemsView);

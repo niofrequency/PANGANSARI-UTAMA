@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState, useEffect, useRef, lazy, Suspense } from 'react';
+import { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
 import { toast } from 'sonner';
-import { useAppStore } from './store/useAppStore';
+import { AppStoreProvider, useStore, withOwnStore } from './store/useStore';
 import { Login } from './components/Auth';
 import { StaffIdGate } from './components/StaffIdGate';
 import { Layout } from './components/Layout';
@@ -18,6 +18,16 @@ const TechnicianPortal = lazy(() => import('./components/Portals/TechnicianPorta
 const SportAttendantPortal = lazy(() => import('./components/Portals/SportAttendantPortal').then(m => ({ default: m.SportAttendantPortal })));
 import { OlderHistoryContext } from './components/LoadOlderHistory';
 const AdminPortal = lazy(() => import('./components/Admin/AdminPortal').then(m => ({ default: m.AdminPortal })));
+// Each portal subscribes to the store itself (store/useStore.tsx), so it
+// redraws only when what it shows changes.
+const HousekeeperPortalScreen = withOwnStore(HousekeeperPortal);
+const LaundryStaffPortalScreen = withOwnStore(LaundryStaffPortal);
+const JanitorPortalScreen = withOwnStore(JanitorPortal);
+const SupervisorPortalScreen = withOwnStore(SupervisorPortal);
+const ManagerPortalScreen = withOwnStore(ManagerPortal);
+const TechnicianPortalScreen = withOwnStore(TechnicianPortal);
+const SportAttendantPortalScreen = withOwnStore(SportAttendantPortal);
+const AdminPortalScreen = withOwnStore(AdminPortal);
 import { PWAInstallPrompt } from './components/PWAInstallPrompt';
 import { PrivacyPolicyPage } from './components/Legal/PrivacyPolicyPage';
 import { TermsOfServicePage } from './components/Legal/TermsOfServicePage';
@@ -51,7 +61,23 @@ const ACTION_ROLE: Record<DeepLinkAction, UserRole> = {
 };
 
 export default function App() {
-  const store = useAppStore();
+  return (
+    <AppStoreProvider>
+      <AppScreens />
+    </AppStoreProvider>
+  );
+}
+
+// Same function reference across renders, always running the newest
+// version, so memoized screens aren't redrawn by a new callback.
+function useStableFn<A extends unknown[], R>(fn: (...args: A) => R): (...args: A) => R {
+  const ref = useRef(fn);
+  ref.current = fn;
+  return useCallback((...args: A) => ref.current(...args), []);
+}
+
+function AppScreens() {
+  const store = useStore();
   const { currentUser, logout, isAuthResolving, storageError, outboxPendingCount, sites } = store;
   const { t } = useTranslation();
 
@@ -93,7 +119,7 @@ export default function App() {
     }
   }, [currentUser, pendingJob]);
 
-  const handleDeepLinkHandled = () => {
+  const handleDeepLinkHandled = useStableFn(() => {
     clearDeepLink();
     setPendingJob(null);
     setShowEmailLoginOverride(false);
@@ -104,16 +130,16 @@ export default function App() {
       logout();
       setLoggedInViaStaffCode(false);
     }
-  };
+  });
 
   // Fed to the "Scan job" button both on StaffIdGate and on the
   // Technician/Housekeeper home screens — lets someone already signed in
   // jump straight to a newly-scanned job without a page reload.
-  const handleScanJob = (job: DeepLinkJob) => {
+  const handleScanJob = useStableFn((job: DeepLinkJob) => {
     setDeepLink(job);
     setPendingJob(job);
     setShowEmailLoginOverride(false);
-  };
+  });
 
   const handleStaffIdSuccess = () => {
     setLoggedInViaStaffCode(true);
@@ -133,12 +159,11 @@ export default function App() {
         // firestore.rules' isAdmin()/updateUserRole in useAppStore.ts), so
         // there's no "role field claims ADMIN but shouldn't be trusted"
         // case left to guard against here.
-        return <AdminPortal store={store} />;
+        return <AdminPortalScreen />;
       case 'HOUSEKEEPER': {
         const job = pendingJob && pendingJob.action === 'room' ? pendingJob : null;
         return (
-          <HousekeeperPortal
-            store={store}
+          <HousekeeperPortalScreen
             startBarak={job?.barak}
             startRoom={job?.roomId}
             expectedSite={job?.siteId}
@@ -150,8 +175,7 @@ export default function App() {
       case 'HOUSEKEEPING_LAUNDRY': {
         const job = pendingJob && pendingJob.action === 'laundry' ? pendingJob : null;
         return (
-          <LaundryStaffPortal
-            store={store}
+          <LaundryStaffPortalScreen
             fromQr={Boolean(job)}
             onDeepLinkHandled={handleDeepLinkHandled}
             onScanJob={handleScanJob}
@@ -161,8 +185,7 @@ export default function App() {
       case 'HOUSEKEEPING_JANITOR': {
         const job = pendingJob && pendingJob.action === 'toilet' ? pendingJob : null;
         return (
-          <JanitorPortal
-            store={store}
+          <JanitorPortalScreen
             fromQr={Boolean(job)}
             onDeepLinkHandled={handleDeepLinkHandled}
             onScanJob={handleScanJob}
@@ -170,7 +193,7 @@ export default function App() {
         );
       }
       case 'SPORT_ATTENDANT':
-        return <SportAttendantPortal store={store} />;
+        return <SportAttendantPortalScreen />;
       case 'HOUSEKEEPING_LEADHAND':
       case 'FOOD_SAFETY_LEADHAND':
       case 'HOUSEKEEPING_SUPERVISOR':
@@ -180,8 +203,7 @@ export default function App() {
         // reaches here — ACTION_ROLE already dropped anything else above.
         const job = pendingJob && pendingJob.action === 'ops_logs' && currentUser.role === 'FOOD_SAFETY_SUPERVISOR' ? pendingJob : null;
         return (
-          <SupervisorPortal
-            store={store}
+          <SupervisorPortalScreen
             startTab={job ? 'OPS_LOGS' : undefined}
             onDeepLinkHandled={handleDeepLinkHandled}
           />
@@ -190,12 +212,11 @@ export default function App() {
       case 'HOUSEKEEPING_MANAGER':
       case 'FOOD_SAFETY_MANAGER':
       case 'GENERAL_MANAGER':
-        return <ManagerPortal store={store} />;
+        return <ManagerPortalScreen />;
       case 'FOOD_SAFETY_TECHNICIAN': {
         const job = pendingJob && TECHNICIAN_ACTIONS.includes(pendingJob.action) ? pendingJob : null;
         return (
-          <TechnicianPortal
-            store={store}
+          <TechnicianPortalScreen
             startAt={job?.action as 'fridge' | 'core' | 'clean' | 'wellness' | undefined}
             onDeepLinkHandled={handleDeepLinkHandled}
             onScanJob={handleScanJob}

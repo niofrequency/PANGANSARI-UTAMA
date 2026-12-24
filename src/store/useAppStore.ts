@@ -269,7 +269,10 @@ export function useAppStore() {
     }
   };
 
-  const olderHistory = {
+  // Values handed out by the store keep their identity until their inputs
+  // change, so a screen subscribed to them (store/StoreBridge.tsx) only
+  // redraws when they really change.
+  const olderHistory = useMemo(() => ({
     // Demo mode keeps everything in memory, so there's never more to load.
     enabled: isFirebaseConfigured,
     // Everything on or after this date is already loaded (and live).
@@ -277,7 +280,8 @@ export function useAppStore() {
     hasMore: isFirebaseConfigured && hasMoreOlder,
     isLoading: isLoadingOlder,
     loadMore: loadOlderSubmissions,
-  };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }), [isFirebaseConfigured, olderCursor, liveWindowStart, hasMoreOlder, isLoadingOlder, currentUser?.id]);
 
   useEffect(() => {
     if (!isFirebaseConfigured) return;
@@ -456,7 +460,11 @@ export function useAppStore() {
 
   // Unread chat count on the installed app's icon.
   // Messages this user cleared / deleted "for me" never reach the UI.
-  const visibleMessages = currentUser ? messages.filter(m => !m.hiddenFor?.includes(currentUser.id)) : messages;
+  const visibleMessages = useMemo(
+    () => (currentUser ? messages.filter(m => !m.hiddenFor?.includes(currentUser.id)) : messages),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [messages, currentUser?.id],
+  );
   const unreadChatCount = currentUser ? visibleMessages.filter(m => m.toId === currentUser.id && !m.read && !m.deleted).length : 0;
   // Logs waiting for this person's stamp (Supervisor / Manager / GM) —
   // shown on the Ops Logs tab and added to the app-icon badge, so a new
@@ -1263,7 +1271,7 @@ export function useAppStore() {
   // see one. Every queue, History list, and Admin's Activity tab reads
   // submissions through this, so there's exactly one place a deleted
   // entry gets filtered rather than every screen having to remember to.
-  const visibleSubmissions = submissions.filter(s => !s.deletedAt);
+  const visibleSubmissions = useMemo(() => submissions.filter(s => !s.deletedAt), [submissions]);
 
   return {
     currentUser,

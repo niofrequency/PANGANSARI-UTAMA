@@ -11,6 +11,7 @@ import { isFirebaseConfigured } from '../../lib/firebase';
 import { fetchSubmissionsInRange } from '../../services/exportService';
 import { buildXlsx, toCsv, downloadBytes, Cell } from '../../lib/xlsxWriter';
 import { localDateISO } from '../../utils/localDate';
+import { ownStore } from '../../store/useStore';
 
 type Store = ReturnType<typeof useAppStore>;
 type Dept = 'HOUSEKEEPING' | 'FOOD_SAFETY' | 'SPORT_RECREATION';
@@ -96,7 +97,7 @@ export function buildExportSheets(subs: Submission[], formName: (s: Submission) 
 const inputCls = 'w-full px-3 py-2.5 bg-white border border-psu-gray/10 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-psu-blue/20';
 const labelCls = 'text-[10px] font-black text-psu-gray/85 uppercase tracking-widest';
 
-export function ExportPanel({ store, department }: { store: Store; department?: Dept }) {
+function ExportPanelView({ store, department }: { store: Store; department?: Dept }) {
   const { t } = useTranslation();
   const { currentUser, sites } = store;
   const mySites = sites.filter((s) => userCanSeeSite(currentUser, s.id));
@@ -205,3 +206,7 @@ export function ExportPanel({ store, department }: { store: Store; department?: 
     </div>
   );
 }
+
+// Subscribes to the store itself (store/useStore.tsx): redrawn only when
+// the fields it shows change.
+export const ExportPanel = ownStore(ExportPanelView);

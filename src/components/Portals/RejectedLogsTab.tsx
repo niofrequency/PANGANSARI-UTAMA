@@ -5,6 +5,7 @@ import { titleKeyForChainType } from '../../data/opsLogsCatalog';
 import { openFixPage } from '../../lib/fixEditors';
 import { Submission } from '../../types';
 import { cn } from '../../utils/cn';
+import { ownStore } from '../../store/useStore';
 
 // "Rejected" tab on the frontline portals (Technician, Housekeeper,
 // Janitor, Laundry): every log of theirs a Supervisor / Manager sent back,
@@ -18,7 +19,7 @@ export function useRejectedCount(store: ReturnType<typeof useAppStore>) {
   return me ? store.submissions.filter(s => s.userId === me && s.status === 'REJECTED' && !s.deletedAt).length : 0;
 }
 
-export function RejectedLogsTab({ store }: { store: ReturnType<typeof useAppStore> }) {
+function RejectedLogsTabView({ store }: { store: ReturnType<typeof useAppStore> }) {
   const { t } = useTranslation();
   const me = store.currentUser?.id;
   const mine = me ? store.submissions.filter(s => s.userId === me && !s.deletedAt) : [];
@@ -108,3 +109,7 @@ export function RejectedLogsTab({ store }: { store: ReturnType<typeof useAppStor
     </div>
   );
 }
+
+// Subscribes to the store itself (store/useStore.tsx): redrawn only when
+// the fields it shows change.
+export const RejectedLogsTab = ownStore(RejectedLogsTabView);

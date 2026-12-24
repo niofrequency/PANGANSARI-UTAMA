@@ -12,6 +12,7 @@ import { fetchSubmissionsInRange } from '../../services/exportService';
 import { hasProblem } from '../../lib/problemRate';
 import { localDateISO } from '../../utils/localDate';
 import { cn } from '../../utils/cn';
+import { ownStore } from '../../store/useStore';
 
 type Store = ReturnType<typeof useAppStore>;
 type Dept = 'HOUSEKEEPING' | 'FOOD_SAFETY';
@@ -40,7 +41,7 @@ function rateCls(rate: number | null): string {
   return 'bg-psu-green/10 text-psu-green';
 }
 
-export function TrendsPanel({ store, department }: { store: Store; department?: Dept }) {
+function TrendsPanelView({ store, department }: { store: Store; department?: Dept }) {
   const { t } = useTranslation();
   const { currentUser, sites } = store;
   const [months, setMonths] = useState(6);
@@ -200,3 +201,7 @@ export function TrendsPanel({ store, department }: { store: Store; department?: 
     </div>
   );
 }
+
+// Subscribes to the store itself (store/useStore.tsx): redrawn only when
+// the fields it shows change.
+export const TrendsPanel = ownStore(TrendsPanelView);

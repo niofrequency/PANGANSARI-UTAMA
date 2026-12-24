@@ -10,6 +10,7 @@ import { FieldReport } from '../../types';
 import { Modal } from '../Modal';
 import { Lightbox } from '../Lightbox';
 import { ListCard } from '../ListCard';
+import { ownStore } from '../../store/useStore';
 
 interface FieldReportsTabProps {
   store: ReturnType<typeof useAppStore>;
@@ -25,7 +26,7 @@ const STATUS_STYLE: Record<FieldReport['status'], string> = {
   RESOLVED: 'bg-psu-green/10 text-psu-green',
 };
 
-export function FieldReportsTab({ store, department }: FieldReportsTabProps) {
+function FieldReportsTabView({ store, department }: FieldReportsTabProps) {
   const { t } = useTranslation();
   const { currentUser, fieldReports, acknowledgeFieldReport, resolveFieldReport } = store;
   const [selected, setSelected] = useState<FieldReport | null>(null);
@@ -326,3 +327,7 @@ export function FieldReportsTab({ store, department }: FieldReportsTabProps) {
     </div>
   );
 }
+
+// Subscribes to the store itself (store/useStore.tsx): redrawn only when
+// the fields it shows change.
+export const FieldReportsTab = ownStore(FieldReportsTabView);

@@ -4,6 +4,7 @@ import { useTranslation } from '../../i18n/LanguageContext';
 import { cn } from '../../utils/cn';
 import { FieldReport } from '../../types';
 import { ListCard } from '../ListCard';
+import { ownStore } from '../../store/useStore';
 
 const STATUS_STYLE: Record<FieldReport['status'], string> = {
   OPEN: 'bg-psu-rejected/10 text-psu-rejected',
@@ -15,7 +16,7 @@ const STATUS_STYLE: Record<FieldReport['status'], string> = {
 // so "it's fixed" actually reaches them, not just their supervisor's
 // history. Dropped into each frontline portal's existing History tab
 // rather than a tab of its own, since reports are usually few.
-export function MyFieldReports({ store }: { store: ReturnType<typeof useAppStore> }) {
+function MyFieldReportsView({ store }: { store: ReturnType<typeof useAppStore> }) {
   const { t } = useTranslation();
   const { currentUser, fieldReports } = store;
   const mine = fieldReports.filter(r => r.userId === currentUser?.id);
@@ -52,3 +53,7 @@ export function MyFieldReports({ store }: { store: ReturnType<typeof useAppStore
     </div>
   );
 }
+
+// Subscribes to the store itself (store/useStore.tsx): redrawn only when
+// the fields it shows change.
+export const MyFieldReports = ownStore(MyFieldReportsView);
