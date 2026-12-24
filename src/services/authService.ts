@@ -15,7 +15,7 @@
 //      them.
 //   3. Every login after that is a normal signInWithEmailAndPassword.
 //
-// The one bootstrap exception: SUPER_ADMIN_EMAIL can self-register with no
+// The one bootstrap exception: the super-admin email can self-register with no
 // pre-existing invite, since otherwise nobody could ever create the first
 // admin account. Every other email needs an admin-created invite first.
 //
@@ -37,7 +37,10 @@ import { httpsCallable } from 'firebase/functions';
 import { auth, db, functions, clearLocalFirestoreCache } from '../lib/firebase';
 import { User, UserRole } from '../types';
 
-export const SUPER_ADMIN_EMAIL = 'mpigome44@gmail.com';
+// The bootstrap super-admin's email lives only on the server
+// (functions/src/index.ts, firestore.rules), not in this public code: the
+// login screen learns "this is the bootstrap account" from lookupAccount,
+// and the Users screen from the profile's server-set `superAdmin` flag.
 
 // Calls the reclaimAbandonedSignup Cloud Function (functions/src/index.ts)
 // — clears an orphaned Firebase Auth account (one whose Firestore profile
@@ -111,9 +114,10 @@ async function writeProfileWithRetry(write: () => Promise<void>): Promise<boolea
 // the exact same "Invalid credentials, or this account has been
 // deactivated" banner — which is actively misleading on a first-ever
 // signup, since there's no prior credential or account to speak of.
-function mapAuthError(err: any, context: string): LoginResult {
-  console.error(`${context}:`, err?.code, err?.message);
-  switch (err?.code) {
+function mapAuthError(err: unknown, context: string): LoginResult {
+  const e = err as { code?: string; message?: string } | undefined;
+  console.error(`${context}:`, e?.code, e?.message);
+  switch (e?.code) {
     case 'auth/weak-password':
       return { ok: false, error: 'weak-password' };
     case 'auth/invalid-email':
@@ -162,6 +166,7 @@ interface FirestoreUserProfile {
   // Open sign-up waiting for an Admin or Manager to approve it (with
   // isActive false). Cleared in effect once isActive is turned on.
   pendingApproval?: boolean;
+  superAdmin?: boolean;
 }
 
 function userDocRef(email: string) {
@@ -187,6 +192,8 @@ function splitName(fullName: string): { firstName: string; lastName: string } {
 // sign-in attempt.
 interface AccountLookup {
   exists: boolean;
+  // No profile yet, and this is the bootstrap super-admin's email.
+  bootstrap?: boolean;
   activated?: boolean;
   isActive?: boolean;
   pendingApproval?: boolean;
@@ -256,7 +263,7 @@ export async function loginOrRegister(
   if (info === null) {
     try {
       await signInWithEmailAndPassword(auth, emailLower, password);
-    } catch (err: any) {
+    } catch (err) {
       return err?.code === 'auth/network-request-failed' ? { ok: false, error: 'network' } : { ok: false, error: 'invalid' };
     }
     const profile = await readOwnProfile(emailLower);
@@ -290,7 +297,7 @@ export async function loginOrRegister(
     let cred;
     try {
       cred = await createUserWithEmailAndPassword(auth, emailLower, password);
-    } catch (err: any) {
+    } catch (err) {
       // The Auth account can already exist if a previous attempt created
       // it but failed before the profile update below — sign in with what
       // they typed and finish the activation.
@@ -315,7 +322,7 @@ export async function loginOrRegister(
     return (await refuse(profile)) || { ok: true, profile: profile! };
   }
 
-  if (emailLower === SUPER_ADMIN_EMAIL) {
+  if (info.bootstrap) {
     // Bootstrap path: no invite exists yet because nobody could have
     // created one. Create both the Auth account and its Firestore profile.
     const fn = firstName || 'Admin';
@@ -338,6 +345,7 @@ export async function loginOrRegister(
       role: 'ADMIN',
       site: '',
       isActive: true,
+      superAdmin: true,
       uid: cred.user.uid,
     };
     const wrote = await writeProfileWithRetry(() => setDoc(ref, profile));
@@ -355,7 +363,7 @@ export async function loginOrRegister(
   let cred;
   try {
     cred = await createUserWithEmailAndPassword(auth, emailLower, password);
-  } catch (err: any) {
+  } catch (err) {
     // An orphaned Auth account (deleted profile, or a sign-up that never
     // wrote its profile) is cleared server-side and created again.
     if ((err?.code === 'auth/email-already-in-use' || err?.code === 'auth/credential-already-in-use')
@@ -393,7 +401,7 @@ export async function loginWithGoogle(): Promise<LoginResult> {
   try {
     const cred = await signInWithPopup(auth, new GoogleAuthProvider());
     firebaseUser = cred.user;
-  } catch (err: any) {
+  } catch (err) {
     if (err?.code === 'auth/popup-closed-by-user' || err?.code === 'auth/cancelled-popup-request') {
       return { ok: false, error: 'popup-closed' };
     }
@@ -424,7 +432,7 @@ export async function loginWithGoogle(): Promise<LoginResult> {
     return { ok: true, profile: existing };
   }
 
-  if (emailLower === SUPER_ADMIN_EMAIL) {
+  if ((await lookupAccount({ email: emailLower }))?.bootstrap) {
     const { firstName, lastName } = splitName(firebaseUser.displayName || 'Admin');
     const profile: FirestoreUserProfile = {
       name: firebaseUser.displayName || 'Admin',
@@ -434,6 +442,7 @@ export async function loginWithGoogle(): Promise<LoginResult> {
       role: 'ADMIN',
       site: '',
       isActive: true,
+      superAdmin: true,
       uid: firebaseUser.uid,
     };
     await setDoc(ref, profile);

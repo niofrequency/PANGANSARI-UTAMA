@@ -14,7 +14,7 @@ export function PWAInstallPrompt() {
   useEffect(() => {
     const alreadyInstalled =
       window.matchMedia?.('(display-mode: standalone)').matches ||
-      (window.navigator as any).standalone === true;
+      (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
     if (!alreadyInstalled) {
       const dismissed = sessionStorage.getItem('psu_install_banner_dismissed');
       if (!dismissed) setIsVisible(true);

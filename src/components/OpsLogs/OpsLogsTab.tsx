@@ -89,7 +89,7 @@ export function OpsLogsTab({
 
   const defs = OPS_LOG_DEFS.filter(d => d.department === department);
   const fillableDefs = tier === 'supervisor'
-    ? defs.filter(d => currentUser && d.fillerRoles.includes(currentUser.role as any))
+    ? defs.filter(d => currentUser && (d.fillerRoles as readonly string[]).includes(currentUser.role))
     : [];
 
   const titleKeyFor = (s: Submission): string | undefined => titleKeyForChainType(s.type);

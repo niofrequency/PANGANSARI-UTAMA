@@ -28,6 +28,8 @@ import { AlarmClock } from 'lucide-react';
 // what a Manager experiences as the same job. OpsLogsTab already handles
 // GENERAL_MANAGER seeing both departments (below), so nothing else here
 // needed to change to absorb Escalations' old scope.
+type PortalTab = 'DASHBOARD' | 'OPS_LOGS' | 'HISTORY' | 'ACTIONS' | 'INSPECTIONS' | 'USERS' | 'ISSUES' | 'CHAT' | 'CHECKS';
+
 export function ManagerPortal({ store }: { store: ReturnType<typeof useAppStore> }) {
   const { t } = useTranslation();
   const { currentUser, submissions, warnings, sites, users } = store;
@@ -37,7 +39,7 @@ export function ManagerPortal({ store }: { store: ReturnType<typeof useAppStore>
   // departments' Ops Logs queue, below.
   const isGeneralManager = currentUser?.role === 'GENERAL_MANAGER';
   const isFoodSafety = currentUser?.role === 'FOOD_SAFETY_MANAGER' || isGeneralManager;
-  const [activeTab, setActiveTab] = useState<'DASHBOARD' | 'OPS_LOGS' | 'HISTORY' | 'ACTIONS' | 'INSPECTIONS' | 'USERS' | 'ISSUES' | 'CHAT' | 'CHECKS'>('DASHBOARD');
+  const [activeTab, setActiveTab] = useState<PortalTab>('DASHBOARD');
   const chatTab = useChatTab(store);
   useOpenChatSignal(() => setActiveTab('CHAT'));
   useOpenChecksSignal(() => setActiveTab('CHECKS'));
@@ -92,7 +94,7 @@ export function ManagerPortal({ store }: { store: ReturnType<typeof useAppStore>
         {tabs.map(tab => (
           <button
             key={tab.id}
-            onClick={() => setActiveTab(tab.id as any)}
+            onClick={() => setActiveTab(tab.id as PortalTab)}
             className={cn(
               "flex-1 min-w-[72px] shrink-0 flex flex-col items-center justify-center gap-1 py-3 px-1 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all",
               activeTab === tab.id 
@@ -106,7 +108,7 @@ export function ManagerPortal({ store }: { store: ReturnType<typeof useAppStore>
         ))}
       </div>
 
-      <DesktopShell navItems={tabs} activeId={activeTab} onNav={(id) => setActiveTab(id as any)} title={activeTabLabel}>
+      <DesktopShell navItems={tabs} activeId={activeTab} onNav={(id) => setActiveTab(id as PortalTab)} title={activeTabLabel}>
       <AnimatePresence mode="wait">
         {activeTab === 'DASHBOARD' && (
           <motion.div

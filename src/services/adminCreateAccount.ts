@@ -102,7 +102,7 @@ export async function createStaffAccountDirect(
     try {
       const cred = await createUserWithEmailAndPassword(secondaryAuth, emailLower, params.password);
       uid = cred.user.uid;
-    } catch (err: any) {
+    } catch (err) {
       console.error('createStaffAccountDirect: createUser failed:', err?.code, err?.message);
       if (err?.code === 'auth/email-already-in-use') {
         return { ok: false, error: 'already-exists' };

@@ -8,7 +8,6 @@ import { AnimatePresence } from 'motion/react';
 import { cn } from '../../utils/cn';
 import { UserRole, User, Site } from '../../types';
 import { useTranslation } from '../../i18n/LanguageContext';
-import { SUPER_ADMIN_EMAIL } from '../../services/authService';
 import { isFirebaseConfigured } from '../../lib/firebase';
 import { Modal } from '../Modal';
 import { isValidStaffCode } from '../../utils/staffCode';
@@ -145,7 +144,7 @@ export function UserManagementPanel({
   // Accounts this viewer may edit/remove: never the bootstrap super-admin,
   // and for a Manager, never any ADMIN account either.
   const canEdit = (user: User) =>
-    user.email.toLowerCase() !== SUPER_ADMIN_EMAIL && (canManageAdmins || user.role !== 'ADMIN');
+    !user.superAdmin && (canManageAdmins || user.role !== 'ADMIN');
   const [search, setSearch] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);
   const [newUser, setNewUser] = useState({ firstName: '', lastName: '', email: '', role: 'HOUSEKEEPER' as UserRole, site: 'site-1', assignedSites: undefined as SiteAccessValue });
@@ -667,7 +666,7 @@ export function UserManagementPanel({
                         <label className="block text-[10px] font-black text-psu-gray/85 uppercase mb-2 tracking-widest">{t('admin.roleLabel')}</label>
                         <select 
                           value={newUser.role}
-                          onChange={(e) => setNewUser(p => ({ ...p, role: e.target.value as any }))}
+                          onChange={(e) => setNewUser(p => ({ ...p, role: e.target.value as UserRole }))}
                           className="w-full p-4 bg-psu-bg border border-psu-gray/10 rounded-2xl text-[10px] font-black uppercase tracking-tighter"
                         >
                           {roleOptions.map(r => <option key={r} value={r}>{t(`rolesShort.${r}`)}</option>)}

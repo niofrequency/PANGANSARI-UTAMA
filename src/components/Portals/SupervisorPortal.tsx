@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import type { Warning } from '../../types';
 import { LayoutDashboard } from 'lucide-react';
 import { OpsDashboard } from '../Dashboard/OpsDashboard';
 import { useBadgedIcon, useOpenOpsLogsSignal, useOpenTabSignal } from '../BadgedIcon';
@@ -37,6 +38,8 @@ interface SupervisorPortalProps {
 // now goes through a chain — some are just one step long — with the same
 // Stamp/Reject actions in one place, instead of two different review
 // screens for what a Supervisor experiences as the same job.
+type PortalTab = 'OPS_LOGS' | 'DASHBOARD' | 'HISTORY' | 'REPORTS' | 'ACTIONS' | 'INSPECTIONS' | 'CHAT' | 'CHECKS';
+
 export function SupervisorPortal({ store, startTab, onDeepLinkHandled }: SupervisorPortalProps) {
   const { t } = useTranslation();
   const { currentUser, addWarning, users } = store;
@@ -50,7 +53,7 @@ export function SupervisorPortal({ store, startTab, onDeepLinkHandled }: Supervi
   // its tab set is trimmed to those two instead of the full set below.
   const isSport = currentUser?.role === 'SPORT_SUPERVISOR';
   const department = isSport ? 'SPORT_RECREATION' as const : isFoodSafety ? 'FOOD_SAFETY' as const : 'HOUSEKEEPING' as const;
-  const [activeTab, setActiveTab] = useState<'OPS_LOGS' | 'DASHBOARD' | 'HISTORY' | 'REPORTS' | 'ACTIONS' | 'INSPECTIONS' | 'CHAT' | 'CHECKS'>(startTab ?? (isSport ? 'INSPECTIONS' : 'OPS_LOGS'));
+  const [activeTab, setActiveTab] = useState<PortalTab>(startTab ?? (isSport ? 'INSPECTIONS' : 'OPS_LOGS'));
   const chatTab = useChatTab(store);
   useOpenChatSignal(() => setActiveTab('CHAT'));
   useOpenChecksSignal(() => setActiveTab('CHECKS'));
@@ -63,7 +66,7 @@ export function SupervisorPortal({ store, startTab, onDeepLinkHandled }: Supervi
   const actionsIcon = useBadgedIcon(ListTodo, store.actionsToVerifyCount);
   const opsLogsIcon = useBadgedIcon(ListChecks, store.reviewQueueCount);
   const [showWarningDialog, setShowWarningDialog] = useState(false);
-  const [warningData, setWarningData] = useState({ userId: '', reason: '', severity: 'LOW' as any });
+  const [warningData, setWarningData] = useState({ userId: '', reason: '', severity: 'LOW' as Warning['severity'] });
 
   // A QR only ever gets someone to the right tab — once they're here, the
   // job is done. There's no discrete submit event to wait for, unlike the
@@ -137,7 +140,7 @@ export function SupervisorPortal({ store, startTab, onDeepLinkHandled }: Supervi
         ))}
       </div>
 
-      <DesktopShell navItems={tabs} activeId={activeTab} onNav={(id) => setActiveTab(id as any)} title={activeTabLabel}>
+      <DesktopShell navItems={tabs} activeId={activeTab} onNav={(id) => setActiveTab(id as PortalTab)} title={activeTabLabel}>
       {activeTab === 'INSPECTIONS' && !isLeadhand && (
         isSport ? (
           // Sport has no fillable Ops Log form and no Sport Manager tier
@@ -242,7 +245,7 @@ export function SupervisorPortal({ store, startTab, onDeepLinkHandled }: Supervi
                     ].map(({ level, label }) => (
                       <button
                         key={level}
-                        onClick={() => setWarningData(p => ({ ...p, severity: level as any }))}
+                        onClick={() => setWarningData(p => ({ ...p, severity: level as Warning['severity'] }))}
                         className={cn(
                           "flex-1 py-2 rounded-lg text-[10px] font-black transition-all",
                           warningData.severity === level ? "bg-psu-warning text-white" : "bg-slate-100 text-slate-400"

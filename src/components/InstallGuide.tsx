@@ -8,7 +8,7 @@ type DeviceTab = 'android' | 'ios' | 'desktop';
 
 function detectDevice(): DeviceTab {
   const ua = navigator.userAgent;
-  if (/iPad|iPhone|iPod/.test(ua) && !(window as any).MSStream) return 'ios';
+  if (/iPad|iPhone|iPod/.test(ua) && !(window as Window & { MSStream?: unknown }).MSStream) return 'ios';
   if (/Android/.test(ua)) return 'android';
   return 'desktop';
 }
@@ -18,19 +18,25 @@ interface InstallGuideProps {
   onClose: () => void;
 }
 
+// Chrome/Edge's "install this app" event (not in TypeScript's DOM types).
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
 export function InstallGuide({ open, onClose }: InstallGuideProps) {
   const { t, tList } = useTranslation();
   const [tab, setTab] = useState<DeviceTab>('desktop');
-  const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
+  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
 
   useEffect(() => {
     setTab(detectDevice());
   }, [open]);
 
   useEffect(() => {
-    const handler = (e: any) => {
+    const handler = (e: Event) => {
       e.preventDefault();
-      setDeferredPrompt(e);
+      setDeferredPrompt(e as BeforeInstallPromptEvent);
     };
     window.addEventListener('beforeinstallprompt', handler);
     return () => window.removeEventListener('beforeinstallprompt', handler);
