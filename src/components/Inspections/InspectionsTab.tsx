@@ -21,6 +21,7 @@ import { draftSubmission } from '../OpsLogs/print/PaperPrintButton';
 import { InspectionPrintSheet } from './print/InspectionPrintSheet';
 import { GembaWalkPrintSheet } from './print/GembaWalkPrintSheet';
 import { DailyFoodHandlerPrintSheet } from './print/DailyFoodHandlerPrintSheet';
+import { ownStore } from '../../store/useStore';
 
 type AuditType = 'FOOD_SAFETY_INSPECTION' | 'GEMBA_WALK' | 'DAILY_FOOD_HANDLER' | 'GYM_INSPECTION';
 
@@ -61,7 +62,7 @@ function departmentOfRole(role: string): 'HOUSEKEEPING' | 'FOOD_SAFETY' | 'SPORT
 
 // openEditId: a portal that registers its own fix editor (so "Edit &
 // resend" works from any tab) passes the log to open here.
-export function InspectionsTab({ store, department, openEditId, onOpenEditHandled }: { store: ReturnType<typeof useAppStore>; department: 'HOUSEKEEPING' | 'FOOD_SAFETY' | 'SPORT_RECREATION'; openEditId?: { id: string; type: string } | null; onOpenEditHandled?: () => void }) {
+function InspectionsTabView({ store, department, openEditId, onOpenEditHandled }: { store: ReturnType<typeof useAppStore>; department: 'HOUSEKEEPING' | 'FOOD_SAFETY' | 'SPORT_RECREATION'; openEditId?: { id: string; type: string } | null; onOpenEditHandled?: () => void }) {
   const { t } = useTranslation();
   const { currentUser, users, submissions, addSubmission, addCorrectiveAction, resubmitAfterRejection, sites } = store;
 
@@ -407,3 +408,7 @@ export function InspectionsTab({ store, department, openEditId, onOpenEditHandle
     </div>
   );
 }
+
+// Subscribes to the store itself (store/useStore.tsx): redrawn only when
+// the fields it shows change.
+export const InspectionsTab = ownStore(InspectionsTabView);

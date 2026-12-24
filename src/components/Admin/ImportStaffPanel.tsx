@@ -9,6 +9,7 @@ import { extractEmployees, planImport, credentialsCsv, roleUpdatesFor, accessUpd
 import { User, UserRole } from '../../types';
 import { cn } from '../../utils/cn';
 import { localDateISO } from '../../utils/localDate';
+import { ownStore } from '../../store/useStore';
 
 type Store = ReturnType<typeof useAppStore>;
 type Result = { staffId: string; status: 'created' | 'exists' | 'error'; password?: string; message?: string };
@@ -21,7 +22,7 @@ const BATCH = 100;
 // once as a CSV to hand out. Staff log in with Staff ID (their HR number)
 // + that password. See lib/employeeImport.ts for the role rules and
 // bulkImportStaff in functions/src/index.ts for the server side.
-export function ImportStaffPanel({ store }: { store: Store }) {
+function ImportStaffPanelView({ store }: { store: Store }) {
   const { t } = useTranslation();
   const { users, sites, addUser, updateUserRole, updateUserAssignedSites } = store;
   const [fileName, setFileName] = useState('');
@@ -322,3 +323,7 @@ export function ImportStaffPanel({ store }: { store: Store }) {
     </div>
   );
 }
+
+// Subscribes to the store itself (store/useStore.tsx): redrawn only when
+// the fields it shows change.
+export const ImportStaffPanel = ownStore(ImportStaffPanelView);

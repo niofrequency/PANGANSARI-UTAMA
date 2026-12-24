@@ -12,6 +12,7 @@ import { isFirebaseConfigured } from '../../lib/firebase';
 import { Modal } from '../Modal';
 import { isValidStaffCode } from '../../utils/staffCode';
 import { SiteOptions, groupSitesByArea } from '../SiteOptions';
+import { ownStore } from '../../store/useStore';
 
 // Personnel management (add / remove / reset login / Staff ID / role /
 // site) — shared by the Admin Portal's Personnel tab and the Manager
@@ -131,7 +132,7 @@ function SiteAccessPicker({
   );
 }
 
-export function UserManagementPanel({
+function UserManagementPanelView({
   store,
   canManageAdmins,
 }: {
@@ -980,3 +981,7 @@ export function UserManagementPanel({
     </>
   );
 }
+
+// Subscribes to the store itself (store/useStore.tsx): redrawn only when
+// the fields it shows change.
+export const UserManagementPanel = ownStore(UserManagementPanelView);

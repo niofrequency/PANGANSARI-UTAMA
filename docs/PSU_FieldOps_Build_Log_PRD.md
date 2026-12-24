@@ -340,7 +340,7 @@ Tests: rules 31/31 (new: signed-out reads, pending signup, no-profile/deactivate
 | Unused packages, 17 audit issues (3 critical) | Removed `@google/genai`, `express`, `dotenv`, `react-router-dom`, `autoprefixer`, `esbuild`, `tsx`, `@types/express`, duplicate `vite`, `bun.lock` (Vercel now installs from `package-lock.json`); renamed to `psu-fieldops`. 4 high left, all in Firebase's server-only `@grpc/grpc-js` (needs Firebase 13). |
 | No functions lockfile | `functions/package-lock.json` committed; CI and deploy use `npm ci`. |
 | Tiny, faint text; unlabeled icon buttons | 8/9 px → 10/11 px; grey text /30–/70 → /85 (≈4.8:1 on white); spoken names (EN/ID) on icon-only buttons. |
-| **Not done:** whole app re-renders on every store change | Needs the store split into contexts/selectors — a separate, larger change. |
+| Whole app re-rendered on every store change | **Fixed in #123:** `store/StoreBridge.tsx` + `store/useStore.tsx`. `useAppStore()` runs once in `AppStoreProvider`; screens get a tracking stand-in via `useStore()` and redraw only when a field they read changes. Portals (`withOwnStore`) and the big tabs (`ownStore`: Chat, Ops Logs, Action Items, Reports, Inspections, Checks, Dashboard, Trends, Export, Users, Import, Rejected) subscribe on their own and are memoized, so e.g. a chat message only redraws Chat. Actions come back as stable functions. Derived values (`submissions`, `messages`, `olderHistory`) are memoized. Unit test `tests/unit/storeBridge.test.tsx` (happy-dom). |
 Tests: rules 34/34 (new: own role/site on a new log, deactivated Admin, Manager Staff IDs), unit 46/46, e2e 90/90.
 
 ### 9.2j System audit — Low fixes (#122, Dec 2026)

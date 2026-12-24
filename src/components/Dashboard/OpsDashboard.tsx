@@ -14,6 +14,7 @@ import { hasProblem } from '../../lib/problemRate';
 import { chainOf, reviewDepartments, reviewQueueFor } from '../../lib/logLifecycle';
 import { localDateISO } from '../../utils/localDate';
 import { cn } from '../../utils/cn';
+import { ownStore } from '../../store/useStore';
 
 type Store = ReturnType<typeof useAppStore>;
 export type DashTarget = 'opslogs' | 'history' | 'checks' | 'reports' | 'actions';
@@ -48,7 +49,7 @@ function approvedAt(s: Submission): string | undefined {
   return chain.length ? s.meta?.signoff?.[chain[chain.length - 1]]?.at : undefined;
 }
 
-export function OpsDashboard({ store, onNavigate, onlySiteId: adminSiteId, onlyDept }: {
+function OpsDashboardView({ store, onNavigate, onlySiteId: adminSiteId, onlyDept }: {
   store: Store;
   onNavigate?: (t: DashTarget) => void;
   // Admin's scope filters (site / department) narrow it further.
@@ -409,3 +410,7 @@ function RateChip({ r }: { r: number | null }) {
     </span>
   );
 }
+
+// Subscribes to the store itself (store/useStore.tsx): redrawn only when
+// the fields it shows change.
+export const OpsDashboard = ownStore(OpsDashboardView);

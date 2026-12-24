@@ -12,6 +12,7 @@ import { SiteOptions } from '../SiteOptions';
 import { localDateISO } from '../../utils/localDate';
 import { isFirebaseConfigured } from '../../lib/firebase';
 import { cn } from '../../utils/cn';
+import { ownStore } from '../../store/useStore';
 
 type Store = ReturnType<typeof useAppStore>;
 type Dept = 'HOUSEKEEPING' | 'FOOD_SAFETY';
@@ -69,7 +70,7 @@ function useVisibleMisses(store: Store, department?: Dept): MissedCheck[] {
 
 // Compact card for the top of a review screen. Renders nothing when
 // there's nothing open today, so it never takes space for no reason.
-export function MissedChecksBanner({ store, department, onOpen }: { store: Store; department?: Dept; onOpen?: () => void }) {
+function MissedChecksBannerView({ store, department, onOpen }: { store: Store; department?: Dept; onOpen?: () => void }) {
   const { t } = useTranslation();
   const today = localDateISO();
   const open = useVisibleMisses(store, department).filter((m) => m.date === today && !m.resolvedAt);
@@ -118,7 +119,7 @@ function MissRow({ m }: { m: MissedCheck; key?: string }) {
   );
 }
 
-export function MissedChecksList({ store, department }: { store: Store; department?: Dept }) {
+function MissedChecksListView({ store, department }: { store: Store; department?: Dept }) {
   const { t } = useTranslation();
   const today = localDateISO();
   const misses = useVisibleMisses(store, department);
@@ -293,7 +294,7 @@ function ScheduleForm({ store, onDone }: { store: Store; onDone: () => void }) {
   );
 }
 
-export function CheckSchedulePanel({ store }: { store: Store }) {
+function CheckSchedulePanelView({ store }: { store: Store }) {
   const { t } = useTranslation();
   const [adding, setAdding] = useState(false);
   const schedules: CheckSchedule[] = store.checkSchedules
@@ -353,7 +354,7 @@ export function CheckSchedulePanel({ store }: { store: Store }) {
 
 // The full Checks tab: what was missed, plus the schedule editor for
 // those who can change it.
-export function ChecksTab({ store, department, canEdit }: { store: Store; department?: Dept; canEdit: boolean }) {
+function ChecksTabView({ store, department, canEdit }: { store: Store; department?: Dept; canEdit: boolean }) {
   return (
     <div className="space-y-8">
       <MissedChecksList store={store} department={department} />
@@ -361,3 +362,10 @@ export function ChecksTab({ store, department, canEdit }: { store: Store; depart
     </div>
   );
 }
+
+// Subscribes to the store itself (store/useStore.tsx): redrawn only when
+// the fields it shows change.
+export const MissedChecksBanner = ownStore(MissedChecksBannerView);
+export const MissedChecksList = ownStore(MissedChecksListView);
+export const CheckSchedulePanel = ownStore(CheckSchedulePanelView);
+export const ChecksTab = ownStore(ChecksTabView);
