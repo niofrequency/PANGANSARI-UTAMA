@@ -214,7 +214,7 @@ export function HazardWarningGuide() {
           <TriangleAlert size={16} className="text-psu-warning" />
           {t('hazardWarning.sectionTitle')}
         </h3>
-        <p className="text-[10px] text-psu-gray/40 font-bold uppercase tracking-widest px-1">{t('hazardWarning.sectionSubtitle')}</p>
+        <p className="text-[10px] text-psu-gray/85 font-bold uppercase tracking-widest px-1">{t('hazardWarning.sectionSubtitle')}</p>
       </div>
 
       <div className="grid gap-3">
@@ -230,11 +230,11 @@ export function HazardWarningGuide() {
                 <WarningTriangle>{GLYPHS[sign.id]}</WarningTriangle>
                 <div className="flex-1 min-w-0">
                   <h4 className="text-sm font-bold text-psu-gray">{language === 'id' ? sign.nameId : sign.nameEn}</h4>
-                  <p className="text-[10px] text-psu-gray/40 font-medium mt-0.5 leading-relaxed">
+                  <p className="text-[10px] text-psu-gray/85 font-medium mt-0.5 leading-relaxed">
                     {language === 'id' ? sign.meaningId : sign.meaningEn}
                   </p>
                 </div>
-                {open ? <ChevronUp size={18} className="text-psu-gray/30 shrink-0" /> : <ChevronDown size={18} className="text-psu-gray/30 shrink-0" />}
+                {open ? <ChevronUp size={18} className="text-psu-gray/85 shrink-0" /> : <ChevronDown size={18} className="text-psu-gray/85 shrink-0" />}
               </button>
 
               <AnimatePresence>
@@ -247,8 +247,8 @@ export function HazardWarningGuide() {
                   >
                     <div className="pt-4 mt-4 border-t border-psu-gray/5 space-y-3">
                       <div>
-                        <p className="text-[9px] font-black text-psu-gray/30 uppercase tracking-widest mb-1">{t('hazmat.whatToDoLabel')}</p>
-                        <p className="text-xs text-psu-gray/70 font-medium leading-relaxed">
+                        <p className="text-[11px] font-black text-psu-gray/85 uppercase tracking-widest mb-1">{t('hazmat.whatToDoLabel')}</p>
+                        <p className="text-xs text-psu-gray/85 font-medium leading-relaxed">
                           {language === 'id' ? sign.whatToDoId : sign.whatToDoEn}
                         </p>
                       </div>

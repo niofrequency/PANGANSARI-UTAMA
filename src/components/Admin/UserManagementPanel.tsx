@@ -84,13 +84,13 @@ function SiteAccessPicker({
   const customSites = Array.isArray(value) ? value : [homeSite];
 
   const pillClass = (active: boolean) => cn(
-    "flex-1 py-2 rounded-lg text-[9px] font-black uppercase tracking-tighter transition-all",
-    active ? "bg-psu-blue text-white" : "bg-psu-bg text-psu-gray/40 border border-psu-gray/10"
+    "flex-1 py-2 rounded-lg text-[11px] font-black uppercase tracking-tighter transition-all",
+    active ? "bg-psu-blue text-white" : "bg-psu-bg text-psu-gray/85 border border-psu-gray/10"
   );
 
   return (
     <div>
-      <label className="block text-[9px] font-black text-psu-gray/30 uppercase tracking-widest mb-1.5">{t('admin.siteAccessLabel')}</label>
+      <label className="block text-[11px] font-black text-psu-gray/85 uppercase tracking-widest mb-1.5">{t('admin.siteAccessLabel')}</label>
       <div className="flex gap-1.5">
         <button type="button" onClick={() => onChange(wide ? [homeSite] : undefined)} className={pillClass(mode === 'home')}>{t('admin.siteAccessHome')}</button>
         <button type="button" onClick={() => onChange('ALL')} className={pillClass(mode === 'all')}>{t('admin.siteAccessAll')}</button>
@@ -100,12 +100,12 @@ function SiteAccessPicker({
         <div className="mt-2 p-2 bg-psu-bg rounded-xl max-h-64 overflow-y-auto space-y-2">
           {groupSitesByArea(sites).map(g => (
             <div key={g.area}>
-              <p className="text-[8px] font-black text-psu-gray/30 uppercase tracking-widest mb-1">{g.label}</p>
+              <p className="text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-1">{g.label}</p>
               <div className="grid grid-cols-2 gap-x-2 gap-y-1">
           {g.sites.map(site => {
             const checked = customSites.includes(site.id);
             return (
-              <label key={site.id} className="flex items-center gap-1.5 text-[9px] font-bold text-psu-gray/60 cursor-pointer">
+              <label key={site.id} className="flex items-center gap-1.5 text-[11px] font-bold text-psu-gray/85 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={checked}
@@ -393,7 +393,7 @@ export function UserManagementPanel({
                   className="w-full pl-12 pr-4 py-4 bg-white border border-psu-gray/5 rounded-2xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-psu-gray/5 shadow-sm"
                 />
               </div>
-              <button 
+              <button aria-label={t('common.addUser')} 
                 onClick={() => { setJustCreated(null); setAddUserError(''); setPassword(generatePassword()); setShowAddModal(true); }}
                 className="bg-psu-green text-white w-14 h-14 flex items-center justify-center rounded-2xl shadow-xl shadow-psu-green/20 active:scale-95 transition-all"
               >
@@ -419,7 +419,7 @@ export function UserManagementPanel({
             </div>
 
             <div className="flex items-center justify-between gap-3 px-1">
-              <p className="text-[10px] font-black text-psu-gray/40 uppercase tracking-widest">
+              <p className="text-[10px] font-black text-psu-gray/85 uppercase tracking-widest">
                 {t('admin.showingCount', { shown: Math.min(pageSize, filteredUsers.length), total: filteredUsers.length })}
                 {filteredUsers.length !== users.length ? ` · ${t('admin.ofTotal', { total: users.length })}` : ''}
               </p>
@@ -436,7 +436,7 @@ export function UserManagementPanel({
             {filteredUsers.length === 0 ? (
               <div className="card text-center py-12 text-psu-gray/20">
                 <Users size={48} className="mx-auto" />
-                <p className="text-xs font-bold mt-3 text-psu-gray/40">{t('common.noData')}</p>
+                <p className="text-xs font-bold mt-3 text-psu-gray/85">{t('common.noData')}</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
@@ -449,9 +449,9 @@ export function UserManagementPanel({
                     </div>
                     <div className="min-w-0 flex-1">
                       <h4 className="text-sm font-bold text-psu-gray truncate">{user.name}</h4>
-                      <p className="text-[10px] text-psu-gray/40 font-black uppercase tracking-widest mt-0.5 truncate">{t(`roles.${user.role}`)} • {user.email}</p>
+                      <p className="text-[10px] text-psu-gray/85 font-black uppercase tracking-widest mt-0.5 truncate">{t(`roles.${user.role}`)} • {user.email}</p>
                       {user.staffCode && (
-                        <p className="text-[9px] text-psu-green font-black uppercase tracking-widest mt-0.5">{t('admin.staffIdLabelShort')} {user.staffCode}</p>
+                        <p className="text-[11px] text-psu-green font-black uppercase tracking-widest mt-0.5">{t('admin.staffIdLabelShort')} {user.staffCode}</p>
                       )}
                     </div>
                   </div>
@@ -461,7 +461,7 @@ export function UserManagementPanel({
                       value={user.role}
                       disabled={!canEdit(user)}
                       onChange={(e) => updateUserRole(user.id, e.target.value as UserRole)}
-                      className="flex-1 min-w-0 text-[9px] bg-psu-bg border border-psu-gray/10 rounded-md px-2 py-1.5 font-black uppercase tracking-tighter outline-none focus:ring-2 focus:ring-psu-blue/20 disabled:opacity-50 truncate"
+                      className="flex-1 min-w-0 text-[11px] bg-psu-bg border border-psu-gray/10 rounded-md px-2 py-1.5 font-black uppercase tracking-tighter outline-none focus:ring-2 focus:ring-psu-blue/20 disabled:opacity-50 truncate"
                     >
                       {(roleOptions.includes(user.role) ? roleOptions : [...roleOptions, user.role]).map(r => <option key={r} value={r}>{t(`rolesShort.${r}`)}</option>)}
                     </select>
@@ -498,7 +498,7 @@ export function UserManagementPanel({
                     <select
                       value={user.site}
                       onChange={(e) => updateUserSite(user.id, e.target.value)}
-                      className="w-full text-[9px] bg-psu-bg border border-psu-gray/10 rounded-md px-2 py-1.5 font-black uppercase tracking-tighter outline-none focus:ring-2 focus:ring-psu-blue/20 truncate"
+                      className="w-full text-[11px] bg-psu-bg border border-psu-gray/10 rounded-md px-2 py-1.5 font-black uppercase tracking-tighter outline-none focus:ring-2 focus:ring-psu-blue/20 truncate"
                     >
                       <SiteOptions sites={sites} />
                     </select>
@@ -529,7 +529,7 @@ export function UserManagementPanel({
             {filteredUsers.length > pageSize && (
               <button
                 onClick={() => setPageSize(n => n + PAGE_SIZE)}
-                className="w-full py-3 rounded-2xl bg-white border border-psu-gray/10 text-[10px] font-black uppercase tracking-widest text-psu-gray/60 hover:bg-psu-bg"
+                className="w-full py-3 rounded-2xl bg-white border border-psu-gray/10 text-[10px] font-black uppercase tracking-widest text-psu-gray/85 hover:bg-psu-bg"
               >
                 {t('admin.showMore', { count: Math.min(PAGE_SIZE, filteredUsers.length - pageSize) })}
               </button>
@@ -547,7 +547,7 @@ export function UserManagementPanel({
                       <Check size={32} />
                     </div>
                     <h3 className="text-xl font-bold tracking-tight text-psu-gray">{t('admin.accountReadyTitle')}</h3>
-                    <p className="text-xs text-psu-gray/50 font-medium mt-2 leading-relaxed">
+                    <p className="text-xs text-psu-gray/85 font-medium mt-2 leading-relaxed">
                       {t('admin.accountReadyBody', { name: justCreated.name })}
                     </p>
                   </div>
@@ -571,7 +571,7 @@ export function UserManagementPanel({
                   <button
                     type="button"
                     onClick={closeAddModal}
-                    className="w-full py-3 text-psu-gray/40 font-black text-[10px] uppercase tracking-widest"
+                    className="w-full py-3 text-psu-gray/85 font-black text-[10px] uppercase tracking-widest"
                   >
                     {t('common.close')}
                   </button>
@@ -583,7 +583,7 @@ export function UserManagementPanel({
                       <UserPlus size={32} />
                     </div>
                     <h3 className="text-xl font-bold tracking-tight text-psu-gray">{t('admin.addUserTitle')}</h3>
-                    <p className="text-[10px] text-psu-gray/40 font-black uppercase tracking-widest mt-2">{t('admin.addUserSubtitle')}</p>
+                    <p className="text-[10px] text-psu-gray/85 font-black uppercase tracking-widest mt-2">{t('admin.addUserSubtitle')}</p>
                   </div>
 
                   {isFirebaseConfigured && (
@@ -593,7 +593,7 @@ export function UserManagementPanel({
                   <form onSubmit={handleAddUser} className="space-y-5">
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-[10px] font-black text-psu-gray/40 uppercase mb-2 tracking-widest">{t('admin.firstNameLabel')}</label>
+                        <label className="block text-[10px] font-black text-psu-gray/85 uppercase mb-2 tracking-widest">{t('admin.firstNameLabel')}</label>
                         <input 
                           required
                           type="text" 
@@ -604,7 +604,7 @@ export function UserManagementPanel({
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] font-black text-psu-gray/40 uppercase mb-2 tracking-widest">{t('admin.lastNameLabel')}</label>
+                        <label className="block text-[10px] font-black text-psu-gray/85 uppercase mb-2 tracking-widest">{t('admin.lastNameLabel')}</label>
                         <input 
                           type="text" 
                           value={newUser.lastName}
@@ -616,7 +616,7 @@ export function UserManagementPanel({
                     </div>
 
                     <div>
-                      <label className="block text-[10px] font-black text-psu-gray/40 uppercase mb-2 tracking-widest">{t('admin.emailLabel')}</label>
+                      <label className="block text-[10px] font-black text-psu-gray/85 uppercase mb-2 tracking-widest">{t('admin.emailLabel')}</label>
                       <input 
                         required
                         type="email" 
@@ -630,11 +630,11 @@ export function UserManagementPanel({
                     {isFirebaseConfigured && (
                       <div>
                         <div className="flex items-center justify-between mb-2">
-                          <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest">{t('auth.passwordLabel')}</label>
+                          <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest">{t('auth.passwordLabel')}</label>
                           <button
                             type="button"
                             onClick={() => setPassword(generatePassword())}
-                            className="flex items-center gap-1 text-[9px] font-black text-psu-blue uppercase tracking-widest"
+                            className="flex items-center gap-1 text-[11px] font-black text-psu-blue uppercase tracking-widest"
                           >
                             <RefreshCw size={11} />
                             {t('admin.regenerate')}
@@ -652,19 +652,19 @@ export function UserManagementPanel({
                           <button
                             type="button"
                             onClick={() => setShowPassword(s => !s)}
-                            className="absolute right-4 top-1/2 -translate-y-1/2 text-psu-gray/30"
+                            className="absolute right-4 top-1/2 -translate-y-1/2 text-psu-gray/85"
                             aria-label={showPassword ? t('admin.hidePassword') : t('admin.showPassword')}
                           >
                             {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                           </button>
                         </div>
-                        <p className="text-[10px] text-psu-gray/40 font-medium mt-2">{t('admin.passwordEditableNote')}</p>
+                        <p className="text-[10px] text-psu-gray/85 font-medium mt-2">{t('admin.passwordEditableNote')}</p>
                       </div>
                     )}
 
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-[10px] font-black text-psu-gray/40 uppercase mb-2 tracking-widest">{t('admin.roleLabel')}</label>
+                        <label className="block text-[10px] font-black text-psu-gray/85 uppercase mb-2 tracking-widest">{t('admin.roleLabel')}</label>
                         <select 
                           value={newUser.role}
                           onChange={(e) => setNewUser(p => ({ ...p, role: e.target.value as any }))}
@@ -674,7 +674,7 @@ export function UserManagementPanel({
                         </select>
                       </div>
                       <div>
-                        <label className="block text-[10px] font-black text-psu-gray/40 uppercase mb-2 tracking-widest">{t('admin.siteLabel')}</label>
+                        <label className="block text-[10px] font-black text-psu-gray/85 uppercase mb-2 tracking-widest">{t('admin.siteLabel')}</label>
                         <select
                           value={newUser.site}
                           onChange={(e) => setNewUser(p => ({ ...p, site: e.target.value }))}
@@ -694,7 +694,7 @@ export function UserManagementPanel({
                     />
 
                     <div>
-                      <label className="block text-[10px] font-black text-psu-gray/40 uppercase mb-2 tracking-widest">{t('admin.staffIdOptionalLabel')}</label>
+                      <label className="block text-[10px] font-black text-psu-gray/85 uppercase mb-2 tracking-widest">{t('admin.staffIdOptionalLabel')}</label>
                       <input
                         type="text"
                         value={newStaffCode}
@@ -702,7 +702,7 @@ export function UserManagementPanel({
                         placeholder={t('staffIdGate.staffIdPlaceholder')}
                         className="w-full p-4 bg-psu-bg border border-psu-gray/10 rounded-2xl text-sm font-mono font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-psu-green/20 transition-all"
                       />
-                      <p className="text-[10px] text-psu-gray/40 font-medium mt-2">{t('admin.staffIdOptionalNote')}</p>
+                      <p className="text-[10px] text-psu-gray/85 font-medium mt-2">{t('admin.staffIdOptionalNote')}</p>
                     </div>
 
                     {addUserError && (
@@ -713,7 +713,7 @@ export function UserManagementPanel({
                     )}
 
                     <div className="flex gap-4 pt-6">
-                      <button type="button" onClick={() => setShowAddModal(false)} className="flex-1 py-4 text-psu-gray/40 font-black text-[10px] uppercase tracking-widest">{t('common.cancel')}</button>
+                      <button type="button" onClick={() => setShowAddModal(false)} className="flex-1 py-4 text-psu-gray/85 font-black text-[10px] uppercase tracking-widest">{t('common.cancel')}</button>
                       <button 
                         type="submit"
                         disabled={isCreatingUser}
@@ -738,18 +738,18 @@ export function UserManagementPanel({
                   <Trash2 size={28} />
                 </div>
                 <h3 className="text-lg font-bold tracking-tight text-psu-gray">{t('admin.deleteConfirmTitle')}</h3>
-                <p className="text-xs text-psu-gray/60 font-medium mt-2 leading-relaxed">
+                <p className="text-xs text-psu-gray/85 font-medium mt-2 leading-relaxed">
                   {t('admin.deleteConfirmBody', { name: deleteTarget.name })}
                 </p>
               </div>
 
               {isFirebaseConfigured && (
-                <p className="text-[11px] text-psu-gray/50 bg-psu-bg rounded-xl p-3 mb-5 leading-snug">
+                <p className="text-[11px] text-psu-gray/85 bg-psu-bg rounded-xl p-3 mb-5 leading-snug">
                   {t('admin.deleteConfirmAuthNote')}
                 </p>
               )}
 
-              <label className="block text-[10px] font-black text-psu-gray/40 uppercase mb-2 tracking-widest">
+              <label className="block text-[10px] font-black text-psu-gray/85 uppercase mb-2 tracking-widest">
                 {t('admin.deleteTypeToConfirm')}
               </label>
               <input
@@ -765,7 +765,7 @@ export function UserManagementPanel({
                 <button
                   type="button"
                   onClick={() => setDeleteTarget(null)}
-                  className="flex-1 py-4 text-psu-gray/40 font-black text-[10px] uppercase tracking-widest"
+                  className="flex-1 py-4 text-psu-gray/85 font-black text-[10px] uppercase tracking-widest"
                 >
                   {t('common.cancel')}
                 </button>
@@ -795,14 +795,14 @@ export function UserManagementPanel({
                       <Check size={28} />
                     </div>
                     <h3 className="text-lg font-bold tracking-tight text-psu-gray">{t('admin.resetSuccessTitle')}</h3>
-                    <p className="text-xs text-psu-gray/60 font-medium mt-2 leading-relaxed">
+                    <p className="text-xs text-psu-gray/85 font-medium mt-2 leading-relaxed">
                       {t('admin.resetSuccessBody', { name: resetTarget.name })}
                     </p>
                   </div>
                   <div className="bg-psu-bg border border-psu-gray/10 rounded-2xl p-4 mb-6 text-xs text-psu-gray space-y-1">
-                    <p><span className="font-black uppercase text-[9px] text-psu-gray/40 tracking-widest mr-2">{t('auth.emailLabel')}</span>{resetEmail.trim().toLowerCase()}</p>
+                    <p><span className="font-black uppercase text-[11px] text-psu-gray/85 tracking-widest mr-2">{t('auth.emailLabel')}</span>{resetEmail.trim().toLowerCase()}</p>
                     {resetPassword && (
-                      <p><span className="font-black uppercase text-[9px] text-psu-gray/40 tracking-widest mr-2">{t('auth.passwordLabel')}</span>{resetPassword}</p>
+                      <p><span className="font-black uppercase text-[11px] text-psu-gray/85 tracking-widest mr-2">{t('auth.passwordLabel')}</span>{resetPassword}</p>
                     )}
                   </div>
                   <button
@@ -820,14 +820,14 @@ export function UserManagementPanel({
                       <KeyRound size={28} />
                     </div>
                     <h3 className="text-lg font-bold tracking-tight text-psu-gray">{t('admin.resetLoginTitle')}</h3>
-                    <p className="text-xs text-psu-gray/60 font-medium mt-2 leading-relaxed">
+                    <p className="text-xs text-psu-gray/85 font-medium mt-2 leading-relaxed">
                       {t('admin.resetLoginBody', { name: resetTarget.name })}
                     </p>
                   </div>
 
                   <form onSubmit={handleResetCredentials} className="space-y-5">
                     <div>
-                      <label className="block text-[10px] font-black text-psu-gray/40 uppercase mb-2 tracking-widest">{t('auth.emailLabel')}</label>
+                      <label className="block text-[10px] font-black text-psu-gray/85 uppercase mb-2 tracking-widest">{t('auth.emailLabel')}</label>
                       <input
                         type="email"
                         value={resetEmail}
@@ -838,11 +838,11 @@ export function UserManagementPanel({
 
                     <div>
                       <div className="flex items-center justify-between mb-2">
-                        <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest">{t('admin.resetNewPasswordLabel')}</label>
+                        <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest">{t('admin.resetNewPasswordLabel')}</label>
                         <button
                           type="button"
                           onClick={() => setResetPassword(generatePassword())}
-                          className="flex items-center gap-1 text-[9px] font-black text-psu-blue uppercase tracking-widest"
+                          className="flex items-center gap-1 text-[11px] font-black text-psu-blue uppercase tracking-widest"
                         >
                           <RefreshCw size={11} />
                           {t('admin.regenerate')}
@@ -860,13 +860,13 @@ export function UserManagementPanel({
                         <button
                           type="button"
                           onClick={() => setShowResetPassword(s => !s)}
-                          className="absolute right-4 top-1/2 -translate-y-1/2 text-psu-gray/30"
+                          className="absolute right-4 top-1/2 -translate-y-1/2 text-psu-gray/85"
                           aria-label={showResetPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                         >
                           {showResetPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                         </button>
                       </div>
-                      <p className="text-[10px] text-psu-gray/40 font-medium mt-2">{t('admin.resetNewPasswordNote')}</p>
+                      <p className="text-[10px] text-psu-gray/85 font-medium mt-2">{t('admin.resetNewPasswordNote')}</p>
                     </div>
 
                     {resetError && (
@@ -880,7 +880,7 @@ export function UserManagementPanel({
                       <button
                         type="button"
                         onClick={closeResetModal}
-                        className="flex-1 py-4 text-psu-gray/40 font-black text-[10px] uppercase tracking-widest"
+                        className="flex-1 py-4 text-psu-gray/85 font-black text-[10px] uppercase tracking-widest"
                       >
                         {t('common.cancel')}
                       </button>
@@ -909,12 +909,12 @@ export function UserManagementPanel({
                       <Check size={28} />
                     </div>
                     <h3 className="text-lg font-bold tracking-tight text-psu-gray">{t('admin.staffIdSuccessTitle')}</h3>
-                    <p className="text-xs text-psu-gray/60 font-medium mt-2 leading-relaxed">
+                    <p className="text-xs text-psu-gray/85 font-medium mt-2 leading-relaxed">
                       {t('admin.staffIdSuccessBody', { name: staffIdTarget.name })}
                     </p>
                   </div>
                   <div className="bg-psu-bg border border-psu-gray/10 rounded-2xl p-4 mb-6 text-xs text-psu-gray space-y-1">
-                    <p><span className="font-black uppercase text-[9px] text-psu-gray/40 tracking-widest mr-2">{t('staffIdGate.staffIdLabel')}</span>{staffIdCode.trim()}</p>
+                    <p><span className="font-black uppercase text-[11px] text-psu-gray/85 tracking-widest mr-2">{t('staffIdGate.staffIdLabel')}</span>{staffIdCode.trim()}</p>
                   </div>
                   <button
                     type="button"
@@ -931,14 +931,14 @@ export function UserManagementPanel({
                       <Hash size={28} />
                     </div>
                     <h3 className="text-lg font-bold tracking-tight text-psu-gray">{t('admin.staffIdTitle')}</h3>
-                    <p className="text-xs text-psu-gray/60 font-medium mt-2 leading-relaxed">
+                    <p className="text-xs text-psu-gray/85 font-medium mt-2 leading-relaxed">
                       {t('admin.staffIdBody', { name: staffIdTarget.name })}
                     </p>
                   </div>
 
                   <form onSubmit={handleSaveStaffId} className="space-y-5">
                     <div>
-                      <label className="block text-[10px] font-black text-psu-gray/40 uppercase mb-2 tracking-widest">{t('staffIdGate.staffIdLabel')}</label>
+                      <label className="block text-[10px] font-black text-psu-gray/85 uppercase mb-2 tracking-widest">{t('staffIdGate.staffIdLabel')}</label>
                       <input
                         type="text"
                         value={staffIdCode}
@@ -946,7 +946,7 @@ export function UserManagementPanel({
                         placeholder={t('staffIdGate.staffIdPlaceholder')}
                         className="w-full p-4 bg-psu-bg border border-psu-gray/10 rounded-2xl text-sm font-mono font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-psu-green/20 transition-all"
                       />
-                      <p className="text-[10px] text-psu-gray/40 font-medium mt-2">{t('admin.staffIdNote')}</p>
+                      <p className="text-[10px] text-psu-gray/85 font-medium mt-2">{t('admin.staffIdNote')}</p>
                     </div>
 
                     {staffIdError && (
@@ -960,7 +960,7 @@ export function UserManagementPanel({
                       <button
                         type="button"
                         onClick={closeStaffIdModal}
-                        className="flex-1 py-4 text-psu-gray/40 font-black text-[10px] uppercase tracking-widest"
+                        className="flex-1 py-4 text-psu-gray/85 font-black text-[10px] uppercase tracking-widest"
                       >
                         {t('common.cancel')}
                       </button>

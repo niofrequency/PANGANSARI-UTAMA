@@ -33,8 +33,8 @@ export function DishwashForm({ store, onCancel, onSubmitted, editingSubmission }
     return (
       <div className="space-y-6">
         <OpsHeaderChip siteName={currentSiteName} formId="UN.00.51" userName={currentUser?.name || ''} staffCode={currentUser?.staffCode} departmentLabel={t('roles.FOOD_SAFETY_TECHNICIAN')} siteOptions={availableSites} onSiteChange={setWorkingSiteId} />
-        <div className="card text-center py-8 text-xs text-psu-gray/40 font-medium">{t('ops.dishwash.noLocations')}</div>
-        {onCancel && <button onClick={onCancel} className="w-full py-4 text-psu-gray/40 font-black text-[10px] uppercase tracking-widest">{t('common.cancel')}</button>}
+        <div className="card text-center py-8 text-xs text-psu-gray/85 font-medium">{t('ops.dishwash.noLocations')}</div>
+        {onCancel && <button onClick={onCancel} className="w-full py-4 text-psu-gray/85 font-black text-[10px] uppercase tracking-widest">{t('common.cancel')}</button>}
       </div>
     );
   }
@@ -51,7 +51,7 @@ export function DishwashForm({ store, onCancel, onSubmitted, editingSubmission }
 
       {locations.length > 1 && (
         <div className="card space-y-2">
-          <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest">{t('ops.dishwash.locationLabel')}</label>
+          <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest">{t('ops.dishwash.locationLabel')}</label>
           <select value={locationId} onChange={(e) => setLocationId(e.target.value)} className="w-full p-4 bg-psu-bg border border-psu-gray/10 rounded-2xl text-sm font-bold">
             {locations.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}
           </select>
@@ -154,7 +154,7 @@ function DishwashDayEditor({
   return (
     <div className="card space-y-4">
       <div className="flex items-center justify-between gap-2">
-        <h4 className="text-[10px] font-black text-psu-gray/30 uppercase tracking-[0.2em]">{date === localDateISO() ? t('ops.dishwash.todayFor', { location: location.name }) : date}</h4>
+        <h4 className="text-[10px] font-black text-psu-gray/85 uppercase tracking-[0.2em]">{date === localDateISO() ? t('ops.dishwash.todayFor', { location: location.name }) : date}</h4>
         {renderPrint && <PaperPrintButton renderSheet={() => renderPrint(readings, remarks)} />}
       </div>
       <div className="space-y-3">
@@ -165,10 +165,10 @@ function DishwashDayEditor({
           const bilasLow = bilas.trim() !== '' && Number.isFinite(Number(bilas)) && Number(bilas) < DISHWASH_MIN_BILAS_C;
           return (
             <div key={r} className="p-3 rounded-2xl border border-psu-gray/5">
-              <p className={cn("text-xs font-black uppercase mb-2", r === activeRound ? "text-psu-blue" : "text-psu-gray/50")}>{r}:00</p>
+              <p className={cn("text-xs font-black uppercase mb-2", r === activeRound ? "text-psu-blue" : "text-psu-gray/85")}>{r}:00</p>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[9px] font-black text-psu-gray/30 uppercase mb-1">{t('ops.dishwash.cuci')} (≥{DISHWASH_MIN_CUCI_C}°C)</label>
+                  <label className="block text-[11px] font-black text-psu-gray/85 uppercase mb-1">{t('ops.dishwash.cuci')} (≥{DISHWASH_MIN_CUCI_C}°C)</label>
                   <input
                     type="text" inputMode="decimal" value={cuci}
                     onChange={(e) => setField(r, 'cuci', e.target.value.replace(/[^0-9.]/g, ''))}
@@ -176,7 +176,7 @@ function DishwashDayEditor({
                   />
                 </div>
                 <div>
-                  <label className="block text-[9px] font-black text-psu-gray/30 uppercase mb-1">{t('ops.dishwash.bilas')} (≥{DISHWASH_MIN_BILAS_C}°C)</label>
+                  <label className="block text-[11px] font-black text-psu-gray/85 uppercase mb-1">{t('ops.dishwash.bilas')} (≥{DISHWASH_MIN_BILAS_C}°C)</label>
                   <input
                     type="text" inputMode="decimal" value={bilas}
                     onChange={(e) => setField(r, 'bilas', e.target.value.replace(/[^0-9.]/g, ''))}
@@ -198,9 +198,9 @@ function DishwashDayEditor({
       />
 
       <div className="flex gap-3">
-        {onCancel && <button onClick={onCancel} className="flex-1 py-4 text-psu-gray/40 font-black text-[10px] uppercase tracking-widest">{t('common.cancel')}</button>}
+        {onCancel && <button onClick={onCancel} className="flex-1 py-4 text-psu-gray/85 font-black text-[10px] uppercase tracking-widest">{t('common.cancel')}</button>}
         <button onClick={handleSave} disabled={!canSubmit || isSubmitting}
-          className={cn("flex-[2] py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg transition-all active:scale-95", canSubmit ? "bg-psu-blue text-white shadow-psu-blue/20" : "bg-psu-gray/20 text-psu-gray/40")}
+          className={cn("flex-[2] py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg transition-all active:scale-95", canSubmit ? "bg-psu-blue text-white shadow-psu-blue/20" : "bg-psu-gray/20 text-psu-gray/85")}
         >{isSubmitting ? t('common.loading') : t('common.save')}</button>
       </div>
     </div>
@@ -222,24 +222,24 @@ function DishwashMonthGrid({ location, submissions, today }: { location: Dishwas
 
   return (
     <div className="hidden md:block space-y-2">
-      <p className="text-[10px] text-psu-gray/40 font-bold uppercase tracking-widest px-1">{t('ops.dishwash.monthGridTitle', { location: location.name })}</p>
+      <p className="text-[10px] text-psu-gray/85 font-bold uppercase tracking-widest px-1">{t('ops.dishwash.monthGridTitle', { location: location.name })}</p>
       <div className="bg-white rounded-xl border border-psu-gray/10 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full border-separate border-spacing-0 text-xs">
             <thead>
               <tr>
-                <th className="sticky left-0 z-10 bg-psu-bg border-b border-r border-psu-gray/10 px-2 py-2 text-left text-[9px] font-black text-psu-gray/50 uppercase tracking-widest w-16">{t('common.day')}</th>
+                <th className="sticky left-0 z-10 bg-psu-bg border-b border-r border-psu-gray/10 px-2 py-2 text-left text-[11px] font-black text-psu-gray/85 uppercase tracking-widest w-16">{t('common.day')}</th>
                 {DISHWASH_ROUNDS.map(r => (
-                  <th key={r} colSpan={2} className="bg-psu-bg border-b border-l border-psu-gray/10 px-1 py-2 text-center text-[9px] font-black text-psu-gray/50 uppercase">{r}:00</th>
+                  <th key={r} colSpan={2} className="bg-psu-bg border-b border-l border-psu-gray/10 px-1 py-2 text-center text-[11px] font-black text-psu-gray/85 uppercase">{r}:00</th>
                 ))}
-                <th className="bg-psu-bg border-b border-psu-gray/10 px-2 py-2 text-left text-[9px] font-black text-psu-gray/50 uppercase tracking-widest min-w-[140px]">{t('ops.remarkLabel')}</th>
+                <th className="bg-psu-bg border-b border-psu-gray/10 px-2 py-2 text-left text-[11px] font-black text-psu-gray/85 uppercase tracking-widest min-w-[140px]">{t('ops.remarkLabel')}</th>
               </tr>
               <tr>
                 <th className="sticky left-0 z-10 bg-psu-bg border-b border-r border-psu-gray/10" />
                 {DISHWASH_ROUNDS.map(r => (
                   <Fragment key={r}>
-                    <th className="bg-psu-bg border-b border-l border-psu-gray/10 px-1 py-1 text-center text-[8px] font-bold text-psu-gray/30 uppercase">{t('ops.dishwash.cuci')}</th>
-                    <th className="bg-psu-bg border-b border-psu-gray/10 px-1 py-1 text-center text-[8px] font-bold text-psu-gray/30 uppercase">{t('ops.dishwash.bilas')}</th>
+                    <th className="bg-psu-bg border-b border-l border-psu-gray/10 px-1 py-1 text-center text-[10px] font-bold text-psu-gray/85 uppercase">{t('ops.dishwash.cuci')}</th>
+                    <th className="bg-psu-bg border-b border-psu-gray/10 px-1 py-1 text-center text-[10px] font-bold text-psu-gray/85 uppercase">{t('ops.dishwash.bilas')}</th>
                   </Fragment>
                 ))}
                 <th className="bg-psu-bg border-b border-psu-gray/10" />
@@ -252,7 +252,7 @@ function DishwashMonthGrid({ location, submissions, today }: { location: Dishwas
                 const isToday = date === today;
                 return (
                   <tr key={date} className={cn(isToday && "bg-psu-blue/5")}>
-                    <td className={cn("sticky left-0 z-10 border-b border-r border-psu-gray/10 px-2 py-1.5 font-black", isToday ? "bg-psu-blue/10 text-psu-blue" : "bg-white text-psu-gray/50")}>{day}</td>
+                    <td className={cn("sticky left-0 z-10 border-b border-r border-psu-gray/10 px-2 py-1.5 font-black", isToday ? "bg-psu-blue/10 text-psu-blue" : "bg-white text-psu-gray/85")}>{day}</td>
                     {DISHWASH_ROUNDS.map(r => {
                       const reading = sub?.meta?.dishwashReadings?.[r];
                       const cuciLow = reading?.cuci && Number(reading.cuci) < DISHWASH_MIN_CUCI_C;
@@ -264,7 +264,7 @@ function DishwashMonthGrid({ location, submissions, today }: { location: Dishwas
                         </Fragment>
                       );
                     })}
-                    <td className="border-b border-psu-gray/5 px-2 py-1.5 text-[11px] text-psu-gray/60">{sub?.meta?.dayRemarks || ''}</td>
+                    <td className="border-b border-psu-gray/5 px-2 py-1.5 text-[11px] text-psu-gray/85">{sub?.meta?.dayRemarks || ''}</td>
                   </tr>
                 );
               })}

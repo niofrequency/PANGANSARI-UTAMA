@@ -130,11 +130,37 @@ test('supervisors and frontline cannot create accounts or staff codes', async ()
 // ── submissions ────────────────────────────────────────────────────
 test('a submission must be filed as yourself and start PENDING', async () => {
   const db = as(people.tech);
-  const ok = { userId: people.tech.uid, status: 'PENDING', type: 'TEMP_CONTROL', siteId: 'site-a', items: [] };
+  const ok = { userId: people.tech.uid, role: 'FOOD_SAFETY_TECHNICIAN', status: 'PENDING', type: 'TEMP_CONTROL', siteId: 'site-a', items: [] };
   await assertSucceeds(addDoc(collection(db, 'submissions'), ok));
   await assertFails(addDoc(collection(db, 'submissions'), { ...ok, status: 'APPROVED' }));
   await assertFails(addDoc(collection(db, 'submissions'), { ...ok, userId: people.tech2.uid }));
   await assertFails(addDoc(collection(anon(), 'submissions'), ok));
+});
+
+test('a new log carries your own role and a site you work at', async () => {
+  const ok = { userId: people.housekeeper.uid, role: 'HOUSEKEEPER', status: 'PENDING', type: 'RESTROOM', siteId: 'site-a', items: [] };
+  const db = as(people.housekeeper);
+  await assertSucceeds(addDoc(collection(db, 'submissions'), ok));
+  await assertFails(addDoc(collection(db, 'submissions'), { ...ok, role: 'HOUSEKEEPING_MANAGER' }));
+  await assertFails(addDoc(collection(db, 'submissions'), { ...ok, siteId: 'site-b' }));
+  await env.withSecurityRulesDisabled((ctx) => updateDoc(doc(ctx.firestore(), 'users', people.housekeeper.email), { assignedSites: ['site-a', 'site-b'] }));
+  await assertSucceeds(addDoc(collection(db, 'submissions'), { ...ok, siteId: 'site-b' }));
+  // Managers cover every site.
+  await assertSucceeds(addDoc(collection(as(people.fsManager), 'submissions'), { ...ok, userId: people.fsManager.uid, role: 'FOOD_SAFETY_MANAGER', siteId: 'site-z' }));
+});
+
+test('a deactivated Admin has no Admin powers', async () => {
+  await env.withSecurityRulesDisabled((ctx) => updateDoc(doc(ctx.firestore(), 'users', people.admin.email), { isActive: false }));
+  await assertFails(updateDoc(doc(as(people.admin), 'users', people.tech.email), { role: 'FOOD_SAFETY_MANAGER' }));
+  await assertFails(setDoc(doc(as(people.admin), 'staffCodes', 'A1'), { email: people.tech.email }));
+});
+
+test('a manager cannot point a Staff ID at another manager, the GM or an Admin', async () => {
+  const m = as(people.fsManager);
+  await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'users', 'hkm@psu.test'), { name: 'hkm', email: 'hkm@psu.test', uid: 'u-hkm', role: 'HOUSEKEEPING_MANAGER', site: 'site-a', isActive: true }));
+  await assertFails(setDoc(doc(m, 'staffCodes', 'M1'), { email: 'hkm@psu.test' }));
+  await assertFails(setDoc(doc(m, 'staffCodes', 'M2'), { email: people.admin.email }));
+  await assertSucceeds(setDoc(doc(m, 'staffCodes', 'M3'), { email: people.tech.email }));
 });
 
 test('the filer cannot approve their own submission', async () => {

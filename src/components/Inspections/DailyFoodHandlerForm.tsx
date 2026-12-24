@@ -117,33 +117,33 @@ export function DailyFoodHandlerForm({ onSubmit, renderPrint, onCancel, siteName
     <div className="space-y-6">
       <div className="card space-y-1">
         <h2 className="text-lg font-black text-psu-gray">{t('dfh.formTitle')}</h2>
-        <p className="text-xs text-psu-gray/50 font-medium">{t('dfh.formSubtitle')}</p>
+        <p className="text-xs text-psu-gray/85 font-medium">{t('dfh.formSubtitle')}</p>
         {renderPrint && <div className="flex justify-end pt-2"><PaperPrintButton renderSheet={() => renderPrint(buildPayload())} /></div>}
       </div>
 
       <div className="card space-y-4">
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest mb-2">{t('dfh.locationLabel')}</label>
-            <div className="input-field bg-psu-gray/5 text-psu-gray/70">{siteName}</div>
+            <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2">{t('dfh.locationLabel')}</label>
+            <div className="input-field bg-psu-gray/5 text-psu-gray/85">{siteName}</div>
           </div>
           <div>
-            <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest mb-2">{t('dfh.dateLabel')}</label>
-            <div className="input-field bg-psu-gray/5 text-psu-gray/70">{new Date().toLocaleDateString(language === 'id' ? 'id-ID' : undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</div>
+            <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2">{t('dfh.dateLabel')}</label>
+            <div className="input-field bg-psu-gray/5 text-psu-gray/85">{new Date().toLocaleDateString(language === 'id' ? 'id-ID' : undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</div>
           </div>
         </div>
-        <p className="text-[11px] text-psu-gray/40 font-medium leading-relaxed border-t border-psu-gray/5 pt-4">{t('dfh.instructionNote')}</p>
+        <p className="text-[11px] text-psu-gray/85 font-medium leading-relaxed border-t border-psu-gray/5 pt-4">{t('dfh.instructionNote')}</p>
       </div>
 
       {/* Sticky progress summary */}
       <div className="card flex items-center justify-between gap-4 sticky top-2 z-10 shadow-lg">
         <div>
-          <p className="text-[9px] font-black text-psu-gray/40 uppercase tracking-widest">{t('dfh.overallProgress')}</p>
+          <p className="text-[11px] font-black text-psu-gray/85 uppercase tracking-widest">{t('dfh.overallProgress')}</p>
           <p className="text-sm font-black text-psu-gray">{rowsMarkedComplete}/{rows.length}</p>
         </div>
         <div className="h-8 w-px bg-psu-gray/10" />
         <div className="text-right">
-          <p className="text-[9px] font-black text-psu-gray/40 uppercase tracking-widest">{t('dfh.readyToWork')}</p>
+          <p className="text-[11px] font-black text-psu-gray/85 uppercase tracking-widest">{t('dfh.readyToWork')}</p>
           <p className="text-sm font-black text-psu-gray">
             {t('dfh.readyCount', { ready: rows.filter(r => computeReadyToWork(r.marks)).length, total: rows.length })}
           </p>
@@ -151,7 +151,7 @@ export function DailyFoodHandlerForm({ onSubmit, renderPrint, onCancel, siteName
       </div>
 
       <div className="space-y-3">
-        <h3 className="text-[11px] font-black text-psu-gray/50 uppercase tracking-[0.15em] px-2">{t('dfh.rosterTitle')}</h3>
+        <h3 className="text-[11px] font-black text-psu-gray/85 uppercase tracking-[0.15em] px-2">{t('dfh.rosterTitle')}</h3>
 
         {rows.map((row, idx) => {
           const isOpen = !!expanded[row.key];
@@ -168,7 +168,7 @@ export function DailyFoodHandlerForm({ onSubmit, renderPrint, onCancel, siteName
                   </div>
                   <div className="min-w-0">
                     <h4 className="text-sm font-bold text-psu-gray truncate">{row.name.trim() || t('dfh.namePlaceholder')}</h4>
-                    <p className="text-[10px] text-psu-gray/40 font-black uppercase tracking-widest">
+                    <p className="text-[10px] text-psu-gray/85 font-black uppercase tracking-widest">
                       {t('dfh.staffProgress', { answered: markedCount, total: totalCriteria })}
                       {markedCount === totalCriteria ? ` · ${ready ? t('dfh.readyYes') : t('dfh.readyNo')}` : ''}
                     </p>
@@ -178,7 +178,7 @@ export function DailyFoodHandlerForm({ onSubmit, renderPrint, onCancel, siteName
                   {markedCount === totalCriteria && (
                     <span className={cn("w-2 h-2 rounded-full", ready ? "bg-psu-green" : "bg-psu-rejected")} />
                   )}
-                  <ChevronDown size={18} className={cn("text-psu-gray/30 transition-transform", isOpen && "rotate-180")} />
+                  <ChevronDown size={18} className={cn("text-psu-gray/85 transition-transform", isOpen && "rotate-180")} />
                 </div>
               </button>
 
@@ -208,7 +208,7 @@ export function DailyFoodHandlerForm({ onSubmit, renderPrint, onCancel, siteName
 
                       {DAILY_FOOD_HANDLER_GROUPS.map(group => (
                         <div key={group.key} className="space-y-2">
-                          <h5 className="text-[9px] font-black text-psu-gray/30 uppercase tracking-widest">{t(`dfh.group${group.key.charAt(0).toUpperCase()}${group.key.slice(1)}`)}</h5>
+                          <h5 className="text-[11px] font-black text-psu-gray/85 uppercase tracking-widest">{t(`dfh.group${group.key.charAt(0).toUpperCase()}${group.key.slice(1)}`)}</h5>
                           <div className="space-y-1.5">
                             {group.criteria.map(criterion => {
                               const mark = row.marks[criterion.id];
@@ -218,7 +218,7 @@ export function DailyFoodHandlerForm({ onSubmit, renderPrint, onCancel, siteName
                                   label={criterion.labelEn ? (
                                     <>
                                       <span className="font-bold text-psu-gray">{criterion.labelEn}</span>{' '}
-                                      <span className="text-psu-gray/50 italic font-normal">({criterion.labelId})</span>
+                                      <span className="text-psu-gray/85 italic font-normal">({criterion.labelId})</span>
                                     </>
                                   ) : (
                                     <span className="font-bold text-psu-gray">{criterion.labelId}</span>
@@ -233,7 +233,7 @@ export function DailyFoodHandlerForm({ onSubmit, renderPrint, onCancel, siteName
                                         "w-9 h-9 rounded-xl flex items-center justify-center border-2 transition-all active:scale-95",
                                         isGoodMark(mark)
                                           ? "bg-psu-green border-psu-green text-white shadow-sm shadow-psu-green/30"
-                                          : "bg-psu-bg border-psu-gray/10 text-psu-gray/30 hover:border-psu-green/40 hover:text-psu-green"
+                                          : "bg-psu-bg border-psu-gray/10 text-psu-gray/85 hover:border-psu-green/40 hover:text-psu-green"
                                       )}
                                     >
                                       <Check size={16} strokeWidth={3} />
@@ -247,7 +247,7 @@ export function DailyFoodHandlerForm({ onSubmit, renderPrint, onCancel, siteName
                                         "w-9 h-9 rounded-xl flex items-center justify-center border-2 transition-all active:scale-95",
                                         mark === 'x'
                                           ? "bg-psu-rejected border-psu-rejected text-white shadow-sm shadow-psu-rejected/30"
-                                          : "bg-psu-bg border-psu-gray/10 text-psu-gray/30 hover:border-psu-rejected/40 hover:text-psu-rejected"
+                                          : "bg-psu-bg border-psu-gray/10 text-psu-gray/85 hover:border-psu-rejected/40 hover:text-psu-rejected"
                                       )}
                                     >
                                       <X size={16} strokeWidth={3} />
@@ -261,8 +261,8 @@ export function DailyFoodHandlerForm({ onSubmit, renderPrint, onCancel, siteName
                       ))}
 
                       <div className="flex items-center justify-between bg-psu-bg/50 rounded-xl p-3 border border-psu-gray/5">
-                        <span className="text-[10px] font-black text-psu-gray/50 uppercase tracking-widest">{t('dfh.readyToWork')}</span>
-                        <span className={cn("text-xs font-black", markedCount === totalCriteria ? (ready ? "text-psu-green" : "text-psu-rejected") : "text-psu-gray/30")}>
+                        <span className="text-[10px] font-black text-psu-gray/85 uppercase tracking-widest">{t('dfh.readyToWork')}</span>
+                        <span className={cn("text-xs font-black", markedCount === totalCriteria ? (ready ? "text-psu-green" : "text-psu-rejected") : "text-psu-gray/85")}>
                           {markedCount === totalCriteria ? (ready ? t('dfh.readyYes') : t('dfh.readyNo')) : '—'}
                         </span>
                       </div>
@@ -307,15 +307,15 @@ export function DailyFoodHandlerForm({ onSubmit, renderPrint, onCancel, siteName
 
       <div className="card space-y-4">
         <div>
-          <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest mb-2">{t('dfh.checkedByLabel')}</label>
+          <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2">{t('dfh.checkedByLabel')}</label>
           <input value={checkedBy} onChange={e => setCheckedBy(e.target.value)} placeholder={t('dfh.signaturePlaceholder')} className="input-field" />
         </div>
         <div>
-          <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest mb-2">{t('dfh.acknowledgedByLabel')}</label>
+          <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2">{t('dfh.acknowledgedByLabel')}</label>
           <input value={acknowledgedBy} onChange={e => setAcknowledgedBy(e.target.value)} placeholder={t('dfh.signaturePlaceholder')} className="input-field" />
         </div>
         <div>
-          <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest mb-2">{t('dfh.verifiedByLabel')}</label>
+          <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2">{t('dfh.verifiedByLabel')}</label>
           <input value={verifiedBy} onChange={e => setVerifiedBy(e.target.value)} placeholder={t('dfh.signaturePlaceholder')} className="input-field" />
         </div>
       </div>
@@ -328,7 +328,7 @@ export function DailyFoodHandlerForm({ onSubmit, renderPrint, onCancel, siteName
       )}
 
       <div className="flex gap-4 pb-4">
-        <button onClick={onCancel} className="flex-1 py-4 text-psu-gray/50 font-black text-xs uppercase tracking-widest">
+        <button onClick={onCancel} className="flex-1 py-4 text-psu-gray/85 font-black text-xs uppercase tracking-widest">
           {t('dfh.cancel')}
         </button>
         <button

@@ -58,7 +58,7 @@ export function OpsHeaderChip({
   const showSitePicker = siteOptions && siteOptions.length > 1 && onSiteChange;
   return (
     <div className="card flex flex-wrap items-center gap-x-5 gap-y-2 !py-4">
-      <span className="flex items-center gap-1.5 text-[10px] font-black text-psu-gray/50 uppercase tracking-widest">
+      <span className="flex items-center gap-1.5 text-[10px] font-black text-psu-gray/85 uppercase tracking-widest">
         <MapPin size={12} className="shrink-0" />
         {showSitePicker ? (
           <select
@@ -70,13 +70,13 @@ export function OpsHeaderChip({
           </select>
         ) : siteName}
       </span>
-      <span className="flex items-center gap-1.5 text-[10px] font-black text-psu-gray/50 uppercase tracking-widest">
+      <span className="flex items-center gap-1.5 text-[10px] font-black text-psu-gray/85 uppercase tracking-widest">
         <Hash size={12} /> {formId}
       </span>
-      <span className="flex items-center gap-1.5 text-[10px] font-black text-psu-gray/50 uppercase tracking-widest">
+      <span className="flex items-center gap-1.5 text-[10px] font-black text-psu-gray/85 uppercase tracking-widest">
         <UserIcon size={12} /> {userName}{staffCode ? ` (${staffCode})` : ''}
       </span>
-      <span className="ml-auto text-[9px] font-black text-psu-blue/70 bg-psu-blue/5 px-2 py-1 rounded-full uppercase tracking-widest">
+      <span className="ml-auto text-[11px] font-black text-psu-blue/70 bg-psu-blue/5 px-2 py-1 rounded-full uppercase tracking-widest">
         {departmentLabel}
       </span>
     </div>
@@ -104,8 +104,8 @@ export function SignoffProgress({ submission }: { submission: Submission }) {
           <span
             key={step}
             className={cn(
-              "flex items-center gap-1 text-[9px] font-black uppercase tracking-tighter px-2 py-1 rounded-md",
-              stamp ? "bg-psu-green/10 text-psu-green" : "bg-psu-gray/5 text-psu-gray/30"
+              "flex items-center gap-1 text-[11px] font-black uppercase tracking-tighter px-2 py-1 rounded-md",
+              stamp ? "bg-psu-green/10 text-psu-green" : "bg-psu-gray/5 text-psu-gray/85"
             )}
             title={stamp ? `${stamp.name} · ${new Date(stamp.at).toLocaleString()}` : undefined}
           >
@@ -178,7 +178,7 @@ export function RejectButton({ onReject }: { onReject: (reason: string) => void 
       />
       {error && <p className="text-[10px] text-psu-rejected font-bold">{error}</p>}
       <div className="flex gap-3">
-        <button type="button" onClick={cancel} className="flex-1 py-3 text-psu-gray/40 font-black text-[10px] uppercase tracking-widest">
+        <button type="button" onClick={cancel} className="flex-1 py-3 text-psu-gray/85 font-black text-[10px] uppercase tracking-widest">
           {t('common.cancel')}
         </button>
         <button type="button" onClick={confirm} className="flex-[2] py-3 bg-psu-rejected text-white rounded-2xl font-black text-[10px] uppercase tracking-widest">
@@ -232,7 +232,7 @@ export function ChecklistRow({
     )}>
       <div className="min-w-[140px] flex-1">
         <p className="text-sm font-bold text-psu-gray">{label}</p>
-        {sublabel && <p className="text-[10px] text-psu-gray/40 italic">{sublabel}</p>}
+        {sublabel && <p className="text-[10px] text-psu-gray/85 italic">{sublabel}</p>}
         {extra}
       </div>
       <div className="flex items-center gap-1.5 flex-wrap justify-end shrink-0 ml-auto">
@@ -273,7 +273,7 @@ export function PortalHeaderRow({ title, controls, className }: {
 // records the number either way, this just calls attention to it.
 export function OutOfRangeFlag({ label }: { label: string }) {
   return (
-    <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest text-psu-rejected bg-psu-rejected/10 px-2 py-1 rounded-full">
+    <span className="inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-widest text-psu-rejected bg-psu-rejected/10 px-2 py-1 rounded-full">
       {label}
     </span>
   );

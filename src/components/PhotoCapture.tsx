@@ -188,7 +188,7 @@ export function PhotoCapture({ onCapture, uid }: PhotoCaptureProps) {
           >
             <X size={18} />
           </button>
-          <div className="absolute bottom-0 left-0 right-0 bg-psu-gray/80 backdrop-blur-sm text-white text-[9px] px-3 py-2 flex justify-between font-black uppercase tracking-widest">
+          <div className="absolute bottom-0 left-0 right-0 bg-psu-gray/80 backdrop-blur-sm text-white text-[11px] px-3 py-2 flex justify-between font-black uppercase tracking-widest">
             <span className="flex items-center gap-1 opacity-70"><MapPin size={8} /> Stamped on capture</span>
             <span className="opacity-70">{new Date().toLocaleTimeString()}</span>
           </div>
@@ -197,7 +197,7 @@ export function PhotoCapture({ onCapture, uid }: PhotoCaptureProps) {
         <button
           onClick={() => inputRef.current?.click()}
           disabled={isCapturing}
-          className="w-full h-32 border-2 border-dashed border-psu-gray/10 rounded-2xl flex flex-col items-center justify-center text-psu-gray/30 hover:border-psu-green hover:text-psu-green transition-all bg-psu-bg group"
+          className="w-full h-32 border-2 border-dashed border-psu-gray/10 rounded-2xl flex flex-col items-center justify-center text-psu-gray/85 hover:border-psu-green hover:text-psu-green transition-all bg-psu-bg group"
         >
           {isCapturing ? (
             <div className="flex flex-col items-center gap-2">

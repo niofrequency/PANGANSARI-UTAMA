@@ -106,7 +106,7 @@ export function Layout({ user, onLogout, children, storageError, rejectedNotices
           >
             <MessageCircle size={16} />
             {unreadChatCount > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-psu-rejected text-white text-[9px] font-black flex items-center justify-center">
+              <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-psu-rejected text-white text-[11px] font-black flex items-center justify-center">
                 {unreadChatCount > 99 ? '99+' : unreadChatCount}
               </span>
             )}
@@ -129,7 +129,7 @@ export function Layout({ user, onLogout, children, storageError, rejectedNotices
                 aria-label={t('layout.notificationsLabel')}
               >
                 <Bell size={16} />
-                <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-psu-rejected text-white text-[9px] font-black flex items-center justify-center">
+                <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-psu-rejected text-white text-[11px] font-black flex items-center justify-center">
                   {rejectedNotices.length}
                 </span>
               </button>
@@ -146,7 +146,7 @@ export function Layout({ user, onLogout, children, storageError, rejectedNotices
                     >
                       <div className="flex items-center justify-between">
                         <h3 className="text-xs font-black text-psu-gray uppercase tracking-widest">{t('layout.notificationsTitle')}</h3>
-                        <button onClick={() => setShowNotices(false)} className="text-psu-gray/30 hover:text-psu-rejected transition-colors">
+                        <button aria-label={t('common.close')} onClick={() => setShowNotices(false)} className="text-psu-gray/85 hover:text-psu-rejected transition-colors">
                           <XCircle size={16} />
                         </button>
                       </div>
@@ -156,12 +156,12 @@ export function Layout({ user, onLogout, children, storageError, rejectedNotices
                             className="w-full text-left bg-psu-rejected/5 border border-psu-rejected/10 rounded-xl p-3 hover:bg-psu-rejected/10 transition-colors">
                             <p className="text-xs font-bold text-psu-gray">{n.title}</p>
                             {n.by && <p className="text-[10px] font-bold text-psu-rejected/80 mt-0.5">{t('layout.sentBackBy', { name: n.by })}</p>}
-                            {n.reason && <p className="text-[11px] text-psu-gray/60 font-medium mt-1">“{n.reason}”</p>}
+                            {n.reason && <p className="text-[11px] text-psu-gray/85 font-medium mt-1">“{n.reason}”</p>}
                             {onOpenNotice && <p className="text-[10px] font-black text-psu-blue uppercase tracking-widest mt-2">{t('layout.fixNow')} →</p>}
                           </button>
                         ))}
                       </div>
-                      <p className="text-[10px] text-psu-gray/40 font-medium leading-relaxed border-t border-psu-gray/5 pt-3">
+                      <p className="text-[10px] text-psu-gray/85 font-medium leading-relaxed border-t border-psu-gray/5 pt-3">
                         {t('layout.notificationsHint')}
                       </p>
                     </motion.div>
@@ -174,7 +174,7 @@ export function Layout({ user, onLogout, children, storageError, rejectedNotices
           <div className="text-right hidden sm:block">
             <div className="text-xs font-bold text-psu-gray">{user.name}</div>
             {user.site && (
-              <div className="text-[10px] uppercase text-psu-gray/50 font-semibold tracking-tighter flex items-center gap-1 justify-end">
+              <div className="text-[10px] uppercase text-psu-gray/85 font-semibold tracking-tighter flex items-center gap-1 justify-end">
                 <MapPin size={10} className="text-psu-blue" />
                 {user.site}
               </div>
@@ -224,7 +224,7 @@ export function Layout({ user, onLogout, children, storageError, rejectedNotices
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-bold text-psu-gray truncate">{n.title}</p>
                     {n.by && <p className="text-[10px] font-bold text-psu-rejected/80">{t('layout.sentBackBy', { name: n.by })}</p>}
-                    {n.reason && <p className="text-[11px] text-psu-gray/60 line-clamp-2">“{n.reason}”</p>}
+                    {n.reason && <p className="text-[11px] text-psu-gray/85 line-clamp-2">“{n.reason}”</p>}
                   </div>
                   <button type="button" onClick={() => onOpenNotice(n.id)}
                     className="shrink-0 px-4 py-2.5 rounded-xl bg-psu-rejected text-white text-[10px] font-black uppercase tracking-widest active:scale-95 transition-all">

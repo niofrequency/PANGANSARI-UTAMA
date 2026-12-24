@@ -35,8 +35,8 @@ export function DateFilterBar({
             type="button"
             onClick={() => setPreset(p.id)}
             className={cn(
-              "px-3 py-1.5 rounded-full text-[9px] font-black uppercase tracking-widest transition-all",
-              preset === p.id ? "bg-psu-gray text-white" : "bg-white text-psu-gray/40 border border-psu-gray/10"
+              "px-3 py-1.5 rounded-full text-[11px] font-black uppercase tracking-widest transition-all",
+              preset === p.id ? "bg-psu-gray text-white" : "bg-white text-psu-gray/85 border border-psu-gray/10"
             )}
           >
             {t(p.labelKey)}
@@ -46,15 +46,15 @@ export function DateFilterBar({
 
       {preset === 'custom' && (
         <div className="flex items-center gap-2">
-          <Calendar size={14} className="text-psu-gray/30 shrink-0" />
-          <label className="text-[10px] font-black text-psu-gray/40 uppercase tracking-widest shrink-0">{t('history.fromLabel')}</label>
+          <Calendar size={14} className="text-psu-gray/85 shrink-0" />
+          <label className="text-[10px] font-black text-psu-gray/85 uppercase tracking-widest shrink-0">{t('history.fromLabel')}</label>
           <input
             type="date"
             value={from}
             onChange={(e) => setFrom(e.target.value)}
             className="flex-1 px-3 py-2 bg-white border border-psu-gray/10 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-psu-blue/20"
           />
-          <label className="text-[10px] font-black text-psu-gray/40 uppercase tracking-widest shrink-0">{t('history.toLabel')}</label>
+          <label className="text-[10px] font-black text-psu-gray/85 uppercase tracking-widest shrink-0">{t('history.toLabel')}</label>
           <input
             type="date"
             value={to}

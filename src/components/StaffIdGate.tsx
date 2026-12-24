@@ -185,7 +185,7 @@ export function StaffIdGate({ pendingJob, sites, loginByStaffCode, onSuccess, on
           )}
         </div>
 
-        <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest mb-2 text-center">
+        <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2 text-center">
           {t('staffIdGate.staffIdLabel')}
         </label>
         {/* A real text field: on a computer you can click, type or paste
@@ -235,7 +235,7 @@ export function StaffIdGate({ pendingJob, sites, loginByStaffCode, onSuccess, on
             onClick={() => setKeypadMode('digits')}
             className={
               "flex-1 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all " +
-              (keypadMode === 'digits' ? "bg-white text-psu-gray shadow-sm" : "text-psu-gray/40")
+              (keypadMode === 'digits' ? "bg-white text-psu-gray shadow-sm" : "text-psu-gray/85")
             }
           >
             123
@@ -245,7 +245,7 @@ export function StaffIdGate({ pendingJob, sites, loginByStaffCode, onSuccess, on
             onClick={() => setKeypadMode('letters')}
             className={
               "flex-1 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all " +
-              (keypadMode === 'letters' ? "bg-white text-psu-gray shadow-sm" : "text-psu-gray/40")
+              (keypadMode === 'letters' ? "bg-white text-psu-gray shadow-sm" : "text-psu-gray/85")
             }
           >
             ABC
@@ -278,7 +278,7 @@ export function StaffIdGate({ pendingJob, sites, loginByStaffCode, onSuccess, on
               type="button"
               onClick={pressBackspace}
               disabled={isSubmitting}
-              className="h-14 rounded-2xl bg-psu-bg text-psu-gray/50 flex items-center justify-center active:scale-95 transition-all disabled:opacity-50"
+              className="h-14 rounded-2xl bg-psu-bg text-psu-gray/85 flex items-center justify-center active:scale-95 transition-all disabled:opacity-50"
               aria-label={t('staffIdGate.backspace')}
             >
               <Delete size={20} />
@@ -305,7 +305,7 @@ export function StaffIdGate({ pendingJob, sites, loginByStaffCode, onSuccess, on
               type="button"
               onClick={pressBackspace}
               disabled={isSubmitting}
-              className="w-full h-11 rounded-xl bg-psu-bg text-psu-gray/50 flex items-center justify-center gap-2 active:scale-95 transition-all disabled:opacity-50 text-[11px] font-black uppercase tracking-widest"
+              className="w-full h-11 rounded-xl bg-psu-bg text-psu-gray/85 flex items-center justify-center gap-2 active:scale-95 transition-all disabled:opacity-50 text-[11px] font-black uppercase tracking-widest"
               aria-label={t('staffIdGate.backspace')}
             >
               <Delete size={16} /> {t('staffIdGate.backspace')}
@@ -315,7 +315,7 @@ export function StaffIdGate({ pendingJob, sites, loginByStaffCode, onSuccess, on
 
         {needPassword && (
           <div className="mb-4">
-            <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest mb-2 text-center">
+            <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2 text-center">
               {t('staffIdGate.passwordLabel')}
             </label>
             <input
@@ -363,7 +363,7 @@ export function StaffIdGate({ pendingJob, sites, loginByStaffCode, onSuccess, on
         <button
           type="button"
           onClick={onSwitchToEmailLogin}
-          className="w-full text-center text-[11px] text-psu-gray/40 font-bold underline"
+          className="w-full text-center text-[11px] text-psu-gray/85 font-bold underline"
         >
           {t('staffIdGate.switchToEmail')}
         </button>

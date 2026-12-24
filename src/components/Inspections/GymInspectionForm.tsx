@@ -13,7 +13,7 @@ const GYM_CONFORMITY_CODES: GymConformityCode[] = ['C', 'NC', 'NA'];
 const GYM_CONFORMITY_STYLE: Record<GymConformityCode, string> = {
   C: 'bg-psu-green text-white border-psu-green',
   NC: 'bg-psu-rejected text-white border-psu-rejected',
-  NA: 'bg-psu-gray/10 text-psu-gray/60 border-psu-gray/10',
+  NA: 'bg-psu-gray/10 text-psu-gray/85 border-psu-gray/10',
 };
 
 interface Props {
@@ -127,13 +127,13 @@ export function GymInspectionForm({ onSubmit, onCancel, inspectorName, editingSu
       {editingSubmission && <ResubmitNotice />}
       <div className="card space-y-1">
         <h2 className="text-lg font-black text-psu-gray">{t('gymInspection.formTitle')}</h2>
-        <p className="text-xs text-psu-gray/50 font-medium">{t('gymInspection.formSubtitle')}</p>
-        <p className="text-[10px] text-psu-gray/30 font-black uppercase tracking-widest pt-1">{t('gymInspection.docRef')}</p>
+        <p className="text-xs text-psu-gray/85 font-medium">{t('gymInspection.formSubtitle')}</p>
+        <p className="text-[10px] text-psu-gray/85 font-black uppercase tracking-widest pt-1">{t('gymInspection.docRef')}</p>
       </div>
 
       <div className="card space-y-4">
         <div>
-          <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest mb-2">{t('gymInspection.facilityLabel')}</label>
+          <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2">{t('gymInspection.facilityLabel')}</label>
           <input
             value={facility}
             onChange={e => setFacility(e.target.value)}
@@ -142,7 +142,7 @@ export function GymInspectionForm({ onSubmit, onCancel, inspectorName, editingSu
           />
         </div>
         <div>
-          <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest mb-2">{t('gymInspection.locationLabel')}</label>
+          <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2">{t('gymInspection.locationLabel')}</label>
           <input
             value={location}
             onChange={e => setLocation(e.target.value)}
@@ -152,16 +152,16 @@ export function GymInspectionForm({ onSubmit, onCancel, inspectorName, editingSu
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest mb-2">{t('gymInspection.inspectorLabel')}</label>
-            <div className="input-field bg-psu-gray/5 text-psu-gray/70">{inspectorName}</div>
+            <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2">{t('gymInspection.inspectorLabel')}</label>
+            <div className="input-field bg-psu-gray/5 text-psu-gray/85">{inspectorName}</div>
           </div>
           <div>
-            <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest mb-2">{t('gymInspection.dateLabel')}</label>
-            <div className="input-field bg-psu-gray/5 text-psu-gray/70">{new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</div>
+            <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2">{t('gymInspection.dateLabel')}</label>
+            <div className="input-field bg-psu-gray/5 text-psu-gray/85">{new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</div>
           </div>
         </div>
         <div>
-          <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest mb-2">{t('gymInspection.shiftLabel')}</label>
+          <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2">{t('gymInspection.shiftLabel')}</label>
           <div className="flex gap-2">
             {(['day', 'night'] as const).map(s => (
               <button
@@ -169,7 +169,7 @@ export function GymInspectionForm({ onSubmit, onCancel, inspectorName, editingSu
                 onClick={() => setShift(s)}
                 className={cn(
                   "flex-1 py-2.5 rounded-xl text-[11px] font-black uppercase tracking-widest border-2 transition-all active:scale-95",
-                  shift === s ? "bg-psu-blue text-white border-psu-blue" : "bg-psu-bg border-psu-gray/10 text-psu-gray/40"
+                  shift === s ? "bg-psu-blue text-white border-psu-blue" : "bg-psu-bg border-psu-gray/10 text-psu-gray/85"
                 )}
               >
                 {s === 'day' ? t('gymInspection.shiftDay') : t('gymInspection.shiftNight')}
@@ -182,17 +182,17 @@ export function GymInspectionForm({ onSubmit, onCancel, inspectorName, editingSu
       {/* Sticky progress/score summary */}
       <div className="card flex items-center justify-between gap-4 sticky top-2 z-10 shadow-lg">
         <div>
-          <p className="text-[9px] font-black text-psu-gray/40 uppercase tracking-widest">{t('gymInspection.overallProgress')}</p>
+          <p className="text-[11px] font-black text-psu-gray/85 uppercase tracking-widest">{t('gymInspection.overallProgress')}</p>
           <p className="text-sm font-black text-psu-gray">{overall.answered}/{totalItems}</p>
         </div>
         <div className="h-8 w-px bg-psu-gray/10" />
         <div>
-          <p className="text-[9px] font-black text-psu-gray/40 uppercase tracking-widest">{t('gymInspection.complianceScore')}</p>
+          <p className="text-[11px] font-black text-psu-gray/85 uppercase tracking-widest">{t('gymInspection.complianceScore')}</p>
           <p className="text-sm font-black text-psu-gray">{overall.scored > 0 ? `${Math.round(overall.scorePct)}%` : '—'}</p>
         </div>
         <div className="h-8 w-px bg-psu-gray/10" />
         <div className="text-right">
-          <p className="text-[9px] font-black text-psu-gray/40 uppercase tracking-widest">{t('gymInspection.rating')}</p>
+          <p className="text-[11px] font-black text-psu-gray/85 uppercase tracking-widest">{t('gymInspection.rating')}</p>
           <p className="text-sm font-black text-psu-gray">{overall.scored > 0 ? rating.status : '—'}</p>
         </div>
       </div>
@@ -218,7 +218,7 @@ export function GymInspectionForm({ onSubmit, onCancel, inspectorName, editingSu
                   </div>
                   <div className="min-w-0">
                     <h3 className="text-sm font-bold text-psu-gray truncate">{cat.title}</h3>
-                    <p className="text-[10px] text-psu-gray/40 font-black uppercase tracking-widest">
+                    <p className="text-[10px] text-psu-gray/85 font-black uppercase tracking-widest">
                       {t('gymInspection.sectionProgress', { answered: stats.answered, total: stats.total })}
                       {stats.answered > 0 ? ` · ${Math.round(stats.scorePct)}%` : ''}
                     </p>
@@ -228,7 +228,7 @@ export function GymInspectionForm({ onSubmit, onCancel, inspectorName, editingSu
                   {stats.answered === stats.total && (
                     <span className="w-2 h-2 rounded-full bg-psu-green" />
                   )}
-                  <ChevronDown size={18} className={cn("text-psu-gray/30 transition-transform", isOpen && "rotate-180")} />
+                  <ChevronDown size={18} className={cn("text-psu-gray/85 transition-transform", isOpen && "rotate-180")} />
                 </div>
               </button>
 
@@ -247,8 +247,8 @@ export function GymInspectionForm({ onSubmit, onCancel, inspectorName, editingSu
                         return (
                           <div key={item.id} className={cn("p-5 space-y-3", missing && "bg-psu-rejected/5")}>
                             <div className="min-w-0">
-                              <span className="text-[9px] font-black text-psu-blue/70 uppercase tracking-widest">#{item.no}</span>
-                              <p className="text-xs text-psu-gray/70 font-medium leading-relaxed mt-1">{item.desc}</p>
+                              <span className="text-[11px] font-black text-psu-blue/70 uppercase tracking-widest">#{item.no}</span>
+                              <p className="text-xs text-psu-gray/85 font-medium leading-relaxed mt-1">{item.desc}</p>
                             </div>
 
                             <div className="flex gap-2">
@@ -258,7 +258,7 @@ export function GymInspectionForm({ onSubmit, onCancel, inspectorName, editingSu
                                   onClick={() => setAnswers(p => ({ ...p, [item.id]: c }))}
                                   className={cn(
                                     "flex-1 py-2.5 rounded-xl text-[11px] font-black border-2 transition-all active:scale-95",
-                                    code === c ? GYM_CONFORMITY_STYLE[c] : "bg-psu-bg border-psu-gray/10 text-psu-gray/40"
+                                    code === c ? GYM_CONFORMITY_STYLE[c] : "bg-psu-bg border-psu-gray/10 text-psu-gray/85"
                                   )}
                                 >
                                   {c}
@@ -291,7 +291,7 @@ export function GymInspectionForm({ onSubmit, onCancel, inspectorName, editingSu
                                     {assignableUsers.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
                                   </select>
                                   <div>
-                                    <label className="block text-[8px] font-black text-psu-gray/30 uppercase tracking-widest mb-1">{t('gymInspection.dueDateLabel')}</label>
+                                    <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-1">{t('gymInspection.dueDateLabel')}</label>
                                     <input
                                       type="date"
                                       value={dueDates[item.id] || ''}
@@ -322,7 +322,7 @@ export function GymInspectionForm({ onSubmit, onCancel, inspectorName, editingSu
       )}
 
       <div className="flex gap-4 pb-4">
-        <button onClick={onCancel} className="flex-1 py-4 text-psu-gray/50 font-black text-xs uppercase tracking-widest">
+        <button onClick={onCancel} className="flex-1 py-4 text-psu-gray/85 font-black text-xs uppercase tracking-widest">
           {t('gymInspection.cancel')}
         </button>
         <button

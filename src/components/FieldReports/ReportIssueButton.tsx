@@ -73,7 +73,7 @@ export function ReportIssueButton({ store, siteId, siteName, department, classNa
         type="button"
         onClick={() => setIsOpen(true)}
         aria-label={t('fieldReport.reportButton')}
-        className={className || "w-9 h-9 rounded-xl bg-white border border-psu-gray/10 text-psu-gray/50 flex items-center justify-center active:scale-95 transition-all shrink-0"}
+        className={className || "w-9 h-9 rounded-xl bg-white border border-psu-gray/10 text-psu-gray/85 flex items-center justify-center active:scale-95 transition-all shrink-0"}
       >
         <Wrench size={16} />
       </button>
@@ -85,9 +85,9 @@ export function ReportIssueButton({ store, siteId, siteName, department, classNa
                 <div className="flex justify-between items-start">
                   <div>
                     <h3 className="text-xl font-bold tracking-tight text-psu-gray">{t('fieldReport.title')}</h3>
-                    <p className="text-xs text-psu-gray/50 font-medium mt-1 leading-relaxed max-w-[220px]">{t('fieldReport.subtitle')}</p>
+                    <p className="text-xs text-psu-gray/85 font-medium mt-1 leading-relaxed max-w-[220px]">{t('fieldReport.subtitle')}</p>
                   </div>
-                  <button onClick={handleClose} className="p-2 text-psu-gray/30 hover:text-psu-rejected transition-colors shrink-0">
+                  <button aria-label={t('common.close')} onClick={handleClose} className="p-2 text-psu-gray/85 hover:text-psu-rejected transition-colors shrink-0">
                     <XCircle size={24} />
                   </button>
                 </div>
@@ -100,7 +100,7 @@ export function ReportIssueButton({ store, siteId, siteName, department, classNa
                 ) : (
                   <>
                     <div>
-                      <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest mb-2">{t('fieldReport.messageLabel')}</label>
+                      <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2">{t('fieldReport.messageLabel')}</label>
                       <textarea
                         value={message}
                         onChange={(e) => { setMessage(e.target.value); setError(''); }}
@@ -112,7 +112,7 @@ export function ReportIssueButton({ store, siteId, siteName, department, classNa
                     </div>
 
                     <div>
-                      <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest mb-2">{t('fieldReport.photoLabel')}</label>
+                      <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2">{t('fieldReport.photoLabel')}</label>
                       <PhotoCapture uid={currentUser?.id} onCapture={setPhoto} />
                     </div>
                   </>

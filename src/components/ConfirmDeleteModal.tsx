@@ -49,12 +49,12 @@ export function ConfirmDeleteModal({ open, title, body, onCancel, onConfirm }: C
                 <Trash2 size={28} />
               </div>
               <h3 className="text-lg font-bold tracking-tight text-psu-gray">{title || t('confirmDelete.defaultTitle')}</h3>
-              <p className="text-xs text-psu-gray/60 font-medium mt-2 leading-relaxed">
+              <p className="text-xs text-psu-gray/85 font-medium mt-2 leading-relaxed">
                 {body || t('confirmDelete.defaultBody')}
               </p>
             </div>
 
-            <label className="block text-[10px] font-black text-psu-gray/40 uppercase mb-2 tracking-widest">
+            <label className="block text-[10px] font-black text-psu-gray/85 uppercase mb-2 tracking-widest">
               {t('confirmDelete.typeToConfirm')}
             </label>
             <input
@@ -70,7 +70,7 @@ export function ConfirmDeleteModal({ open, title, body, onCancel, onConfirm }: C
               <button
                 type="button"
                 onClick={onCancel}
-                className="flex-1 py-4 text-psu-gray/40 font-black text-[10px] uppercase tracking-widest"
+                className="flex-1 py-4 text-psu-gray/85 font-black text-[10px] uppercase tracking-widest"
               >
                 {t('common.cancel')}
               </button>

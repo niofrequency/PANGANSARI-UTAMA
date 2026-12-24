@@ -6,7 +6,7 @@ import { ChevronLeft, Printer } from 'lucide-react';
 const GYM_ANSWER_COLOR: Record<string, string> = {
   C: 'bg-psu-green/10 text-psu-green',
   NC: 'bg-psu-rejected/10 text-psu-rejected',
-  NA: 'bg-psu-gray/10 text-psu-gray/50',
+  NA: 'bg-psu-gray/10 text-psu-gray/85',
 };
 
 // No dedicated black-and-white print replica (unlike GembaWalkReportView/
@@ -22,7 +22,7 @@ export function GymInspectionReportView({ submission, onBack }: { submission: Su
   return (
     <div className="space-y-6 md:max-w-3xl md:mx-auto">
       <div className="flex items-center justify-between">
-        <button onClick={onBack} className="flex items-center gap-2 text-xs font-black text-psu-gray/40 uppercase tracking-widest">
+        <button onClick={onBack} className="flex items-center gap-2 text-xs font-black text-psu-gray/85 uppercase tracking-widest">
           <ChevronLeft size={16} /> {t('inspection.backToList')}
         </button>
         <button
@@ -37,33 +37,33 @@ export function GymInspectionReportView({ submission, onBack }: { submission: Su
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 className="text-lg font-black text-psu-gray">{meta.areaAudited || t('gymInspection.formTitle')}</h2>
-            <p className="text-[10px] text-psu-gray/40 font-black uppercase tracking-widest mt-1">
+            <p className="text-[10px] text-psu-gray/85 font-black uppercase tracking-widest mt-1">
               {new Date(submission.timestamp).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })} · {meta.inspectorName || submission.userName}
             </p>
             {(meta.areaOwner || meta.shift) && (
-              <p className="text-[10px] text-psu-gray/40 font-bold mt-1">
+              <p className="text-[10px] text-psu-gray/85 font-bold mt-1">
                 {[meta.areaOwner, meta.shift ? (meta.shift === 'day' ? t('gymInspection.shiftDay') : t('gymInspection.shiftNight')) : undefined].filter(Boolean).join(' · ')}
               </p>
             )}
           </div>
           <div className={cn(
             "w-16 h-16 rounded-2xl flex flex-col items-center justify-center shrink-0",
-            score === undefined ? "bg-psu-gray/10 text-psu-gray/50" : score >= 95 ? "bg-psu-green/10 text-psu-green" : score >= 85 ? "bg-psu-blue/10 text-psu-blue" : score >= 70 ? "bg-psu-warning/10 text-psu-warning" : "bg-psu-rejected/10 text-psu-rejected"
+            score === undefined ? "bg-psu-gray/10 text-psu-gray/85" : score >= 95 ? "bg-psu-green/10 text-psu-green" : score >= 85 ? "bg-psu-blue/10 text-psu-blue" : score >= 70 ? "bg-psu-warning/10 text-psu-warning" : "bg-psu-rejected/10 text-psu-rejected"
           )}>
             <span className="text-lg font-black">{score !== undefined ? `${score}%` : '—'}</span>
-            <span className="text-[8px] font-black uppercase tracking-wide">{t('gymInspection.complianceScore')}</span>
+            <span className="text-[10px] font-black uppercase tracking-wide">{t('gymInspection.complianceScore')}</span>
           </div>
         </div>
-        {meta.categoryStatus && <p className="text-xs font-bold text-psu-gray/60 border-t border-psu-gray/5 pt-3">{meta.categoryStatus}</p>}
+        {meta.categoryStatus && <p className="text-xs font-bold text-psu-gray/85 border-t border-psu-gray/5 pt-3">{meta.categoryStatus}</p>}
       </div>
 
       {meta.sectionScores && meta.sectionScores.length > 0 && (
         <div className="card space-y-3">
-          <h3 className="text-[10px] font-black text-psu-gray/30 uppercase tracking-[0.2em]">{t('inspection.sectionBreakdown')}</h3>
+          <h3 className="text-[10px] font-black text-psu-gray/85 uppercase tracking-[0.2em]">{t('inspection.sectionBreakdown')}</h3>
           <div className="space-y-2">
             {meta.sectionScores.map(s => (
               <div key={s.key} className="flex items-center justify-between gap-3">
-                <span className="text-xs font-bold text-psu-gray/70 truncate">{s.titleEn}</span>
+                <span className="text-xs font-bold text-psu-gray/85 truncate">{s.titleEn}</span>
                 <div className="flex items-center gap-2 shrink-0 w-32">
                   <div className="flex-1 h-1.5 bg-psu-gray/10 rounded-full overflow-hidden">
                     <div
@@ -71,7 +71,7 @@ export function GymInspectionReportView({ submission, onBack }: { submission: Su
                       style={{ width: `${s.scorePct}%` }}
                     />
                   </div>
-                  <span className="text-[10px] font-black text-psu-gray/50 w-8 text-right">{s.scorePct}%</span>
+                  <span className="text-[10px] font-black text-psu-gray/85 w-8 text-right">{s.scorePct}%</span>
                 </div>
               </div>
             ))}
@@ -84,12 +84,12 @@ export function GymInspectionReportView({ submission, onBack }: { submission: Su
           <div key={item.id} className="p-5 space-y-2">
             <div className="flex items-start justify-between gap-3">
               <p className="text-xs font-bold text-psu-gray leading-relaxed">{item.question}</p>
-              <span className={cn("text-[9px] font-black px-2 py-1 rounded-md shrink-0 whitespace-nowrap", GYM_ANSWER_COLOR[String(item.answer)] || 'bg-psu-gray/10 text-psu-gray/50')}>
+              <span className={cn("text-[11px] font-black px-2 py-1 rounded-md shrink-0 whitespace-nowrap", GYM_ANSWER_COLOR[String(item.answer)] || 'bg-psu-gray/10 text-psu-gray/85')}>
                 {String(item.answer)}
               </span>
             </div>
-            {item.remarks && <p className="text-[11px] text-psu-gray/50 font-medium italic">{item.remarks}</p>}
-            {item.correctiveAction && <p className="text-[11px] text-psu-gray/50 font-medium italic">{t('gymInspection.correctiveActionLabel')}: {item.correctiveAction}</p>}
+            {item.remarks && <p className="text-[11px] text-psu-gray/85 font-medium italic">{item.remarks}</p>}
+            {item.correctiveAction && <p className="text-[11px] text-psu-gray/85 font-medium italic">{t('gymInspection.correctiveActionLabel')}: {item.correctiveAction}</p>}
             {item.assignedToName && (
               <p className="text-[11px] text-psu-blue font-bold">
                 {t('gymInspection.assignedToDisplay', { name: item.assignedToName })}

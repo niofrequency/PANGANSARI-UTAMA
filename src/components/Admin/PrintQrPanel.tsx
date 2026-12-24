@@ -51,7 +51,7 @@ function QrCard({ url, icon: Icon, label, sublabel }: QrCardProps) {
         <Icon size={16} />
         <span className="text-sm font-bold">{label}</span>
       </div>
-      <span className="text-[10px] text-psu-gray/50 font-black uppercase tracking-widest text-center">{sublabel}</span>
+      <span className="text-[10px] text-psu-gray/85 font-black uppercase tracking-widest text-center">{sublabel}</span>
     </div>
   );
 }
@@ -107,10 +107,10 @@ export function PrintQrPanel({ sites }: { sites: Site[] }) {
 
       <div className="card space-y-4 print:hidden">
         <h2 className="text-xl font-bold tracking-tight text-psu-gray">{t('admin.printTitle')}</h2>
-        <p className="text-xs text-psu-gray/50 font-medium leading-relaxed">{t('admin.printSubtitle')}</p>
+        <p className="text-xs text-psu-gray/85 font-medium leading-relaxed">{t('admin.printSubtitle')}</p>
 
         <div>
-          <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest mb-2">{t('admin.siteLabel')}</label>
+          <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2">{t('admin.siteLabel')}</label>
           <select
             value={siteId}
             onChange={(e) => setSiteId(e.target.value)}
@@ -118,11 +118,11 @@ export function PrintQrPanel({ sites }: { sites: Site[] }) {
           >
             <SiteOptions sites={sites} />
           </select>
-          <p className="text-[10px] text-psu-gray/40 font-medium mt-2">{t('admin.printRoomSiteNote')}</p>
+          <p className="text-[10px] text-psu-gray/85 font-medium mt-2">{t('admin.printRoomSiteNote')}</p>
         </div>
 
         <div>
-          <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest mb-2">{t('admin.printRoomListLabel')}</label>
+          <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2">{t('admin.printRoomListLabel')}</label>
           <textarea
             value={roomListText}
             onChange={(e) => setRoomListText(e.target.value)}
@@ -130,7 +130,7 @@ export function PrintQrPanel({ sites }: { sites: Site[] }) {
             rows={4}
             className="w-full p-4 bg-psu-bg border border-psu-gray/10 rounded-2xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-psu-green/20 transition-all"
           />
-          <p className="text-[10px] text-psu-gray/40 font-medium mt-2">{t('admin.printRoomListNote')}</p>
+          <p className="text-[10px] text-psu-gray/85 font-medium mt-2">{t('admin.printRoomListNote')}</p>
         </div>
 
         <button

@@ -27,7 +27,11 @@ export async function signInAs(page: Page, u: unknown) {
   // Portals are code-split — wait until one has rendered.
   await expect(page.locator('main')).toBeVisible();
   await page.waitForTimeout(800);
-  await page.evaluate(() => document.querySelectorAll('[class*=fixed]').forEach((e) => { if (/install/i.test(e.textContent || '')) e.remove(); }));
+  // Hide the install banner. A page that's reloading itself right now
+  // (staleBuild.spec.ts does that on purpose) has nothing to hide.
+  await page
+    .evaluate(() => document.querySelectorAll('[class*=fixed]').forEach((e) => { if (/install/i.test(e.textContent || '')) e.remove(); }))
+    .catch((err: Error) => { if (!/context was destroyed|navigation/i.test(err.message)) throw err; });
 }
 
 // Fail the test on any uncaught error in the page.

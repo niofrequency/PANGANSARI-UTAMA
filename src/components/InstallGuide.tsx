@@ -75,12 +75,12 @@ export function InstallGuide({ open, onClose }: InstallGuideProps) {
                     <h3 className="text-lg font-bold tracking-tight text-psu-gray">{t('install.title')}</h3>
                   </div>
                 </div>
-                <button onClick={onClose} className="p-1 text-psu-gray/30 hover:text-psu-rejected transition-colors">
+                <button aria-label={t('common.close')} onClick={onClose} className="p-1 text-psu-gray/85 hover:text-psu-rejected transition-colors">
                   <X size={22} />
                 </button>
               </div>
 
-              <p className="text-xs text-psu-gray/60 font-medium mb-6">{t('install.subtitle')}</p>
+              <p className="text-xs text-psu-gray/85 font-medium mb-6">{t('install.subtitle')}</p>
 
               <div className="flex bg-psu-bg rounded-2xl p-1.5 mb-6">
                 {tabs.map(tabItem => (
@@ -89,7 +89,7 @@ export function InstallGuide({ open, onClose }: InstallGuideProps) {
                     onClick={() => setTab(tabItem.id)}
                     className={cn(
                       'flex-1 flex flex-col items-center justify-center gap-1 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-wide transition-all',
-                      tab === tabItem.id ? 'bg-white text-psu-green shadow-sm' : 'text-psu-gray/40'
+                      tab === tabItem.id ? 'bg-white text-psu-green shadow-sm' : 'text-psu-gray/85'
                     )}
                   >
                     <tabItem.icon size={16} />
@@ -110,7 +110,7 @@ export function InstallGuide({ open, onClose }: InstallGuideProps) {
               </ol>
 
               {tab === 'android' && deferredPrompt && (
-                <p className="text-[11px] text-psu-gray/40 font-medium mt-4">{t('install.androidAutoNote')}</p>
+                <p className="text-[11px] text-psu-gray/85 font-medium mt-4">{t('install.androidAutoNote')}</p>
               )}
             </div>
 

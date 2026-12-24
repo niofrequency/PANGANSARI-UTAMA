@@ -127,7 +127,7 @@ export function ChatTab({ store }: { store: Store }) {
     <div className={cn('card !p-0 overflow-hidden flex flex-col md:w-80 md:shrink-0', active && 'hidden md:flex')}>
       <div className="p-3 border-b border-psu-gray/5">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-psu-gray/30" size={16} />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-psu-gray/85" size={16} />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -138,7 +138,7 @@ export function ChatTab({ store }: { store: Store }) {
       </div>
       <div className="overflow-y-auto md:max-h-[65vh]">
         {sortedContacts.length === 0 && (
-          <p className="p-6 text-center text-xs text-psu-gray/40 font-medium">{t('chat.noContacts')}</p>
+          <p className="p-6 text-center text-xs text-psu-gray/85 font-medium">{t('chat.noContacts')}</p>
         )}
         {sortedContacts.map(u => {
           const info = byContact.get(u.id);
@@ -157,10 +157,10 @@ export function ChatTab({ store }: { store: Store }) {
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-sm font-bold text-psu-gray truncate">{u.name}</span>
-                  {info?.last && <span className="text-[10px] text-psu-gray/40 shrink-0">{timeLabel(info.last.createdAt)}</span>}
+                  {info?.last && <span className="text-[10px] text-psu-gray/85 shrink-0">{timeLabel(info.last.createdAt)}</span>}
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] text-psu-gray/50 truncate">
+                  <span className="text-[11px] text-psu-gray/85 truncate">
                     {info?.last ? `${info.last.fromId === currentUser.id ? t('chat.you') + ': ' : ''}${info.last.deleted ? t('chat.deletedMessage') : info.last.text}` : t(`rolesShort.${u.role}`)}
                   </span>
                   {!!info?.unread && (
@@ -178,24 +178,24 @@ export function ChatTab({ store }: { store: Store }) {
   const conversation = active ? (
     <div className="card !p-0 overflow-hidden flex flex-col flex-1 min-w-0" style={{ height: 'min(70vh, 640px)' }}>
       <div className="flex items-center gap-3 px-4 py-3 border-b border-psu-gray/5">
-        <button onClick={() => setActiveId(null)} className="md:hidden text-psu-gray/40" aria-label={t('chat.back')}>
+        <button onClick={() => setActiveId(null)} className="md:hidden text-psu-gray/85" aria-label={t('chat.back')}>
           <ChevronLeft size={20} />
         </button>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-bold text-psu-gray truncate">{active.name}</p>
-          <p className="text-[10px] font-black text-psu-gray/40 uppercase tracking-widest truncate">{t(`roles.${active.role}`)}</p>
+          <p className="text-[10px] font-black text-psu-gray/85 uppercase tracking-widest truncate">{t(`roles.${active.role}`)}</p>
         </div>
         {thread.length > 0 && (
           <button
             onClick={() => setConfirmClear(true)}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest text-psu-gray/40 hover:text-psu-rejected hover:bg-psu-rejected/5 transition-colors"
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest text-psu-gray/85 hover:text-psu-rejected hover:bg-psu-rejected/5 transition-colors"
           >
             <Trash2 size={14} /> {t('chat.clearChat')}
           </button>
         )}
       </div>
       <div className="flex-1 overflow-y-auto p-4 space-y-2 bg-psu-bg/50">
-        {thread.length === 0 && <p className="text-center text-xs text-psu-gray/40 font-medium py-8">{t('chat.noMessages')}</p>}
+        {thread.length === 0 && <p className="text-center text-xs text-psu-gray/85 font-medium py-8">{t('chat.noMessages')}</p>}
         {thread.map(m => {
           const mine = m.fromId === currentUser.id;
           const open = menuFor === m.id;
@@ -207,13 +207,13 @@ export function ChatTab({ store }: { store: Store }) {
                 className={cn(
                   'max-w-[80%] rounded-2xl px-3.5 py-2 text-sm whitespace-pre-wrap break-words text-left',
                   m.deleted
-                    ? 'bg-transparent border border-dashed border-psu-gray/20 text-psu-gray/40 italic'
+                    ? 'bg-transparent border border-dashed border-psu-gray/20 text-psu-gray/85 italic'
                     : mine ? 'bg-psu-blue text-white rounded-br-md' : 'bg-white text-psu-gray border border-psu-gray/10 rounded-bl-md',
                   editingId === m.id && 'ring-2 ring-psu-warning',
                 )}
               >
                 {m.deleted ? t('chat.deletedMessage') : m.text}
-                <div className={cn('text-[9px] mt-0.5 text-right not-italic', mine && !m.deleted ? 'text-white/70' : 'text-psu-gray/40')}>
+                <div className={cn('text-[11px] mt-0.5 text-right not-italic', mine && !m.deleted ? 'text-white/70' : 'text-psu-gray/85')}>
                   {m.editedAt && !m.deleted ? `${t('chat.edited')} · ` : ''}{timeLabel(m.createdAt)}{mine && m.read && !m.deleted ? ' · ✓✓' : ''}
                 </div>
               </button>
@@ -229,7 +229,7 @@ export function ChatTab({ store }: { store: Store }) {
                       </button>
                     </>
                   )}
-                  <button onClick={() => { hideChatMessagesForMe([m.id]); setMenuFor(null); if (editingId === m.id) cancelEdit(); }} className="flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-psu-gray/10 text-[10px] font-bold text-psu-gray/60 hover:bg-psu-bg">
+                  <button onClick={() => { hideChatMessagesForMe([m.id]); setMenuFor(null); if (editingId === m.id) cancelEdit(); }} className="flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-psu-gray/10 text-[10px] font-bold text-psu-gray/85 hover:bg-psu-bg">
                     <X size={12} /> {t('chat.deleteForMe')}
                   </button>
                 </div>
@@ -269,7 +269,7 @@ export function ChatTab({ store }: { store: Store }) {
     </div>
   ) : (
     <div className="hidden md:flex card flex-1 items-center justify-center text-center" style={{ height: 'min(70vh, 640px)' }}>
-      <div className="text-psu-gray/30">
+      <div className="text-psu-gray/85">
         <MessageCircle size={40} className="mx-auto mb-2" />
         <p className="text-xs font-bold">{t('chat.pickContact')}</p>
       </div>
@@ -284,7 +284,7 @@ export function ChatTab({ store }: { store: Store }) {
       <Bell size={16} /> {t('chat.enableNotifications')}
     </button>
   ) : push === 'denied' ? (
-    <p className="flex items-center justify-center gap-2 text-[11px] text-psu-gray/50 font-medium">
+    <p className="flex items-center justify-center gap-2 text-[11px] text-psu-gray/85 font-medium">
       <BellOff size={14} /> {t('chat.notificationsBlocked')}
     </p>
   ) : null;
@@ -294,10 +294,10 @@ export function ChatTab({ store }: { store: Store }) {
       <div className="text-center space-y-2 mb-6">
         <div className="w-14 h-14 mx-auto bg-psu-rejected/10 rounded-2xl flex items-center justify-center text-psu-rejected"><Trash2 size={24} /></div>
         <h3 className="text-lg font-bold text-psu-gray">{t('chat.clearChatTitle')}</h3>
-        <p className="text-xs text-psu-gray/60 font-medium">{t('chat.clearChatBody', { name: active.name })}</p>
+        <p className="text-xs text-psu-gray/85 font-medium">{t('chat.clearChatBody', { name: active.name })}</p>
       </div>
       <div className="flex gap-3">
-        <button onClick={() => setConfirmClear(false)} className="flex-1 py-3 text-psu-gray/40 font-black text-[10px] uppercase tracking-widest">{t('common.cancel')}</button>
+        <button onClick={() => setConfirmClear(false)} className="flex-1 py-3 text-psu-gray/85 font-black text-[10px] uppercase tracking-widest">{t('common.cancel')}</button>
         <button
           onClick={() => { hideChatMessagesForMe(thread.map(m => m.id)); setConfirmClear(false); cancelEdit(); }}
           className="flex-[2] py-3 bg-psu-rejected text-white rounded-2xl font-black text-[10px] uppercase tracking-widest"
@@ -330,7 +330,7 @@ export function useChatTab(store: Store): { icon: LucideIcon; label: string } {
       <span className="relative inline-flex">
         <MessageCircle {...props} />
         {count > 0 && (
-          <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-psu-rejected text-white text-[9px] font-black leading-4 text-center shadow-sm">
+          <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-psu-rejected text-white text-[11px] font-black leading-4 text-center shadow-sm">
             {count > 99 ? '99+' : count}
           </span>
         )}

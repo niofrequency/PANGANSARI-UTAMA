@@ -35,10 +35,10 @@ export function RejectedLogsTab({ store }: { store: ReturnType<typeof useAppStor
     const note = r?.note || s.rejectionReason;
     return (
       <div className="rounded-xl bg-psu-gray/[0.03] border border-psu-gray/10 p-3 space-y-1">
-        <p className="text-[10px] font-black uppercase tracking-widest text-psu-gray/50 flex items-center gap-1.5">
+        <p className="text-[10px] font-black uppercase tracking-widest text-psu-gray/85 flex items-center gap-1.5">
           <MessageSquareQuote size={13} />
           {r ? t('rejectedTab.commentFrom', { name: r.name, role: t(`rolesShort.${r.role}`) }) : t('rejectedTab.comment')}
-          {r?.at && <span className="font-bold normal-case tracking-normal text-psu-gray/40">· {when(r.at)}</span>}
+          {r?.at && <span className="font-bold normal-case tracking-normal text-psu-gray/85">· {when(r.at)}</span>}
         </p>
         <p className="text-sm text-psu-gray font-medium whitespace-pre-wrap">{note ? `“${note}”` : t('rejectedTab.noComment')}</p>
       </div>
@@ -49,7 +49,7 @@ export function RejectedLogsTab({ store }: { store: ReturnType<typeof useAppStor
     <div className="space-y-6 md:max-w-3xl md:mx-auto">
       <div>
         <h2 className="text-lg font-black text-psu-gray">{t('rejectedTab.title')}</h2>
-        <p className="text-xs font-medium text-psu-gray/50">{t('rejectedTab.subtitle')}</p>
+        <p className="text-xs font-medium text-psu-gray/85">{t('rejectedTab.subtitle')}</p>
       </div>
 
       <section className="space-y-3">
@@ -57,7 +57,7 @@ export function RejectedLogsTab({ store }: { store: ReturnType<typeof useAppStor
           <AlertTriangle size={14} /> {t('rejectedTab.toFix')} ({toFix.length})
         </h3>
         {toFix.length === 0 ? (
-          <div className="card text-center py-8 text-psu-gray/40">
+          <div className="card text-center py-8 text-psu-gray/85">
             <CheckCircle2 className="mx-auto mb-2" size={28} />
             <p className="text-xs font-black uppercase tracking-widest">{t('rejectedTab.allClear')}</p>
           </div>
@@ -66,9 +66,9 @@ export function RejectedLogsTab({ store }: { store: ReturnType<typeof useAppStor
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-sm font-black text-psu-gray">{title(s)}</p>
-                <p className="text-[10px] font-bold text-psu-gray/40 uppercase tracking-widest">{s.siteName} · {when(s.timestamp)}</p>
+                <p className="text-[10px] font-bold text-psu-gray/85 uppercase tracking-widest">{s.siteName} · {when(s.timestamp)}</p>
               </div>
-              <span className="shrink-0 px-2 py-1 rounded-lg bg-psu-rejected/10 text-psu-rejected text-[9px] font-black uppercase tracking-widest">{t('common.rejected')}</span>
+              <span className="shrink-0 px-2 py-1 rounded-lg bg-psu-rejected/10 text-psu-rejected text-[11px] font-black uppercase tracking-widest">{t('common.rejected')}</span>
             </div>
             <Comment s={s} />
             <button type="button" onClick={() => openFixPage(s.id)}
@@ -81,7 +81,7 @@ export function RejectedLogsTab({ store }: { store: ReturnType<typeof useAppStor
 
       {fixed.length > 0 && (
         <section className="space-y-3">
-          <h3 className="text-[10px] font-black uppercase tracking-widest text-psu-gray/50 flex items-center gap-1.5">
+          <h3 className="text-[10px] font-black uppercase tracking-widest text-psu-gray/85 flex items-center gap-1.5">
             <CheckCircle2 size={14} /> {t('rejectedTab.fixedSection')} ({fixed.length})
           </h3>
           {fixed.map(s => (
@@ -89,9 +89,9 @@ export function RejectedLogsTab({ store }: { store: ReturnType<typeof useAppStor
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-sm font-black text-psu-gray">{title(s)}</p>
-                  <p className="text-[10px] font-bold text-psu-gray/40 uppercase tracking-widest">{s.siteName} · {when(s.timestamp)}</p>
+                  <p className="text-[10px] font-bold text-psu-gray/85 uppercase tracking-widest">{s.siteName} · {when(s.timestamp)}</p>
                 </div>
-                <span className={cn('shrink-0 px-2 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest flex items-center gap-1',
+                <span className={cn('shrink-0 px-2 py-1 rounded-lg text-[11px] font-black uppercase tracking-widest flex items-center gap-1',
                   s.status === 'APPROVED' ? 'bg-psu-green/10 text-psu-green' : 'bg-psu-blue/10 text-psu-blue')}>
                   {s.status === 'APPROVED' ? <CheckCircle2 size={11} /> : <Clock size={11} />}
                   {s.status === 'APPROVED' ? t('common.approved') : t('rejectedTab.waitingReview')}
@@ -99,7 +99,7 @@ export function RejectedLogsTab({ store }: { store: ReturnType<typeof useAppStor
               </div>
               <Comment s={s} />
               {s.meta?.fixNote && (
-                <p className="text-xs text-psu-gray/70"><b>{t('ops.chain.fixNoteLabel')}:</b> {s.meta.fixNote}</p>
+                <p className="text-xs text-psu-gray/85"><b>{t('ops.chain.fixNoteLabel')}:</b> {s.meta.fixNote}</p>
               )}
             </div>
           ))}

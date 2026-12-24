@@ -105,22 +105,22 @@ export function HotPackedMealForm({ store, onCancel, onSubmitted }: {
       </div>
 
       <div className="card space-y-3">
-        <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest">{t('ops.hotPacked.packTypeLabel')}</label>
+        <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest">{t('ops.hotPacked.packTypeLabel')}</label>
         <div className="grid grid-cols-2 gap-2">
           {HOT_PACK_TYPES.map(pt => (
             <button key={pt.id} type="button" onClick={() => setPackType(pt.id)}
-              className={cn("py-3 rounded-xl text-xs font-black transition-all", packType === pt.id ? "bg-psu-blue text-white shadow-md shadow-psu-blue/20" : "bg-psu-bg text-psu-gray/50")}
+              className={cn("py-3 rounded-xl text-xs font-black transition-all", packType === pt.id ? "bg-psu-blue text-white shadow-md shadow-psu-blue/20" : "bg-psu-bg text-psu-gray/85")}
             >{pt.id}. {pt.labelId}</button>
           ))}
         </div>
       </div>
 
       <div className="card space-y-3">
-        <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest">{t('ops.mealPeriodsLabel')}</label>
+        <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest">{t('ops.mealPeriodsLabel')}</label>
         <div className="grid grid-cols-2 gap-2">
           {HOT_PACK_MEAL_PERIODS.map(m => (
             <button key={m.id} type="button" onClick={() => toggleMeal(m.id)}
-              className={cn("py-3 rounded-xl text-xs font-black transition-all", selectedMeals.includes(m.id) ? "bg-psu-blue text-white shadow-md shadow-psu-blue/20" : "bg-psu-bg text-psu-gray/50")}
+              className={cn("py-3 rounded-xl text-xs font-black transition-all", selectedMeals.includes(m.id) ? "bg-psu-blue text-white shadow-md shadow-psu-blue/20" : "bg-psu-bg text-psu-gray/85")}
             >{m.labelId}</button>
           ))}
         </div>
@@ -130,7 +130,7 @@ export function HotPackedMealForm({ store, onCancel, onSubmitted }: {
         <div className="flex bg-white rounded-2xl p-1.5 shadow-sm border border-psu-gray/5">
           {selectedMeals.map(m => (
             <button key={m} onClick={() => setActiveMeal(m)}
-              className={cn("flex-1 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all", activeMeal === m ? "bg-psu-blue text-white" : "text-psu-gray/40")}
+              className={cn("flex-1 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all", activeMeal === m ? "bg-psu-blue text-white" : "text-psu-gray/85")}
             >{HOT_PACK_MEAL_PERIODS.find(mm => mm.id === m)?.labelId}</button>
           ))}
         </div>
@@ -144,7 +144,7 @@ export function HotPackedMealForm({ store, onCancel, onSubmitted }: {
             const belowMin = r.cookTemp.trim() !== '' && Number.isFinite(n) && n < COOK_MIN_TEMP_C;
             return (
               <div key={row.id} className="p-3 -mx-1 rounded-2xl border border-psu-gray/5">
-                <p className="text-xs font-bold text-psu-gray mb-2">{row.labelId} <span className="text-psu-gray/40 italic font-normal">({row.labelEn})</span></p>
+                <p className="text-xs font-bold text-psu-gray mb-2">{row.labelId} <span className="text-psu-gray/85 italic font-normal">({row.labelEn})</span></p>
                 <div className="grid grid-cols-2 gap-2 mb-2">
                   <input type="time" value={r.cookTime} onChange={(e) => setField(activeMeal, row.id, 'cookTime', e.target.value)} className="bg-psu-bg border border-psu-gray/10 rounded-xl p-2.5 text-xs" placeholder={t('ops.cookingService.cookTimeLabel')} />
                   <input type="number" step="0.1" value={r.cookTemp} onChange={(e) => setField(activeMeal, row.id, 'cookTemp', e.target.value)}
@@ -159,8 +159,8 @@ export function HotPackedMealForm({ store, onCancel, onSubmitted }: {
                   <input type="time" value={r.packFinish} onChange={(e) => setField(activeMeal, row.id, 'packFinish', e.target.value)} className="bg-psu-bg border border-psu-gray/10 rounded-xl p-2.5 text-xs" placeholder={t('ops.hotPacked.packFinishLabel')} />
                 </div>
                 <div className="flex items-center gap-2">
-                  <button type="button" onClick={() => setField(activeMeal, row.id, 'packOk', true)} className={cn("px-3 py-1.5 rounded-lg text-[10px] font-black", r.packOk === true ? "bg-psu-green text-white" : "bg-psu-bg text-psu-gray/40 border border-psu-gray/10")}>✓ {t('ops.hotPacked.packPass')}</button>
-                  <button type="button" onClick={() => setField(activeMeal, row.id, 'packOk', false)} className={cn("px-3 py-1.5 rounded-lg text-[10px] font-black", r.packOk === false ? "bg-psu-rejected text-white" : "bg-psu-bg text-psu-gray/40 border border-psu-gray/10")}>✗ {t('ops.hotPacked.packFail')}</button>
+                  <button type="button" onClick={() => setField(activeMeal, row.id, 'packOk', true)} className={cn("px-3 py-1.5 rounded-lg text-[10px] font-black", r.packOk === true ? "bg-psu-green text-white" : "bg-psu-bg text-psu-gray/85 border border-psu-gray/10")}>✓ {t('ops.hotPacked.packPass')}</button>
+                  <button type="button" onClick={() => setField(activeMeal, row.id, 'packOk', false)} className={cn("px-3 py-1.5 rounded-lg text-[10px] font-black", r.packOk === false ? "bg-psu-rejected text-white" : "bg-psu-bg text-psu-gray/85 border border-psu-gray/10")}>✗ {t('ops.hotPacked.packFail')}</button>
                   {belowMin && <OutOfRangeFlag label={t('ops.outOfRange')} />}
                 </div>
               </div>
@@ -170,9 +170,9 @@ export function HotPackedMealForm({ store, onCancel, onSubmitted }: {
       )}
 
       <div className="flex gap-3">
-        <button onClick={onCancel} className="flex-1 py-4 text-psu-gray/40 font-black text-[10px] uppercase tracking-widest">{t('common.cancel')}</button>
+        <button onClick={onCancel} className="flex-1 py-4 text-psu-gray/85 font-black text-[10px] uppercase tracking-widest">{t('common.cancel')}</button>
         <button onClick={handleSubmit} disabled={!canSubmit || isSubmitting}
-          className={cn("flex-[2] py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg transition-all active:scale-95", canSubmit ? "bg-psu-blue text-white shadow-psu-blue/20" : "bg-psu-gray/20 text-psu-gray/40")}
+          className={cn("flex-[2] py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg transition-all active:scale-95", canSubmit ? "bg-psu-blue text-white shadow-psu-blue/20" : "bg-psu-gray/20 text-psu-gray/85")}
         >{isSubmitting ? t('common.loading') : t('common.submit')}</button>
       </div>
     </div>

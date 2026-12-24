@@ -92,7 +92,7 @@ export function ListCard<T extends { id: string } = any>({
             style={{ gridTemplateColumns }}
           >
             {desktopColumns.map((col, i) => (
-              <div key={i} className={cn("text-[9px] font-black text-psu-gray/40 uppercase tracking-widest", col.className)}>
+              <div key={i} className={cn("text-[11px] font-black text-psu-gray/85 uppercase tracking-widest", col.className)}>
                 {col.header}
               </div>
             ))}

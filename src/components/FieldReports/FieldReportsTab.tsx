@@ -71,13 +71,13 @@ export function FieldReportsTab({ store, department }: FieldReportsTabProps) {
         </div>
         <div className="min-w-0">
           <h4 className="text-sm font-bold text-psu-gray truncate">{r.userName}</h4>
-          <p className="text-[10px] text-psu-gray/40 font-black uppercase tracking-widest mt-0.5">
+          <p className="text-[10px] text-psu-gray/85 font-black uppercase tracking-widest mt-0.5">
             {r.siteName} • {new Date(r.timestamp).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
           </p>
-          <p className="text-xs text-psu-gray/60 font-medium mt-1 truncate">{r.message}</p>
+          <p className="text-xs text-psu-gray/85 font-medium mt-1 truncate">{r.message}</p>
         </div>
       </div>
-      <span className={cn("text-[9px] font-black uppercase tracking-tighter px-2 py-1 rounded-md shrink-0 ml-2", STATUS_STYLE[r.status])}>
+      <span className={cn("text-[11px] font-black uppercase tracking-tighter px-2 py-1 rounded-md shrink-0 ml-2", STATUS_STYLE[r.status])}>
         {statusLabel(r.status)}
       </span>
     </div>
@@ -90,7 +90,7 @@ export function FieldReportsTab({ store, department }: FieldReportsTabProps) {
     { header: t('common.site'), width: '1fr', render: (r: FieldReport) => r.siteName },
     { header: t('common.type'), width: '2fr', render: (r: FieldReport) => r.message },
     { header: t('common.person'), width: '1fr', render: (r: FieldReport) => r.userName },
-    { header: t('common.status'), width: '110px', render: (r: FieldReport) => <span className={cn("text-[9px] font-black uppercase tracking-tighter px-2 py-1 rounded-md", STATUS_STYLE[r.status])}>{statusLabel(r.status)}</span> },
+    { header: t('common.status'), width: '110px', render: (r: FieldReport) => <span className={cn("text-[11px] font-black uppercase tracking-tighter px-2 py-1 rounded-md", STATUS_STYLE[r.status])}>{statusLabel(r.status)}</span> },
   ];
 
   // Desktop-only (lg and up) full-width page instead of a popup — the
@@ -100,7 +100,7 @@ export function FieldReportsTab({ store, department }: FieldReportsTabProps) {
   // instead.
   const renderDesktopPage = (selected: FieldReport) => (
     <div className="space-y-6">
-      <button onClick={closeModal} className="flex items-center gap-2 text-xs font-black text-psu-gray/40 uppercase tracking-widest hover:text-psu-gray transition-colors">
+      <button onClick={closeModal} className="flex items-center gap-2 text-xs font-black text-psu-gray/85 uppercase tracking-widest hover:text-psu-gray transition-colors">
         <ChevronLeft size={16} /> {t('inspection.backToList')}
       </button>
 
@@ -109,7 +109,7 @@ export function FieldReportsTab({ store, department }: FieldReportsTabProps) {
           <div className="card space-y-4">
             <div className="flex justify-between items-start">
               <h2 className="text-2xl font-black text-psu-gray">{t('fieldReport.title')}</h2>
-              <span className={cn("inline-block text-[9px] font-black uppercase tracking-tighter px-2 py-1 rounded-md", STATUS_STYLE[selected.status])}>
+              <span className={cn("inline-block text-[11px] font-black uppercase tracking-tighter px-2 py-1 rounded-md", STATUS_STYLE[selected.status])}>
                 {statusLabel(selected.status)}
               </span>
             </div>
@@ -129,7 +129,7 @@ export function FieldReportsTab({ store, department }: FieldReportsTabProps) {
             {selected.status === 'RESOLVED' ? (
               <div className="bg-psu-green/10 border border-psu-green/20 rounded-2xl p-4 space-y-1">
                 <p className="text-[10px] font-black text-psu-green uppercase tracking-widest">{t('fieldReport.resolvedBy', { name: selected.resolvedBy || '' })}</p>
-                <p className="text-xs text-psu-gray/70 font-medium">{selected.resolutionNote}</p>
+                <p className="text-xs text-psu-gray/85 font-medium">{selected.resolutionNote}</p>
               </div>
             ) : (
               <>
@@ -139,7 +139,7 @@ export function FieldReportsTab({ store, department }: FieldReportsTabProps) {
                   </p>
                 )}
                 <div>
-                  <label className="block text-[10px] font-black text-psu-gray/30 uppercase tracking-[0.2em] mb-3">{t('fieldReport.resolveNoteLabel')}</label>
+                  <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-[0.2em] mb-3">{t('fieldReport.resolveNoteLabel')}</label>
                   <textarea
                     value={resolutionNote}
                     onChange={(e) => { setResolutionNote(e.target.value); setNoteError(''); }}
@@ -162,7 +162,7 @@ export function FieldReportsTab({ store, department }: FieldReportsTabProps) {
               <User className="text-psu-warning" size={24} />
             </div>
             <div className="min-w-0">
-              <p className="text-[9px] font-black text-psu-gray/40 uppercase tracking-widest">{selected.siteName}</p>
+              <p className="text-[11px] font-black text-psu-gray/85 uppercase tracking-widest">{selected.siteName}</p>
               <p className="text-sm font-bold text-psu-gray truncate">{selected.userName}</p>
             </div>
           </div>
@@ -223,7 +223,7 @@ export function FieldReportsTab({ store, department }: FieldReportsTabProps) {
 
       {history.length > 0 && (
         <>
-          <h3 className="text-sm font-black text-psu-gray/30 uppercase tracking-[0.2em] border-b border-psu-gray/5 pb-2 px-2">{t('fieldReport.historyTitle')}</h3>
+          <h3 className="text-sm font-black text-psu-gray/85 uppercase tracking-[0.2em] border-b border-psu-gray/5 pb-2 px-2">{t('fieldReport.historyTitle')}</h3>
           <ListCard items={history} onRowClick={setSelected} desktopColumns={desktopColumns} renderRow={renderRow} />
         </>
       )}
@@ -238,11 +238,11 @@ export function FieldReportsTab({ store, department }: FieldReportsTabProps) {
                 <div className="flex justify-between items-start">
                   <div>
                     <h3 className="text-xl font-bold tracking-tight text-psu-gray">{t('fieldReport.title')}</h3>
-                    <span className={cn("inline-block mt-2 text-[9px] font-black uppercase tracking-tighter px-2 py-1 rounded-md", STATUS_STYLE[selected.status])}>
+                    <span className={cn("inline-block mt-2 text-[11px] font-black uppercase tracking-tighter px-2 py-1 rounded-md", STATUS_STYLE[selected.status])}>
                       {statusLabel(selected.status)}
                     </span>
                   </div>
-                  <button onClick={closeModal} className="p-2 text-psu-gray/30 hover:text-psu-rejected transition-colors">
+                  <button aria-label={t('common.close')} onClick={closeModal} className="p-2 text-psu-gray/85 hover:text-psu-rejected transition-colors">
                     <XCircle size={24} />
                   </button>
                 </div>
@@ -252,7 +252,7 @@ export function FieldReportsTab({ store, department }: FieldReportsTabProps) {
                     <User className="text-psu-warning" size={24} />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-[9px] font-black text-psu-gray/40 uppercase tracking-widest">{selected.siteName}</p>
+                    <p className="text-[11px] font-black text-psu-gray/85 uppercase tracking-widest">{selected.siteName}</p>
                     <p className="text-sm font-bold text-psu-gray truncate">{selected.userName}</p>
                   </div>
                 </div>
@@ -272,7 +272,7 @@ export function FieldReportsTab({ store, department }: FieldReportsTabProps) {
                 {selected.status === 'RESOLVED' ? (
                   <div className="bg-psu-green/10 border border-psu-green/20 rounded-2xl p-4 space-y-1">
                     <p className="text-[10px] font-black text-psu-green uppercase tracking-widest">{t('fieldReport.resolvedBy', { name: selected.resolvedBy || '' })}</p>
-                    <p className="text-xs text-psu-gray/70 font-medium">{selected.resolutionNote}</p>
+                    <p className="text-xs text-psu-gray/85 font-medium">{selected.resolutionNote}</p>
                   </div>
                 ) : (
                   <>
@@ -282,7 +282,7 @@ export function FieldReportsTab({ store, department }: FieldReportsTabProps) {
                       </p>
                     )}
                     <div>
-                      <label className="block text-[10px] font-black text-psu-gray/30 uppercase tracking-[0.2em] mb-3">{t('fieldReport.resolveNoteLabel')}</label>
+                      <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-[0.2em] mb-3">{t('fieldReport.resolveNoteLabel')}</label>
                       <textarea
                         value={resolutionNote}
                         onChange={(e) => { setResolutionNote(e.target.value); setNoteError(''); }}

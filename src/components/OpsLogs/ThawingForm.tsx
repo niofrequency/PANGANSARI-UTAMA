@@ -97,11 +97,11 @@ export function ThawingForm({ store, onCancel, onSubmitted }: {
       </div>
 
       <div className="card space-y-3">
-        <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest">{t('ops.thawing.methodLabel')}</label>
+        <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest">{t('ops.thawing.methodLabel')}</label>
         <div className="space-y-2">
           {THAWING_METHODS.map(m => (
             <button key={m.id} type="button" onClick={() => setMethod(m.id)}
-              className={cn("w-full text-left p-3 rounded-xl text-xs font-bold transition-all", method === m.id ? "bg-psu-blue text-white shadow-md shadow-psu-blue/20" : "bg-psu-bg text-psu-gray/60")}
+              className={cn("w-full text-left p-3 rounded-xl text-xs font-bold transition-all", method === m.id ? "bg-psu-blue text-white shadow-md shadow-psu-blue/20" : "bg-psu-bg text-psu-gray/85")}
             >{m.id}. {m.labelId}</button>
           ))}
         </div>
@@ -115,9 +115,9 @@ export function ThawingForm({ store, onCancel, onSubmitted }: {
         {rows.map((row, idx) => (
           <div key={row.id} className="card space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-black text-psu-gray/40 uppercase tracking-widest">{t('ops.thawing.batchLabel')} {idx + 1}</span>
+              <span className="text-[10px] font-black text-psu-gray/85 uppercase tracking-widest">{t('ops.thawing.batchLabel')} {idx + 1}</span>
               {rows.length > 1 && (
-                <button onClick={() => setRowToDelete(row.id)} className="text-psu-rejected/60"><Trash2 size={16} /></button>
+                <button aria-label={t('common.deleteItem')} onClick={() => setRowToDelete(row.id)} className="text-psu-rejected/60"><Trash2 size={16} /></button>
               )}
             </div>
             <select value={row.category} onChange={(e) => updateRow(row.id, { category: e.target.value as ThawProductCategoryId })} className="w-full p-3 bg-psu-bg border border-psu-gray/10 rounded-xl text-base font-bold">
@@ -132,24 +132,24 @@ export function ThawingForm({ store, onCancel, onSubmitted }: {
                 className={cn("bg-psu-bg border-2 rounded-xl p-2.5 text-base font-bold", Number.isFinite(Number(row.endTempC)) && row.endTempC.trim() !== '' && Number(row.endTempC) > THAW_PRODUCT_TEMP_LIMIT_C ? "border-psu-rejected" : "border-psu-gray/10")} />
             </div>
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[9px] font-black text-psu-gray/30 uppercase">{t('ops.thawing.usedForLabel')}</span>
+              <span className="text-[11px] font-black text-psu-gray/85 uppercase">{t('ops.thawing.usedForLabel')}</span>
               {THAW_USED_FOR.map(u => (
                 <button key={u.id} type="button" onClick={() => toggleUsedFor(row.id, u.id)}
-                  className={cn("px-2.5 py-1.5 rounded-lg text-[9px] font-black", row.usedFor.includes(u.id) ? "bg-psu-gray text-white" : "bg-psu-bg text-psu-gray/40 border border-psu-gray/10")}
+                  className={cn("px-2.5 py-1.5 rounded-lg text-[11px] font-black", row.usedFor.includes(u.id) ? "bg-psu-gray text-white" : "bg-psu-bg text-psu-gray/85 border border-psu-gray/10")}
                 >{u.id}</button>
               ))}
             </div>
           </div>
         ))}
-        <button onClick={addRow} className="w-full flex items-center justify-center gap-2 py-4 border-2 border-dashed border-psu-gray/20 rounded-2xl text-psu-gray/40 font-black text-[10px] uppercase tracking-widest md:self-start">
+        <button onClick={addRow} className="w-full flex items-center justify-center gap-2 py-4 border-2 border-dashed border-psu-gray/20 rounded-2xl text-psu-gray/85 font-black text-[10px] uppercase tracking-widest md:self-start">
           <Plus size={16} /> {t('ops.thawing.addBatch')}
         </button>
       </div>
 
       <div className="flex gap-3">
-        <button onClick={onCancel} className="flex-1 py-4 text-psu-gray/40 font-black text-[10px] uppercase tracking-widest">{t('common.cancel')}</button>
+        <button onClick={onCancel} className="flex-1 py-4 text-psu-gray/85 font-black text-[10px] uppercase tracking-widest">{t('common.cancel')}</button>
         <button onClick={handleSubmit} disabled={!canSubmit || isSubmitting}
-          className={cn("flex-[2] py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg transition-all active:scale-95", canSubmit ? "bg-psu-blue text-white shadow-psu-blue/20" : "bg-psu-gray/20 text-psu-gray/40")}
+          className={cn("flex-[2] py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg transition-all active:scale-95", canSubmit ? "bg-psu-blue text-white shadow-psu-blue/20" : "bg-psu-gray/20 text-psu-gray/85")}
         >{isSubmitting ? t('common.loading') : t('common.submit')}</button>
       </div>
 

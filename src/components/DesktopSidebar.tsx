@@ -73,7 +73,7 @@ export function DesktopSidebar({
         onClick={toggle}
         title={expanded ? 'Collapse menu' : 'Expand menu'}
         className={cn(
-          "hidden md:flex items-center gap-3 rounded-xl px-3 py-3 text-psu-gray/40 hover:bg-psu-gray/5 hover:text-psu-gray transition-colors mb-1",
+          "hidden md:flex items-center gap-3 rounded-xl px-3 py-3 text-psu-gray/85 hover:bg-psu-gray/5 hover:text-psu-gray transition-colors mb-1",
           expanded ? "justify-start" : "justify-center"
         )}
       >
@@ -89,7 +89,7 @@ export function DesktopSidebar({
           className={cn(
             "flex flex-col md:flex-row items-center gap-1 md:gap-3 rounded-xl px-1 py-2 md:px-3 md:py-3 text-[11px] font-black uppercase tracking-widest transition-colors",
             expanded ? "md:justify-start" : "md:justify-center",
-            activeId === item.id ? "bg-psu-green/10 text-psu-green" : "text-psu-gray/40 hover:bg-psu-gray/5 hover:text-psu-gray"
+            activeId === item.id ? "bg-psu-green/10 text-psu-green" : "text-psu-gray/85 hover:bg-psu-gray/5 hover:text-psu-gray"
           )}
         >
           <item.icon size={20} className="shrink-0" />

@@ -32,7 +32,7 @@ const CATEGORY_COLOR: Record<string, string> = {
 };
 
 function scoreColor(score?: number) {
-  if (score === undefined) return 'text-psu-gray/50 bg-psu-gray/10';
+  if (score === undefined) return 'text-psu-gray/85 bg-psu-gray/10';
   if (score >= 90) return 'text-psu-green bg-psu-green/10';
   if (score >= 75) return 'text-psu-blue bg-psu-blue/10';
   if (score >= 50) return 'text-psu-warning bg-psu-warning/10';
@@ -269,7 +269,7 @@ export function InspectionsTab({ store, department, openEditId, onOpenEditHandle
         <div className="flex items-center justify-between px-2">
           <div>
             <h2 className="text-xl font-bold tracking-tight text-psu-gray">{t('inspection.pickerTitle')}</h2>
-            <p className="text-xs text-psu-gray/50 font-medium mt-0.5">{t('inspection.pickerSubtitle')}</p>
+            <p className="text-xs text-psu-gray/85 font-medium mt-0.5">{t('inspection.pickerSubtitle')}</p>
           </div>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -280,12 +280,12 @@ export function InspectionsTab({ store, department, openEditId, onOpenEditHandle
               </div>
               <div>
                 <h4 className="text-sm font-bold text-psu-gray">{opt.title}</h4>
-                <p className="text-xs text-psu-gray/50 font-medium mt-1">{opt.desc}</p>
+                <p className="text-xs text-psu-gray/85 font-medium mt-1">{opt.desc}</p>
               </div>
             </button>
           ))}
         </div>
-        <button onClick={() => setView('LIST')} className="w-full py-3 text-psu-gray/40 font-black text-xs uppercase tracking-widest">
+        <button onClick={() => setView('LIST')} className="w-full py-3 text-psu-gray/85 font-black text-xs uppercase tracking-widest">
           {t('inspection.cancel')}
         </button>
       </div>
@@ -332,7 +332,7 @@ export function InspectionsTab({ store, department, openEditId, onOpenEditHandle
                   </div>
                   <div className="min-w-0">
                     <h4 className="text-sm font-bold text-psu-gray truncate">{s.meta?.areaAudited || defaultTitle}</h4>
-                    <p className="text-[10px] text-psu-gray/40 font-black uppercase tracking-widest mt-0.5">
+                    <p className="text-[10px] text-psu-gray/85 font-black uppercase tracking-widest mt-0.5">
                       {new Date(s.timestamp).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })} · {scoreText} · {typeLabel}
                       {/* Site shown once this view can span more than one
                           site — GENERAL_MANAGER by default, or anyone the
@@ -345,14 +345,14 @@ export function InspectionsTab({ store, department, openEditId, onOpenEditHandle
                         worth showing here. */}
                     {(s.type === 'GEMBA_WALK' || s.type === 'GYM_INSPECTION') && s.status !== 'APPROVED' && (
                       <span className={cn(
-                        "inline-block mt-1.5 text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full",
+                        "inline-block mt-1.5 text-[11px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full",
                         s.status === 'REJECTED' ? "text-psu-rejected bg-psu-rejected/10" : "text-psu-warning bg-psu-warning/10"
                       )}>
                         {s.status === 'REJECTED' ? t('common.rejected') : t('common.pending')}
                       </span>
                     )}
                     {s.wasApprovedBeforeEdit && (
-                      <span className="inline-flex items-center gap-1 mt-1.5 ml-1.5 text-[9px] font-black uppercase tracking-widest text-psu-rejected bg-psu-rejected/10 px-2 py-0.5 rounded-full">
+                      <span className="inline-flex items-center gap-1 mt-1.5 ml-1.5 text-[11px] font-black uppercase tracking-widest text-psu-rejected bg-psu-rejected/10 px-2 py-0.5 rounded-full">
                         <Pencil size={10} /> {t('ops.signoff.editedAfterApproval')}
                       </span>
                     )}
@@ -370,7 +370,7 @@ export function InspectionsTab({ store, department, openEditId, onOpenEditHandle
               {s.userId === currentUser?.id && (
                 <div className="pt-3 border-t border-psu-gray/5 space-y-2">
                   {s.status === 'REJECTED' && s.rejectionReason && (
-                    <p className="text-xs text-psu-gray/60 font-medium">{s.rejectionReason}</p>
+                    <p className="text-xs text-psu-gray/85 font-medium">{s.rejectionReason}</p>
                   )}
                   <div className="flex gap-2">
                     {(s.type === 'GEMBA_WALK' || s.type === 'GYM_INSPECTION') && (

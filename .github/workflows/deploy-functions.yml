@@ -37,7 +37,8 @@ jobs:
 
       - name: Install function dependencies
         working-directory: functions
-        run: npm install
+        # Exact versions from functions/package-lock.json, every deploy.
+        run: npm ci --no-audit --no-fund
 
       - name: Build functions
         working-directory: functions

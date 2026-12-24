@@ -224,7 +224,7 @@ export function OpsDashboard({ store, onNavigate, onlySiteId: adminSiteId, onlyD
     <div className="space-y-6">
       {/* Period */}
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <p className="text-xs font-bold text-psu-gray/50">
+        <p className="text-xs font-bold text-psu-gray/85">
           {t('dash.scope', { period: periodLabel })}
           {loadingExtra && <span className="ml-2 text-psu-blue">· {t('dash.loading')}</span>}
           {extra?.truncated && <span className="ml-2 text-amber-700">· {t('dash.truncated')}</span>}
@@ -240,7 +240,7 @@ export function OpsDashboard({ store, onNavigate, onlySiteId: adminSiteId, onlyD
         <div className="flex bg-white rounded-xl p-1 border border-psu-gray/10">
           {([1, 7, 30] as Period[]).map(p => (
             <button key={p} type="button" onClick={() => setPeriod(p)}
-              className={cn('px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest', period === p ? 'bg-psu-gray text-white' : 'text-psu-gray/50')}>
+              className={cn('px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest', period === p ? 'bg-psu-gray text-white' : 'text-psu-gray/85')}>
               {p === 1 ? t('dash.today') : t('dash.nDays', { n: p })}
             </button>
           ))}
@@ -277,7 +277,7 @@ export function OpsDashboard({ store, onNavigate, onlySiteId: adminSiteId, onlyD
             className="w-full flex items-center gap-3 bg-white rounded-xl px-3 py-3 border border-psu-gray/5 text-left hover:bg-psu-bg disabled:cursor-default">
             <span className={a.tone === 'red' ? 'text-psu-rejected' : 'text-amber-600'}>{a.icon}</span>
             <span className="flex-1 text-xs font-bold text-psu-gray">{a.text}</span>
-            {onNavigate && <ChevronRight size={16} className="text-psu-gray/30" />}
+            {onNavigate && <ChevronRight size={16} className="text-psu-gray/85" />}
           </button>
         ))}
       </div>
@@ -286,8 +286,8 @@ export function OpsDashboard({ store, onNavigate, onlySiteId: adminSiteId, onlyD
         {/* Daily chart */}
         <div className="card !p-4 md:!p-6 lg:col-span-3">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-[10px] font-black text-psu-gray/40 uppercase tracking-widest flex items-center gap-1.5"><TrendingUp size={14} /> {t('dash.chartTitle')}</h3>
-            <span className="text-[10px] font-bold text-psu-gray/30">{t('dash.lastNDays', { n: d.daily.length })}</span>
+            <h3 className="text-[10px] font-black text-psu-gray/85 uppercase tracking-widest flex items-center gap-1.5"><TrendingUp size={14} /> {t('dash.chartTitle')}</h3>
+            <span className="text-[10px] font-bold text-psu-gray/85">{t('dash.lastNDays', { n: d.daily.length })}</span>
           </div>
           <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">
@@ -306,10 +306,10 @@ export function OpsDashboard({ store, onNavigate, onlySiteId: adminSiteId, onlyD
 
         {/* By form */}
         <div className="card !p-4 md:!p-6 lg:col-span-2">
-          <h3 className="text-[10px] font-black text-psu-gray/40 uppercase tracking-widest mb-3">{t('dash.byForm')}</h3>
-          {d.byForm.length === 0 ? <p className="text-xs text-psu-gray/40">{t('dash.noLogs')}</p> : (
+          <h3 className="text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-3">{t('dash.byForm')}</h3>
+          {d.byForm.length === 0 ? <p className="text-xs text-psu-gray/85">{t('dash.noLogs')}</p> : (
             <table className="w-full text-xs">
-              <thead><tr className="text-[9px] font-black uppercase tracking-widest text-psu-gray/40 text-left">
+              <thead><tr className="text-[11px] font-black uppercase tracking-widest text-psu-gray/85 text-left">
                 <th className="py-1.5">{t('dash.col.form')}</th><th className="text-right pl-2">{t('dash.col.logs')}</th><th className="text-right pl-2">{t('dash.col.problems')}</th><th className="text-right pl-2">{t('dash.col.waiting')}</th>
               </tr></thead>
               <tbody className="divide-y divide-psu-gray/5">
@@ -330,17 +330,17 @@ export function OpsDashboard({ store, onNavigate, onlySiteId: adminSiteId, onlyD
       {/* By site */}
       <div className="card !p-4 md:!p-6">
         <div className="flex items-center justify-between mb-3 gap-2 flex-wrap">
-          <h3 className="text-[10px] font-black text-psu-gray/40 uppercase tracking-widest">{t('dash.bySite')}</h3>
+          <h3 className="text-[10px] font-black text-psu-gray/85 uppercase tracking-widest">{t('dash.bySite')}</h3>
           {d.silentSites.length > 0 && (
             <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-1 rounded-lg" title={d.silentSites.map(s => s.name).join(', ')}>
               {t('dash.silentSites', { count: d.silentSites.length, period: periodLabel })}
             </span>
           )}
         </div>
-        {d.bySite.length === 0 ? <p className="text-xs text-psu-gray/40">{t('dash.noLogs')}</p> : (
+        {d.bySite.length === 0 ? <p className="text-xs text-psu-gray/85">{t('dash.noLogs')}</p> : (
           <div className="overflow-x-auto -mx-1">
             <table className="w-full text-xs min-w-[520px]">
-              <thead><tr className="text-[9px] font-black uppercase tracking-widest text-psu-gray/40 text-left">
+              <thead><tr className="text-[11px] font-black uppercase tracking-widest text-psu-gray/85 text-left">
                 <th className="py-1.5 px-1">{t('dash.col.site')}</th>
                 <th className="text-right px-1">{t('dash.col.logs')}</th>
                 <th className="text-right px-1">{t('dash.col.problems')}</th>
@@ -356,7 +356,7 @@ export function OpsDashboard({ store, onNavigate, onlySiteId: adminSiteId, onlyD
                     <td className="text-right px-1"><RateChip r={s.rate} /></td>
                     <td className={cn('text-right tabular-nums px-1', s.overdue && 'text-psu-rejected font-black')}>{s.pending ? `${s.pending}${s.overdue ? ` (${s.overdue} ${t('dash.late')})` : ''}` : '—'}</td>
                     <td className={cn('text-right tabular-nums px-1', s.missed && 'text-amber-700 font-black')}>{s.missed || '—'}</td>
-                    <td className="text-right px-1 text-psu-gray/50">{s.last ? new Date(s.last).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '—'}</td>
+                    <td className="text-right px-1 text-psu-gray/85">{s.last ? new Date(s.last).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '—'}</td>
                   </tr>
                 ))}
               </tbody>
@@ -385,23 +385,23 @@ function Kpi({ icon, label, value, sub, delta: dl, goodWhen, hint, tone, onClick
   return (
     <Tag type={onClick ? 'button' : undefined} onClick={onClick} title={hint}
       className={cn('bg-white rounded-2xl p-4 border text-left', tone === 'red' ? 'border-psu-rejected/30' : tone === 'amber' ? 'border-amber-300/60' : 'border-psu-gray/10', onClick && 'hover:bg-psu-bg active:scale-[0.98] transition-all')}>
-      <p className="text-[9px] font-black uppercase tracking-widest text-psu-gray/40 flex items-center gap-1.5">
+      <p className="text-[11px] font-black uppercase tracking-widest text-psu-gray/85 flex items-center gap-1.5">
         <span className={tone === 'red' ? 'text-psu-rejected' : tone === 'amber' ? 'text-amber-600' : 'text-psu-blue'}>{icon}</span>{label}
       </p>
       <p className={cn('text-2xl font-black mt-2 tabular-nums', tone === 'red' ? 'text-psu-rejected' : 'text-psu-gray')}>{value}</p>
       <div className="mt-1 min-h-[16px] text-[10px] font-bold">
         {dl ? (
-          <span className={cn('inline-flex items-center gap-0.5', good === null ? 'text-psu-gray/40' : good ? 'text-psu-green' : 'text-psu-rejected')}>
-            {dl.diff > 0 ? <ArrowUpRight size={12} /> : dl.diff < 0 ? <ArrowDownRight size={12} /> : null}{dl.text} <span className="text-psu-gray/30 font-medium">{t('dash.vsPrev')}</span>
+          <span className={cn('inline-flex items-center gap-0.5', good === null ? 'text-psu-gray/85' : good ? 'text-psu-green' : 'text-psu-rejected')}>
+            {dl.diff > 0 ? <ArrowUpRight size={12} /> : dl.diff < 0 ? <ArrowDownRight size={12} /> : null}{dl.text} <span className="text-psu-gray/85 font-medium">{t('dash.vsPrev')}</span>
           </span>
-        ) : sub ? <span className="text-psu-gray/50">{sub}</span> : null}
+        ) : sub ? <span className="text-psu-gray/85">{sub}</span> : null}
       </div>
     </Tag>
   );
 }
 
 function RateChip({ r }: { r: number | null }) {
-  if (r === null) return <span className="text-psu-gray/30">—</span>;
+  if (r === null) return <span className="text-psu-gray/85">—</span>;
   return (
     <span className={cn('inline-block px-1.5 py-0.5 rounded-md font-black tabular-nums',
       r >= 20 ? 'bg-psu-rejected/10 text-psu-rejected' : r >= 10 ? 'bg-amber-100 text-amber-700' : 'bg-psu-green/10 text-psu-green')}>

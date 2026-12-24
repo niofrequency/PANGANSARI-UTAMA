@@ -237,7 +237,7 @@ export function HousekeeperPortal({ store, startBarak, startRoom, expectedSite, 
           <MapPinOff size={28} />
         </div>
         <h2 className="text-lg font-bold text-psu-gray">{t('deepLink.wrongLocationTitle')}</h2>
-        <p className="mt-2 text-sm text-psu-gray/60 max-w-xs">
+        <p className="mt-2 text-sm text-psu-gray/85 max-w-xs">
           {t('deepLink.wrongLocationBody', { site: scannedSiteName || '', mySite: currentSiteName })}
         </p>
         <button
@@ -268,13 +268,13 @@ export function HousekeeperPortal({ store, startBarak, startRoom, expectedSite, 
               "flex-1 flex flex-col items-center justify-center gap-1 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all",
               activeTab === tab.id
                 ? "bg-psu-green text-white shadow-md shadow-psu-green/20"
-                : "text-psu-gray/40 hover:text-psu-gray"
+                : "text-psu-gray/85 hover:text-psu-gray"
             )}
           >
             <span className="relative">
               <tab.icon size={18} />
               {tab.id === 'REJECTED' && rejectedCount > 0 && (
-                <span className="absolute -top-1.5 -right-2.5 min-w-4 h-4 px-1 rounded-full bg-psu-rejected text-white text-[9px] leading-4 text-center">{rejectedCount}</span>
+                <span className="absolute -top-1.5 -right-2.5 min-w-4 h-4 px-1 rounded-full bg-psu-rejected text-white text-[11px] leading-4 text-center">{rejectedCount}</span>
               )}
             </span>
             {tab.label}
@@ -299,7 +299,7 @@ export function HousekeeperPortal({ store, startBarak, startRoom, expectedSite, 
               title={t('housekeeper.today')}
               controls={<>
                 {needsPicker ? (
-                  <div className="flex items-center gap-1 text-[10px] font-black text-psu-gray/50 uppercase tracking-widest">
+                  <div className="flex items-center gap-1 text-[10px] font-black text-psu-gray/85 uppercase tracking-widest">
                     <MapPin size={12} className="shrink-0" />
                     <select
                       value={workingSiteId}
@@ -310,7 +310,7 @@ export function HousekeeperPortal({ store, startBarak, startRoom, expectedSite, 
                     </select>
                   </div>
                 ) : (
-                  <div className="flex items-center gap-1 text-[10px] font-black text-psu-gray/40 uppercase tracking-widest">
+                  <div className="flex items-center gap-1 text-[10px] font-black text-psu-gray/85 uppercase tracking-widest">
                     <MapPin size={12} /> {currentSiteName}
                   </div>
                 )}
@@ -329,13 +329,13 @@ export function HousekeeperPortal({ store, startBarak, startRoom, expectedSite, 
                   siteId={workingSiteId}
                   siteName={currentSiteName}
                   department="HOUSEKEEPING"
-                  className="w-9 h-9 rounded-xl bg-white border border-psu-gray/10 text-psu-gray/50 flex items-center justify-center active:scale-95 transition-all"
+                  className="w-9 h-9 rounded-xl bg-white border border-psu-gray/10 text-psu-gray/85 flex items-center justify-center active:scale-95 transition-all"
                 />
                 <ScanJobButton
                   onScanned={handleScanned}
                   label={t('housekeeper.scanJobButton')}
                   iconOnly
-                  className="w-9 h-9 rounded-xl bg-white border border-psu-gray/10 text-psu-gray/50 flex items-center justify-center active:scale-95 transition-all"
+                  className="w-9 h-9 rounded-xl bg-white border border-psu-gray/10 text-psu-gray/85 flex items-center justify-center active:scale-95 transition-all"
                 />
               </>}
             />
@@ -343,7 +343,7 @@ export function HousekeeperPortal({ store, startBarak, startRoom, expectedSite, 
             {/* BARAK + NO. KAMAR */}
             <div className="card grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest mb-2">{t('housekeeper.barakLabel')}</label>
+                <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2">{t('housekeeper.barakLabel')}</label>
                 <input
                   type="text"
                   value={barak}
@@ -356,7 +356,7 @@ export function HousekeeperPortal({ store, startBarak, startRoom, expectedSite, 
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest mb-2">{t('housekeeper.roomLabel')}</label>
+                <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2">{t('housekeeper.roomLabel')}</label>
                 <input
                   type="text"
                   value={roomId}
@@ -378,7 +378,7 @@ export function HousekeeperPortal({ store, startBarak, startRoom, expectedSite, 
                 const Icon = GROUP_ICON[group.key];
                 return (
                   <div key={group.key} className="space-y-3">
-                    <h4 className="flex items-center gap-2 text-[10px] font-black text-psu-gray/30 uppercase tracking-[0.2em] border-b border-psu-gray/5 pb-2">
+                    <h4 className="flex items-center gap-2 text-[10px] font-black text-psu-gray/85 uppercase tracking-[0.2em] border-b border-psu-gray/5 pb-2">
                       <Icon size={14} className="text-psu-gray/25" />
                       {group.key}. {language === 'id' ? group.titleId : group.titleEn}
                     </h4>
@@ -394,8 +394,8 @@ export function HousekeeperPortal({ store, startBarak, startRoom, expectedSite, 
                             sublabel={item.labelEn}
                             extra={item.cadence !== 'daily' && (
                               <span className={cn(
-                                "inline-block mt-1.5 text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-md",
-                                due ? "bg-psu-warning/10 text-psu-warning" : "bg-psu-gray/5 text-psu-gray/30"
+                                "inline-block mt-1.5 text-[11px] font-black uppercase tracking-widest px-2 py-0.5 rounded-md",
+                                due ? "bg-psu-warning/10 text-psu-warning" : "bg-psu-gray/5 text-psu-gray/85"
                               )}>
                                 {item.cadence === 'weekly' ? t('housekeeper.cadenceWeekly') : t('housekeeper.cadenceMonthly')}
                                 {' · '}
@@ -418,7 +418,7 @@ export function HousekeeperPortal({ store, startBarak, startRoom, expectedSite, 
 
                           {item.cadence !== 'daily' && due && !state?.checked && (
                             <div className="flex flex-wrap gap-2 mt-3">
-                              <span className="text-[9px] font-black text-psu-gray/30 uppercase tracking-widest w-full">
+                              <span className="text-[11px] font-black text-psu-gray/85 uppercase tracking-widest w-full">
                                 {t('housekeeper.notDoneLabel')}
                               </span>
                               {TIDAK_DIKERJAKAN_REASONS.map(reason => (
@@ -430,7 +430,7 @@ export function HousekeeperPortal({ store, startBarak, startRoom, expectedSite, 
                                     "px-3 py-2 rounded-xl text-[10px] font-bold transition-all",
                                     state?.reason === reason
                                       ? "bg-psu-gray text-white"
-                                      : "bg-psu-bg text-psu-gray/50 border border-psu-gray/10"
+                                      : "bg-psu-bg text-psu-gray/85 border border-psu-gray/10"
                                   )}
                                 >
                                   {t(`housekeeper.reason.${reason}`)}
@@ -448,7 +448,7 @@ export function HousekeeperPortal({ store, startBarak, startRoom, expectedSite, 
 
             {/* One proof photo for the whole submission, not per section. */}
             <div className="card">
-              <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest mb-2">
+              <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2">
                 {t('housekeeper.groupPhotoLabel')}
               </label>
               <PhotoCapture uid={currentUser?.id} onCapture={(url) => setPhoto(url)} />
@@ -462,7 +462,7 @@ export function HousekeeperPortal({ store, startBarak, startRoom, expectedSite, 
               disabled={isSubmitting}
               className={cn(
                 "w-full py-5 rounded-2xl font-black text-xs uppercase tracking-[0.2em] text-white shadow-xl transition-all active:scale-95 flex items-center justify-center gap-2",
-                canSubmit ? "bg-psu-green shadow-psu-green/20" : "bg-psu-gray/20 cursor-not-allowed text-psu-gray/40"
+                canSubmit ? "bg-psu-green shadow-psu-green/20" : "bg-psu-gray/20 cursor-not-allowed text-psu-gray/85"
               )}
             >
               {isSubmitting ? <Clock className="animate-spin" /> : <CheckCircle2 size={18} />}
@@ -515,13 +515,13 @@ export function HousekeeperPortal({ store, startBarak, startRoom, expectedSite, 
                       </div>
                       <div className="min-w-0">
                         <h4 className="text-sm font-bold text-psu-gray truncate">{new Date(s.timestamp).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</h4>
-                        <p className="text-[10px] text-psu-gray/40 font-black uppercase tracking-widest mt-0.5 truncate">
+                        <p className="text-[10px] text-psu-gray/85 font-black uppercase tracking-widest mt-0.5 truncate">
                           {s.meta?.barak && s.meta?.roomId ? `${s.meta.barak} · ${s.meta.roomId} · ` : ''}{s.type} • ID {s.id.slice(-6)}
                         </p>
                       </div>
                     </div>
                     <span className={cn(
-                      "text-[9px] font-black uppercase tracking-tighter px-2 py-1 rounded-md shrink-0 ml-2",
+                      "text-[11px] font-black uppercase tracking-tighter px-2 py-1 rounded-md shrink-0 ml-2",
                       s.status === 'APPROVED' ? "bg-psu-green/10 text-psu-green" :
                       s.status === 'REJECTED' ? "bg-psu-rejected/10 text-psu-rejected" :
                       "bg-psu-blue/10 text-psu-blue"
@@ -537,7 +537,7 @@ export function HousekeeperPortal({ store, startBarak, startRoom, expectedSite, 
                       DELETE" fail-safe. */}
                   <div className="pt-3 border-t border-psu-gray/5 space-y-2">
                     {s.status === 'REJECTED' && s.rejectionReason && (
-                      <p className="text-xs text-psu-gray/60 font-medium">{s.rejectionReason}</p>
+                      <p className="text-xs text-psu-gray/85 font-medium">{s.rejectionReason}</p>
                     )}
                     <div className="flex gap-2">
                       <button

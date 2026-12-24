@@ -94,7 +94,7 @@ export function buildExportSheets(subs: Submission[], formName: (s: Submission) 
 }
 
 const inputCls = 'w-full px-3 py-2.5 bg-white border border-psu-gray/10 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-psu-blue/20';
-const labelCls = 'text-[10px] font-black text-psu-gray/40 uppercase tracking-widest';
+const labelCls = 'text-[10px] font-black text-psu-gray/85 uppercase tracking-widest';
 
 export function ExportPanel({ store, department }: { store: Store; department?: Dept }) {
   const { t } = useTranslation();
@@ -157,7 +157,7 @@ export function ExportPanel({ store, department }: { store: Store; department?: 
 
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-psu-gray/10 text-[10px] font-black uppercase tracking-widest text-psu-gray/70 hover:text-psu-gray">
+      <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-psu-gray/10 text-[10px] font-black uppercase tracking-widest text-psu-gray/85 hover:text-psu-gray">
         <FileSpreadsheet size={14} /> {t('export.open')}
       </button>
     );
@@ -166,8 +166,8 @@ export function ExportPanel({ store, department }: { store: Store; department?: 
   return (
     <div className="card space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-[10px] font-black text-psu-gray/40 uppercase tracking-[0.2em]">{t('export.title')}</h3>
-        <button type="button" onClick={() => setOpen(false)} className="text-xs font-bold text-psu-gray/50">{t('export.close')}</button>
+        <h3 className="text-[10px] font-black text-psu-gray/85 uppercase tracking-[0.2em]">{t('export.title')}</h3>
+        <button type="button" onClick={() => setOpen(false)} className="text-xs font-bold text-psu-gray/85">{t('export.close')}</button>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <label className="space-y-1">
@@ -194,7 +194,7 @@ export function ExportPanel({ store, department }: { store: Store; department?: 
         </label>
       </div>
       <div className="flex flex-wrap items-center gap-2 justify-end">
-        {status && <span className="text-xs text-psu-gray/60 mr-auto">{status}</span>}
+        {status && <span className="text-xs text-psu-gray/85 mr-auto">{status}</span>}
         <button type="button" disabled={busy} onClick={() => run('csv')} className="px-4 py-2 rounded-xl text-xs font-bold bg-white border border-psu-gray/10 disabled:opacity-40">
           CSV
         </button>

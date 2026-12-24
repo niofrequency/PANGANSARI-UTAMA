@@ -128,7 +128,7 @@ export function SupervisorPortal({ store, startTab, onDeepLinkHandled }: Supervi
               "flex-1 min-w-[72px] shrink-0 flex flex-col items-center justify-center gap-1 py-3 px-1 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all",
               activeTab === tab.id
                 ? "bg-psu-blue text-white shadow-md shadow-psu-blue/20"
-                : "text-psu-gray/40 hover:text-psu-gray"
+                : "text-psu-gray/85 hover:text-psu-gray"
             )}
           >
             <tab.icon size={18} />

@@ -130,7 +130,7 @@ export function CookingServiceForm({ store, onCancel, onSubmitted }: {
 
   const renderMealBlock = (meal: MealPeriodId) => (
     <div className="card space-y-4">
-      <h4 className="text-[10px] font-black text-psu-gray/30 uppercase tracking-[0.2em] border-b border-psu-gray/5 pb-2">
+      <h4 className="text-[10px] font-black text-psu-gray/85 uppercase tracking-[0.2em] border-b border-psu-gray/5 pb-2">
         {MEAL_PERIODS.find(m => m.id === meal)?.labelId}
       </h4>
       {COOKING_SERVICE_ROWS.map(row => {
@@ -139,7 +139,7 @@ export function CookingServiceForm({ store, onCancel, onSubmitted }: {
         const belowMin = r.cookTemp.trim() !== '' && Number.isFinite(n) && n < COOK_MIN_TEMP_C;
         return (
           <div key={row.id} className="p-3 -mx-1 rounded-2xl border border-psu-gray/5">
-            <p className="text-xs font-bold text-psu-gray mb-2">{row.labelId} <span className="text-psu-gray/40 italic font-normal">({row.labelEn})</span></p>
+            <p className="text-xs font-bold text-psu-gray mb-2">{row.labelId} <span className="text-psu-gray/85 italic font-normal">({row.labelEn})</span></p>
             <div className="grid grid-cols-2 gap-2 mb-2">
               <input type="time" value={r.cookTime} onChange={(e) => setField(meal, row.id, 'cookTime', e.target.value)}
                 className="bg-psu-bg border border-psu-gray/10 rounded-xl p-2.5 text-base" placeholder={t('ops.cookingService.cookTimeLabel')} />
@@ -156,7 +156,7 @@ export function CookingServiceForm({ store, onCancel, onSubmitted }: {
             <div className="flex items-center gap-2 flex-wrap">
               {INSTALLATION_CODES.map(c => (
                 <button key={c.id} type="button" onClick={() => setField(meal, row.id, 'installCode', c.id)}
-                  className={cn("px-2.5 py-1.5 rounded-lg text-[9px] font-black uppercase", r.installCode === c.id ? "bg-psu-gray text-white" : "bg-psu-bg text-psu-gray/40 border border-psu-gray/10")}
+                  className={cn("px-2.5 py-1.5 rounded-lg text-[11px] font-black uppercase", r.installCode === c.id ? "bg-psu-gray text-white" : "bg-psu-bg text-psu-gray/85 border border-psu-gray/10")}
                 >{c.id} {c.labelId}</button>
               ))}
               {belowMin && <OutOfRangeFlag label={t('ops.outOfRange')} />}
@@ -176,7 +176,7 @@ export function CookingServiceForm({ store, onCancel, onSubmitted }: {
       </div>
 
       <div className="card space-y-3">
-        <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest">{t('ops.mealPeriodsLabel')}</label>
+        <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest">{t('ops.mealPeriodsLabel')}</label>
         <div className="grid grid-cols-2 gap-2">
           {MEAL_PERIODS.map(m => (
             <button key={m.id} type="button" onClick={() => selectPeriod(m.id)}
@@ -184,7 +184,7 @@ export function CookingServiceForm({ store, onCancel, onSubmitted }: {
                 "py-3 rounded-xl text-xs font-black transition-all",
                 activeMeal === m.id ? "bg-psu-blue text-white shadow-md shadow-psu-blue/20"
                   : selectedMeals.includes(m.id) ? "bg-psu-blue/10 text-psu-blue"
-                  : "bg-psu-bg text-psu-gray/50"
+                  : "bg-psu-bg text-psu-gray/85"
               )}
             >{m.labelId}</button>
           ))}
@@ -195,7 +195,7 @@ export function CookingServiceForm({ store, onCancel, onSubmitted }: {
           point, never every period competing for space at once. */}
       <div className="md:hidden">
         {activeMeal ? renderMealBlock(activeMeal) : (
-          <div className="card text-center py-8 text-xs text-psu-gray/40 font-medium">{t('ops.cookingService.pickPeriodHint')}</div>
+          <div className="card text-center py-8 text-xs text-psu-gray/85 font-medium">{t('ops.cookingService.pickPeriodHint')}</div>
         )}
       </div>
 
@@ -203,7 +203,7 @@ export function CookingServiceForm({ store, onCancel, onSubmitted }: {
           columns — horizontal scroll once more than fits. */}
       <div className="hidden md:flex md:gap-4 md:overflow-x-auto md:pb-2">
         {selectedMeals.length === 0 ? (
-          <div className="card text-center py-8 text-xs text-psu-gray/40 font-medium w-full">{t('ops.cookingService.pickPeriodHint')}</div>
+          <div className="card text-center py-8 text-xs text-psu-gray/85 font-medium w-full">{t('ops.cookingService.pickPeriodHint')}</div>
         ) : selectedMeals.map(m => (
           <div key={m} className="md:min-w-[340px] md:flex-1">
             {renderMealBlock(m)}
@@ -212,9 +212,9 @@ export function CookingServiceForm({ store, onCancel, onSubmitted }: {
       </div>
 
       <div className="flex gap-3">
-        <button onClick={onCancel} className="flex-1 py-4 text-psu-gray/40 font-black text-[10px] uppercase tracking-widest">{t('common.cancel')}</button>
+        <button onClick={onCancel} className="flex-1 py-4 text-psu-gray/85 font-black text-[10px] uppercase tracking-widest">{t('common.cancel')}</button>
         <button onClick={handleSubmit} disabled={!canSubmit || isSubmitting}
-          className={cn("flex-[2] py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg transition-all active:scale-95", canSubmit ? "bg-psu-blue text-white shadow-psu-blue/20" : "bg-psu-gray/20 text-psu-gray/40")}
+          className={cn("flex-[2] py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg transition-all active:scale-95", canSubmit ? "bg-psu-blue text-white shadow-psu-blue/20" : "bg-psu-gray/20 text-psu-gray/85")}
         >{isSubmitting ? t('common.loading') : t('common.submit')}</button>
       </div>
     </div>
