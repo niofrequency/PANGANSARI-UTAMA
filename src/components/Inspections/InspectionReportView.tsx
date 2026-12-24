@@ -15,7 +15,7 @@ const CONFORMITY_COLOR: Record<string, string> = {
   A: 'bg-psu-green/10 text-psu-green',
   B: 'bg-psu-blue/10 text-psu-blue',
   C: 'bg-psu-rejected/10 text-psu-rejected',
-  NA: 'bg-psu-gray/10 text-psu-gray/50',
+  NA: 'bg-psu-gray/10 text-psu-gray/85',
 };
 
 export function InspectionReportView({ submission, onBack }: { submission: Submission; onBack: () => void }) {
@@ -41,7 +41,7 @@ export function InspectionReportView({ submission, onBack }: { submission: Submi
           desktop monitor; unchanged below md (mobile is already right). */}
       <div className="space-y-6 md:max-w-3xl md:mx-auto print:hidden">
       <div className="flex items-center justify-between">
-        <button onClick={onBack} className="flex items-center gap-2 text-xs font-black text-psu-gray/40 uppercase tracking-widest">
+        <button onClick={onBack} className="flex items-center gap-2 text-xs font-black text-psu-gray/85 uppercase tracking-widest">
           <ChevronLeft size={16} /> {t('inspection.backToList')}
         </button>
         <button
@@ -56,30 +56,30 @@ export function InspectionReportView({ submission, onBack }: { submission: Submi
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 className="text-lg font-black text-psu-gray">{meta.areaAudited || '—'}</h2>
-            <p className="text-[10px] text-psu-gray/40 font-black uppercase tracking-widest mt-1">
+            <p className="text-[10px] text-psu-gray/85 font-black uppercase tracking-widest mt-1">
               {new Date(submission.timestamp).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })} · {meta.inspectorName || submission.userName}
             </p>
           </div>
           <div className={cn("w-16 h-16 rounded-2xl flex flex-col items-center justify-center shrink-0", CATEGORY_COLOR[category])}>
             <span className="text-xl font-black">{category}</span>
-            <span className="text-[9px] font-black">{Math.round(submission.score || 0)}%</span>
+            <span className="text-[11px] font-black">{Math.round(submission.score || 0)}%</span>
           </div>
         </div>
-        {meta.categoryStatus && <p className="text-xs font-bold text-psu-gray/60">{meta.categoryStatus}</p>}
+        {meta.categoryStatus && <p className="text-xs font-bold text-psu-gray/85">{meta.categoryStatus}</p>}
         {meta.areaOwner && (
-          <p className="text-[10px] text-psu-gray/40 font-bold uppercase tracking-widest border-t border-psu-gray/5 pt-3">
-            {t('inspection.areaOwnerLabel')}: <span className="text-psu-gray/70">{meta.areaOwner}</span>
+          <p className="text-[10px] text-psu-gray/85 font-bold uppercase tracking-widest border-t border-psu-gray/5 pt-3">
+            {t('inspection.areaOwnerLabel')}: <span className="text-psu-gray/85">{meta.areaOwner}</span>
           </p>
         )}
       </div>
 
       {meta.sectionScores && meta.sectionScores.length > 0 && (
         <div className="card space-y-3">
-          <h3 className="text-[10px] font-black text-psu-gray/30 uppercase tracking-[0.2em]">{t('inspection.sectionBreakdown')}</h3>
+          <h3 className="text-[10px] font-black text-psu-gray/85 uppercase tracking-[0.2em]">{t('inspection.sectionBreakdown')}</h3>
           <div className="space-y-2">
             {meta.sectionScores.map(s => (
               <div key={s.key} className="flex items-center justify-between gap-3">
-                <span className="text-xs font-bold text-psu-gray/70 truncate">{s.titleEn}</span>
+                <span className="text-xs font-bold text-psu-gray/85 truncate">{s.titleEn}</span>
                 <div className="flex items-center gap-2 shrink-0 w-32">
                   <div className="flex-1 h-1.5 bg-psu-gray/10 rounded-full overflow-hidden">
                     <div
@@ -87,7 +87,7 @@ export function InspectionReportView({ submission, onBack }: { submission: Submi
                       style={{ width: `${s.scorePct}%` }}
                     />
                   </div>
-                  <span className="text-[10px] font-black text-psu-gray/50 w-8 text-right">{s.scorePct}%</span>
+                  <span className="text-[10px] font-black text-psu-gray/85 w-8 text-right">{s.scorePct}%</span>
                 </div>
               </div>
             ))}
@@ -100,12 +100,12 @@ export function InspectionReportView({ submission, onBack }: { submission: Submi
           <div key={item.id} className="p-5 space-y-2">
             <div className="flex items-start justify-between gap-3">
               <p className="text-xs font-bold text-psu-gray leading-relaxed">{item.question}</p>
-              <span className={cn("text-[9px] font-black px-2 py-1 rounded-md shrink-0", CONFORMITY_COLOR[String(item.answer)] || 'bg-psu-gray/10 text-psu-gray/50')}>
+              <span className={cn("text-[11px] font-black px-2 py-1 rounded-md shrink-0", CONFORMITY_COLOR[String(item.answer)] || 'bg-psu-gray/10 text-psu-gray/85')}>
                 {item.answer === 'NA' ? 'N/A' : String(item.answer)}
               </span>
             </div>
-            {item.remarks && <p className="text-[11px] text-psu-gray/50 font-medium italic">{item.remarks}</p>}
-            {item.correctiveAction && <p className="text-[11px] text-psu-gray/50 font-medium italic">{t('inspection.correctiveActionLabel')}: {item.correctiveAction}</p>}
+            {item.remarks && <p className="text-[11px] text-psu-gray/85 font-medium italic">{item.remarks}</p>}
+            {item.correctiveAction && <p className="text-[11px] text-psu-gray/85 font-medium italic">{t('inspection.correctiveActionLabel')}: {item.correctiveAction}</p>}
             {item.assignedToName && (
               <p className="text-[11px] text-psu-blue font-bold">
                 {t('inspection.assignedToDisplay', { name: item.assignedToName })}

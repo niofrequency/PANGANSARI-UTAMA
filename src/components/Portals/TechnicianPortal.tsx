@@ -272,7 +272,7 @@ export function TechnicianPortal({ store, startAt, onDeepLinkHandled, onScanJob 
           <AlertTriangle className="text-psu-warning shrink-0" size={28} />
           <div>
             <p className="text-sm font-black text-psu-warning uppercase tracking-widest">{t('common.warning')}</p>
-            <p className="text-[11px] text-psu-gray/70 font-medium">{t('technician.warningAlert', { count: myWarnings.length })}</p>
+            <p className="text-[11px] text-psu-gray/85 font-medium">{t('technician.warningAlert', { count: myWarnings.length })}</p>
           </div>
         </motion.div>
       )}
@@ -293,13 +293,13 @@ export function TechnicianPortal({ store, startAt, onDeepLinkHandled, onScanJob 
               "flex-1 flex flex-col items-center justify-center gap-1 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all",
               activeTab === tab.id 
                 ? "bg-psu-blue text-white shadow-md shadow-psu-blue/20" 
-                : "text-psu-gray/40 hover:text-psu-gray"
+                : "text-psu-gray/85 hover:text-psu-gray"
             )}
           >
             <span className="relative">
               <tab.icon size={18} />
               {tab.id === 'REJECTED' && rejectedCount > 0 && (
-                <span className="absolute -top-1.5 -right-2.5 min-w-4 h-4 px-1 rounded-full bg-psu-rejected text-white text-[9px] leading-4 text-center">{rejectedCount}</span>
+                <span className="absolute -top-1.5 -right-2.5 min-w-4 h-4 px-1 rounded-full bg-psu-rejected text-white text-[11px] leading-4 text-center">{rejectedCount}</span>
               )}
             </span>
             {tab.label}
@@ -331,7 +331,7 @@ export function TechnicianPortal({ store, startAt, onDeepLinkHandled, onScanJob 
                 Tiles only, same shape as OpsLogsTab's own fillable-forms
                 grid, so opening one doesn't disturb the daily log below. */}
             <div className="space-y-3">
-              <h3 className="text-[10px] font-black text-psu-gray/30 uppercase tracking-[0.2em] px-2">{t('technician.additionalChecksTitle')}</h3>
+              <h3 className="text-[10px] font-black text-psu-gray/85 uppercase tracking-[0.2em] px-2">{t('technician.additionalChecksTitle')}</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <button
                   type="button" onClick={() => setOpenType('TEMP_CONTROL')}
@@ -342,7 +342,7 @@ export function TechnicianPortal({ store, startAt, onDeepLinkHandled, onScanJob 
                   </div>
                   <div className="min-w-0 flex-1">
                     <h4 className="text-sm font-bold text-psu-gray truncate">{t('ops.tempControl.title')}</h4>
-                    <p className="text-[9px] font-black text-psu-gray/30 uppercase tracking-widest mt-0.5">UF.10000</p>
+                    <p className="text-[11px] font-black text-psu-gray/85 uppercase tracking-widest mt-0.5">UF.10000</p>
                   </div>
                   <ChevronRight size={16} className="text-psu-gray/20 shrink-0" />
                 </button>
@@ -355,7 +355,7 @@ export function TechnicianPortal({ store, startAt, onDeepLinkHandled, onScanJob 
                   </div>
                   <div className="min-w-0 flex-1">
                     <h4 className="text-sm font-bold text-psu-gray truncate">{t('ops.dishwash.title')}</h4>
-                    <p className="text-[9px] font-black text-psu-gray/30 uppercase tracking-widest mt-0.5">UN.00.51</p>
+                    <p className="text-[11px] font-black text-psu-gray/85 uppercase tracking-widest mt-0.5">UN.00.51</p>
                   </div>
                   <ChevronRight size={16} className="text-psu-gray/20 shrink-0" />
                 </button>
@@ -367,7 +367,7 @@ export function TechnicianPortal({ store, startAt, onDeepLinkHandled, onScanJob 
               title={t('technician.dailyLogTitle')}
               controls={<>
                 {needsPicker ? (
-                  <div className="flex items-center gap-1 text-[10px] font-black text-psu-gray/50 uppercase tracking-widest">
+                  <div className="flex items-center gap-1 text-[10px] font-black text-psu-gray/85 uppercase tracking-widest">
                     <MapPin size={12} className="shrink-0" />
                     <select
                       value={workingSiteId}
@@ -378,7 +378,7 @@ export function TechnicianPortal({ store, startAt, onDeepLinkHandled, onScanJob 
                     </select>
                   </div>
                 ) : (
-                  <div className="flex items-center gap-1 text-[10px] font-black text-psu-gray/40 uppercase tracking-widest">
+                  <div className="flex items-center gap-1 text-[10px] font-black text-psu-gray/85 uppercase tracking-widest">
                     <MapPin size={12} /> {currentSiteName}
                   </div>
                 )}
@@ -398,22 +398,22 @@ export function TechnicianPortal({ store, startAt, onDeepLinkHandled, onScanJob 
                   siteId={workingSiteId}
                   siteName={currentSiteName}
                   department="FOOD_SAFETY"
-                  className="w-9 h-9 rounded-xl bg-white border border-psu-gray/10 text-psu-gray/50 flex items-center justify-center active:scale-95 transition-all"
+                  className="w-9 h-9 rounded-xl bg-white border border-psu-gray/10 text-psu-gray/85 flex items-center justify-center active:scale-95 transition-all"
                 />
                 <ScanJobButton
                   onScanned={handleScanned}
                   label={t('technician.scanJobButton')}
                   iconOnly
-                  className="w-9 h-9 rounded-xl bg-white border border-psu-gray/10 text-psu-gray/50 flex items-center justify-center active:scale-95 transition-all"
+                  className="w-9 h-9 rounded-xl bg-white border border-psu-gray/10 text-psu-gray/85 flex items-center justify-center active:scale-95 transition-all"
                 />
               </>}
             />
 
             <div className="card space-y-8">
-              <h4 className="text-[10px] font-black text-psu-gray/30 uppercase tracking-[0.2em] border-b border-psu-gray/5 pb-2 -mb-2">{t('technician.sectionOperations')}</h4>
+              <h4 className="text-[10px] font-black text-psu-gray/85 uppercase tracking-[0.2em] border-b border-psu-gray/5 pb-2 -mb-2">{t('technician.sectionOperations')}</h4>
               <div className="grid grid-cols-2 gap-4">
                 <div ref={fridgeRef} className={cn("p-2 -m-2 transition-all", highlightClass('fridge'))}>
-                  <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest mb-2">{t('technician.fridgeTemp')}</label>
+                  <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2">{t('technician.fridgeTemp')}</label>
                   <input
                     type="number"
                     required
@@ -429,7 +429,7 @@ export function TechnicianPortal({ store, startAt, onDeepLinkHandled, onScanJob 
                   )}
                 </div>
                 <div ref={coreRef} className={cn("p-2 -m-2 transition-all", highlightClass('core'))}>
-                  <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest mb-2">{t('technician.coreTemp')}</label>
+                  <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2">{t('technician.coreTemp')}</label>
                   <input
                     type="number"
                     required
@@ -463,9 +463,9 @@ export function TechnicianPortal({ store, startAt, onDeepLinkHandled, onScanJob 
 
               <div ref={wellnessRef} className={cn("space-y-5 pt-2 p-2 -m-2 transition-all", highlightClass('wellness'))}>
                 <div className="flex items-center justify-between border-b border-psu-gray/5 pb-2">
-                  <h4 className="text-[10px] font-black text-psu-gray/30 uppercase tracking-[0.2em]">{t('technician.sectionPersonalCheck')}</h4>
+                  <h4 className="text-[10px] font-black text-psu-gray/85 uppercase tracking-[0.2em]">{t('technician.sectionPersonalCheck')}</h4>
                   {allMarked && (
-                    <span className={cn("text-[9px] font-black uppercase tracking-widest px-2 py-1 rounded-md", readyToWork ? "bg-psu-green/10 text-psu-green" : "bg-psu-rejected/10 text-psu-rejected")}>
+                    <span className={cn("text-[11px] font-black uppercase tracking-widest px-2 py-1 rounded-md", readyToWork ? "bg-psu-green/10 text-psu-green" : "bg-psu-rejected/10 text-psu-rejected")}>
                       {t('dfh.readyToWork')}: {readyToWork ? t('dfh.readyYes') : t('dfh.readyNo')}
                     </span>
                   )}
@@ -473,7 +473,7 @@ export function TechnicianPortal({ store, startAt, onDeepLinkHandled, onScanJob 
 
                 {DAILY_FOOD_HANDLER_GROUPS.map(group => (
                   <div key={group.key} className="space-y-2">
-                    <h5 className="text-[9px] font-black text-psu-gray/30 uppercase tracking-widest">{t(GROUP_LABEL_KEY[group.key])}</h5>
+                    <h5 className="text-[11px] font-black text-psu-gray/85 uppercase tracking-widest">{t(GROUP_LABEL_KEY[group.key])}</h5>
                     <div className="space-y-1.5">
                       {group.criteria.map(criterion => {
                         const mark = wellnessMarks[criterion.id];
@@ -486,7 +486,7 @@ export function TechnicianPortal({ store, startAt, onDeepLinkHandled, onScanJob 
                             label={criterion.labelEn ? (
                               <>
                                 <span className="font-bold text-psu-gray">{criterion.labelEn}</span>{' '}
-                                <span className="text-psu-gray/50 italic font-normal">({criterion.labelId})</span>
+                                <span className="text-psu-gray/85 italic font-normal">({criterion.labelId})</span>
                               </>
                             ) : (
                               <span className="font-bold text-psu-gray">{criterion.labelId}</span>
@@ -501,7 +501,7 @@ export function TechnicianPortal({ store, startAt, onDeepLinkHandled, onScanJob 
                                   "w-9 h-9 rounded-xl flex items-center justify-center border-2 transition-all active:scale-95",
                                   isGoodMark(mark)
                                     ? "bg-psu-green border-psu-green text-white shadow-sm shadow-psu-green/30"
-                                    : "bg-psu-bg border-psu-gray/10 text-psu-gray/30 hover:border-psu-green/40 hover:text-psu-green"
+                                    : "bg-psu-bg border-psu-gray/10 text-psu-gray/85 hover:border-psu-green/40 hover:text-psu-green"
                                 )}
                               >
                                 <Check size={16} strokeWidth={3} />
@@ -515,7 +515,7 @@ export function TechnicianPortal({ store, startAt, onDeepLinkHandled, onScanJob 
                                   "w-9 h-9 rounded-xl flex items-center justify-center border-2 transition-all active:scale-95",
                                   mark === 'x'
                                     ? "bg-psu-rejected border-psu-rejected text-white shadow-sm shadow-psu-rejected/30"
-                                    : "bg-psu-bg border-psu-gray/10 text-psu-gray/30 hover:border-psu-rejected/40 hover:text-psu-rejected"
+                                    : "bg-psu-bg border-psu-gray/10 text-psu-gray/85 hover:border-psu-rejected/40 hover:text-psu-rejected"
                                 )}
                               >
                                 <X size={16} strokeWidth={3} />
@@ -543,7 +543,7 @@ export function TechnicianPortal({ store, startAt, onDeepLinkHandled, onScanJob 
               </div>
 
               <div>
-                <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest mb-3">{t('technician.photoLabel')}</label>
+                <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-3">{t('technician.photoLabel')}</label>
                 <PhotoCapture uid={currentUser?.id} onCapture={(url) => setFormData(p => ({ ...p, photo: url }))} />
               </div>
 
@@ -599,11 +599,11 @@ export function TechnicianPortal({ store, startAt, onDeepLinkHandled, onScanJob 
                       </div>
                       <div className="min-w-0">
                         <h4 className="text-sm font-bold text-psu-gray truncate">{new Date(s.timestamp).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</h4>
-                        <p className="text-[10px] text-psu-gray/40 font-black uppercase tracking-widest mt-0.5 truncate">{titleKeyForChainType(s.type) ? t(titleKeyForChainType(s.type)!) : s.type} • ID {s.id.slice(-6)}</p>
+                        <p className="text-[10px] text-psu-gray/85 font-black uppercase tracking-widest mt-0.5 truncate">{titleKeyForChainType(s.type) ? t(titleKeyForChainType(s.type)!) : s.type} • ID {s.id.slice(-6)}</p>
                       </div>
                     </div>
                     <span className={cn(
-                      "text-[9px] font-black uppercase tracking-tighter px-2 py-1 rounded-md shrink-0 ml-2",
+                      "text-[11px] font-black uppercase tracking-tighter px-2 py-1 rounded-md shrink-0 ml-2",
                       s.status === 'APPROVED' ? "bg-psu-green/10 text-psu-green" :
                       s.status === 'REJECTED' ? "bg-psu-rejected/10 text-psu-rejected" :
                       "bg-psu-blue/10 text-psu-blue"
@@ -619,7 +619,7 @@ export function TechnicianPortal({ store, startAt, onDeepLinkHandled, onScanJob 
                       DELETE" fail-safe. */}
                   <div className="pt-3 border-t border-psu-gray/5 space-y-2">
                     {s.status === 'REJECTED' && s.rejectionReason && (
-                      <p className="text-xs text-psu-gray/60 font-medium">{s.rejectionReason}</p>
+                      <p className="text-xs text-psu-gray/85 font-medium">{s.rejectionReason}</p>
                     )}
                     <div className="flex gap-2">
                       <button

@@ -204,11 +204,11 @@ export function OpsLogsTab({
           </div>
           <div className="min-w-0">
             <h4 className="text-sm font-bold text-psu-gray truncate">{titleKey ? t(titleKey) : s.type}</h4>
-            <p className="text-[10px] text-psu-gray/40 font-black uppercase tracking-widest mt-0.5 truncate">
+            <p className="text-[10px] text-psu-gray/85 font-black uppercase tracking-widest mt-0.5 truncate">
               {s.userName} · {new Date(s.timestamp).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
             </p>
             {s.wasApprovedBeforeEdit && (
-              <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest text-psu-rejected bg-psu-rejected/10 px-2 py-0.5 rounded-full mt-1.5">
+              <span className="inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-widest text-psu-rejected bg-psu-rejected/10 px-2 py-0.5 rounded-full mt-1.5">
                 <Pencil size={10} /> {t('ops.signoff.editedAfterApproval')}
               </span>
             )}
@@ -254,7 +254,7 @@ export function OpsLogsTab({
       <div className="space-y-6">
       {mode !== 'historyOnly' && fillableDefs.length > 0 && (
         <div className="space-y-3">
-          <h3 className="text-[10px] font-black text-psu-gray/30 uppercase tracking-[0.2em] px-2">{t('ops.fillSectionTitle')}</h3>
+          <h3 className="text-[10px] font-black text-psu-gray/85 uppercase tracking-[0.2em] px-2">{t('ops.fillSectionTitle')}</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {fillableDefs.map(def => (
               <button
@@ -267,8 +267,8 @@ export function OpsLogsTab({
                 </div>
                 <div className="min-w-0">
                   <h4 className="text-sm font-bold text-psu-gray truncate">{t(def.titleKey)}</h4>
-                  <p className="text-[10px] text-psu-gray/40 font-medium mt-1 leading-relaxed">{t(def.descKey)}</p>
-                  <p className="text-[9px] font-black text-psu-gray/30 uppercase tracking-widest mt-1.5">{def.formId}</p>
+                  <p className="text-[10px] text-psu-gray/85 font-medium mt-1 leading-relaxed">{t(def.descKey)}</p>
+                  <p className="text-[11px] font-black text-psu-gray/85 uppercase tracking-widest mt-1.5">{def.formId}</p>
                 </div>
               </button>
             ))}
@@ -282,7 +282,7 @@ export function OpsLogsTab({
             onClick={() => setQueueOpen(o => !o)}
             className="w-full flex items-center justify-between px-2 py-3"
           >
-            <span className="flex items-center gap-1.5 text-[10px] font-black text-psu-gray/30 uppercase tracking-[0.2em]">
+            <span className="flex items-center gap-1.5 text-[10px] font-black text-psu-gray/85 uppercase tracking-[0.2em]">
               {t('ops.queueSectionTitle')}
               <ChevronRight size={14} className={cn("transition-transform", queueOpen && "rotate-90")} />
             </span>
@@ -308,7 +308,7 @@ export function OpsLogsTab({
                   onRowClick={setSelected}
                   desktopColumns={[
                     { header: t('common.time'), width: '90px', render: (s) => isToday(s.timestamp)
-                      ? <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest text-psu-green bg-psu-green/10 px-2 py-0.5 rounded-full">{t('ops.queue.newChip')}</span>
+                      ? <span className="inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-widest text-psu-green bg-psu-green/10 px-2 py-0.5 rounded-full">{t('ops.queue.newChip')}</span>
                       : new Date(s.timestamp).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) },
                     { header: t('common.site'), width: '1fr', render: (s) => s.siteName },
                     { header: t('common.type'), width: '1.4fr', render: (s) => { const k = titleKeyFor(s); return k ? t(k) : s.type; } },
@@ -317,13 +317,13 @@ export function OpsLogsTab({
                       header: t('common.status'), width: '170px', render: (s) => (
                         <div className="flex flex-col gap-1">
                           {isNotReadyToWork(s) && (
-                            <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest text-psu-rejected"><AlertTriangle size={10} /> {t('supervisorHK.notReadyFlag')}</span>
+                            <span className="inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-widest text-psu-rejected"><AlertTriangle size={10} /> {t('supervisorHK.notReadyFlag')}</span>
                           )}
                           {s.wasApprovedBeforeEdit && (
-                            <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest text-psu-rejected"><Pencil size={10} /> {t('ops.signoff.editedAfterApproval')}</span>
+                            <span className="inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-widest text-psu-rejected"><Pencil size={10} /> {t('ops.signoff.editedAfterApproval')}</span>
                           )}
                           {s.meta?.returned?.to === 'reviewer' && !s.meta.returned.resolved && (
-                            <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest text-psu-warning"><CornerUpLeft size={10} /> {t('ops.chain.sentBackToReviewerChip', { name: s.meta.returned.name })}</span>
+                            <span className="inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-widest text-psu-warning"><CornerUpLeft size={10} /> {t('ops.chain.sentBackToReviewerChip', { name: s.meta.returned.name })}</span>
                           )}
                           <SignoffProgress submission={s} />
                         </div>
@@ -338,11 +338,11 @@ export function OpsLogsTab({
                       <div onClick={() => setSelected(s)} className="cursor-pointer flex items-center justify-between gap-3">
                         <div className="min-w-0">
                           <h4 className="text-sm font-bold text-psu-gray truncate">{titleKey ? t(titleKey) : s.type}</h4>
-                          <p className="text-[10px] text-psu-gray/40 font-black uppercase tracking-widest mt-0.5 truncate">
+                          <p className="text-[10px] text-psu-gray/85 font-black uppercase tracking-widest mt-0.5 truncate">
                             {s.userName} · {s.siteName} · {new Date(s.timestamp).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
                           </p>
                           {flagged && (
-                            <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest text-psu-rejected bg-psu-rejected/10 px-2 py-0.5 rounded-full mt-1.5">
+                            <span className="inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-widest text-psu-rejected bg-psu-rejected/10 px-2 py-0.5 rounded-full mt-1.5">
                               <AlertTriangle size={10} /> {t('supervisorHK.notReadyFlag')}
                             </span>
                           )}
@@ -352,17 +352,17 @@ export function OpsLogsTab({
                               reviewer has no way to tell this apart from
                               a first-time submission. */}
                           {s.wasApprovedBeforeEdit && (
-                            <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest text-psu-rejected bg-psu-rejected/10 px-2 py-0.5 rounded-full mt-1.5">
+                            <span className="inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-widest text-psu-rejected bg-psu-rejected/10 px-2 py-0.5 rounded-full mt-1.5">
                               <Pencil size={10} /> {t('ops.signoff.editedAfterApproval')}
                             </span>
                           )}
                           {s.meta?.returned?.to === 'reviewer' && !s.meta.returned.resolved && (
-                            <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest text-psu-warning bg-psu-warning/10 px-2 py-0.5 rounded-full mt-1.5">
+                            <span className="inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-widest text-psu-warning bg-psu-warning/10 px-2 py-0.5 rounded-full mt-1.5">
                               <CornerUpLeft size={10} /> {t('ops.chain.sentBackToReviewerChip', { name: s.meta.returned.name })}
                             </span>
                           )}
                           {isToday(s.timestamp) && (
-                            <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest text-psu-green bg-psu-green/10 px-2 py-0.5 rounded-full mt-1.5 mr-1">
+                            <span className="inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-widest text-psu-green bg-psu-green/10 px-2 py-0.5 rounded-full mt-1.5 mr-1">
                               {t('ops.queue.newChip')}
                             </span>
                           )}
@@ -381,7 +381,7 @@ export function OpsLogsTab({
 
       {mode !== 'historyOnly' && othersWaiting.length > 0 && (
         <div className="space-y-3">
-          <h3 className="flex items-center justify-between px-2 text-[10px] font-black text-psu-gray/40 uppercase tracking-[0.2em]">
+          <h3 className="flex items-center justify-between px-2 text-[10px] font-black text-psu-gray/85 uppercase tracking-[0.2em]">
             <span className="flex items-center gap-1.5"><Clock size={14} /> {t('ops.queue.othersTitle')}</span>
             <span className="bg-psu-gray/5 px-3 py-1 rounded-full">{othersWaiting.length}</span>
           </h3>
@@ -392,10 +392,10 @@ export function OpsLogsTab({
                 <button key={r.id} onClick={() => setSelected(r)} className="w-full text-left px-5 py-4 flex items-center justify-between gap-3 hover:bg-psu-bg">
                   <div className="min-w-0">
                     <p className="text-sm font-bold text-psu-gray truncate">{k ? t(k) : r.type}</p>
-                    <p className="text-[10px] text-psu-gray/40 font-black uppercase tracking-widest mt-0.5 truncate">
+                    <p className="text-[10px] text-psu-gray/85 font-black uppercase tracking-widest mt-0.5 truncate">
                       {r.userName} · {r.siteName} · {new Date(r.timestamp).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
                     </p>
-                    <p className="text-[11px] text-psu-gray/60 mt-1">{t(reason === 'own-log' ? 'ops.queue.reasonOwn' : 'ops.queue.reasonStamped')}</p>
+                    <p className="text-[11px] text-psu-gray/85 mt-1">{t(reason === 'own-log' ? 'ops.queue.reasonOwn' : 'ops.queue.reasonStamped')}</p>
                   </div>
                   <ChevronRight size={16} className="text-psu-gray/20 shrink-0" />
                 </button>
@@ -418,13 +418,13 @@ export function OpsLogsTab({
                 <button key={r.id} onClick={() => setSelected(r)} className="w-full text-left px-5 py-4 flex items-center justify-between gap-3 hover:bg-psu-bg">
                   <div className="min-w-0">
                     <p className="text-sm font-bold text-psu-gray truncate">{k ? t(k) : r.type}</p>
-                    <p className="text-[10px] text-psu-gray/40 font-black uppercase tracking-widest mt-0.5 truncate">
+                    <p className="text-[10px] text-psu-gray/85 font-black uppercase tracking-widest mt-0.5 truncate">
                       {r.userName} · {r.siteName} · {new Date(r.timestamp).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
                     </p>
                     <p className="text-[11px] text-psu-warning mt-1 truncate">
                       {r.meta?.returned ? `${r.meta.returned.name}: ${r.meta.returned.note}` : r.rejectionReason}
                     </p>
-                    <p className="text-[10px] font-black text-psu-gray/50 uppercase tracking-widest mt-0.5 truncate">
+                    <p className="text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mt-0.5 truncate">
                       {t('ops.chain.waitingOn', { name: r.status === 'PENDING' && r.meta?.returned?.toName ? r.meta.returned.toName : r.userName })}
                     </p>
                   </div>
@@ -454,7 +454,7 @@ export function OpsLogsTab({
           <>
             <button
               onClick={() => setHistoryOpen(o => !o)}
-              className="w-full flex items-center justify-between px-2 py-3 text-[10px] font-black text-psu-gray/30 uppercase tracking-[0.2em]"
+              className="w-full flex items-center justify-between px-2 py-3 text-[10px] font-black text-psu-gray/85 uppercase tracking-[0.2em]"
             >
               {t('ops.historySectionTitle')} ({history.length})
               <ChevronRight size={14} className={cn("transition-transform", historyOpen && "rotate-90")} />

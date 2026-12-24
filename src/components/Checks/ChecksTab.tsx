@@ -85,7 +85,7 @@ export function MissedChecksBanner({ store, department, onOpen }: { store: Store
         <p className="text-[10px] font-black uppercase tracking-widest text-psu-rejected">
           {t('checks.missedToday')} · {open.length}
         </p>
-        <p className="text-xs text-psu-gray/70 mt-1 truncate">
+        <p className="text-xs text-psu-gray/85 mt-1 truncate">
           {open.slice(0, 3).map((m) => `${m.siteName} · ${m.label} · ${slotLabel(m.slot)}`).join('  •  ')}
           {open.length > 3 ? `  +${open.length - 3}` : ''}
         </p>
@@ -100,17 +100,17 @@ function MissRow({ m }: { m: MissedCheck; key?: string }) {
   return (
     <div className="p-4 flex items-center justify-between gap-3">
       <div className="min-w-0">
-        <h4 className={cn('text-sm font-bold truncate', late ? 'text-psu-gray/50' : 'text-psu-gray')}>{m.label}</h4>
-        <p className="text-[10px] text-psu-gray/40 font-black uppercase tracking-widest mt-0.5 truncate">
+        <h4 className={cn('text-sm font-bold truncate', late ? 'text-psu-gray/85' : 'text-psu-gray')}>{m.label}</h4>
+        <p className="text-[10px] text-psu-gray/85 font-black uppercase tracking-widest mt-0.5 truncate">
           {m.siteName} • {m.date} • {t('checks.due', { time: slotLabel(m.slot) })}
         </p>
       </div>
       {late ? (
-        <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest text-psu-gray/50 bg-psu-bg px-2 py-1 rounded-full shrink-0">
+        <span className="inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-widest text-psu-gray/85 bg-psu-bg px-2 py-1 rounded-full shrink-0">
           <CheckCircle2 size={11} /> {t('checks.doneLate')}
         </span>
       ) : (
-        <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest text-psu-rejected bg-psu-rejected/10 px-2 py-1 rounded-full shrink-0">
+        <span className="inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-widest text-psu-rejected bg-psu-rejected/10 px-2 py-1 rounded-full shrink-0">
           <Clock size={11} /> {slotLabel(m.slot)}
         </span>
       )}
@@ -128,18 +128,18 @@ export function MissedChecksList({ store, department }: { store: Store; departme
 
   return (
     <div className="space-y-3">
-      <h3 className="text-[10px] font-black text-psu-gray/40 uppercase tracking-[0.2em] px-1">{t('checks.missedTitle')}</h3>
+      <h3 className="text-[10px] font-black text-psu-gray/85 uppercase tracking-[0.2em] px-1">{t('checks.missedTitle')}</h3>
       {todays.length > 0 ? (
         <div className="card p-0 divide-y divide-psu-gray/5 overflow-hidden">{todays.map((m) => <MissRow key={m.id} m={m} />)}</div>
       ) : (
-        <div className="card flex items-center gap-3 text-psu-gray/50">
+        <div className="card flex items-center gap-3 text-psu-gray/85">
           <CheckCircle2 size={18} className="text-psu-green" />
           <span className="text-xs font-bold">{hasSchedules ? t('checks.allOnTime') : t('checks.noSchedules')}</span>
         </div>
       )}
       {earlier.length > 0 && (
         <>
-          <h3 className="text-[10px] font-black text-psu-gray/30 uppercase tracking-[0.2em] px-1 pt-2">{t('checks.lastDays')}</h3>
+          <h3 className="text-[10px] font-black text-psu-gray/85 uppercase tracking-[0.2em] px-1 pt-2">{t('checks.lastDays')}</h3>
           <div className="card p-0 divide-y divide-psu-gray/5 overflow-hidden">{earlier.map((m) => <MissRow key={m.id} m={m} />)}</div>
         </>
       )}
@@ -149,7 +149,7 @@ export function MissedChecksList({ store, department }: { store: Store; departme
 
 const DAY_LABELS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const inputCls = 'w-full px-3 py-2.5 bg-white border border-psu-gray/10 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-psu-blue/20';
-const labelCls = 'text-[10px] font-black text-psu-gray/40 uppercase tracking-widest';
+const labelCls = 'text-[10px] font-black text-psu-gray/85 uppercase tracking-widest';
 
 function ScheduleForm({ store, onDone }: { store: Store; onDone: () => void }) {
   const { t } = useTranslation();
@@ -241,7 +241,7 @@ function ScheduleForm({ store, onDone }: { store: Store; onDone: () => void }) {
                 key={s}
                 type="button"
                 onClick={() => setSlots((prev) => (prev.includes(s) ? prev.filter((x) => x !== s) : [...prev, s]))}
-                className={cn('px-3 py-1.5 rounded-full text-[10px] font-black tracking-widest', slots.includes(s) ? 'bg-psu-gray text-white' : 'bg-white text-psu-gray/40 border border-psu-gray/10')}
+                className={cn('px-3 py-1.5 rounded-full text-[10px] font-black tracking-widest', slots.includes(s) ? 'bg-psu-gray text-white' : 'bg-white text-psu-gray/85 border border-psu-gray/10')}
               >
                 {slotLabel(s)}
               </button>
@@ -250,7 +250,7 @@ function ScheduleForm({ store, onDone }: { store: Store; onDone: () => void }) {
         ) : (
           <>
             <input className={inputCls} value={timesText} onChange={(e) => setTimesText(e.target.value)} />
-            <p className="text-[10px] text-psu-gray/40">{t('checks.timesHint')}</p>
+            <p className="text-[10px] text-psu-gray/85">{t('checks.timesHint')}</p>
           </>
         )}
       </div>
@@ -268,18 +268,18 @@ function ScheduleForm({ store, onDone }: { store: Store; onDone: () => void }) {
                 key={i}
                 type="button"
                 onClick={() => setDays((prev) => (prev.includes(i) ? prev.filter((x) => x !== i) : [...prev, i]))}
-                className={cn('w-8 h-8 rounded-full text-[10px] font-black', days.length === 0 || days.includes(i) ? 'bg-psu-gray text-white' : 'bg-white text-psu-gray/40 border border-psu-gray/10')}
+                className={cn('w-8 h-8 rounded-full text-[10px] font-black', days.length === 0 || days.includes(i) ? 'bg-psu-gray text-white' : 'bg-white text-psu-gray/85 border border-psu-gray/10')}
               >
                 {d}
               </button>
             ))}
           </div>
-          <p className="text-[10px] text-psu-gray/40">{days.length === 0 || days.length === 7 ? t('checks.everyDay') : ''}</p>
+          <p className="text-[10px] text-psu-gray/85">{days.length === 0 || days.length === 7 ? t('checks.everyDay') : ''}</p>
         </div>
       </div>
 
       <div className="flex flex-wrap gap-2 justify-end">
-        <button type="button" onClick={onDone} className="px-4 py-2 rounded-xl text-xs font-bold text-psu-gray/60">{t('checks.cancel')}</button>
+        <button type="button" onClick={onDone} className="px-4 py-2 rounded-xl text-xs font-bold text-psu-gray/85">{t('checks.cancel')}</button>
         {assets.length > 1 && !assetId && (
           <button type="button" disabled={!canSave} onClick={() => save(true)} className="px-4 py-2 rounded-xl text-xs font-bold bg-white border border-psu-gray/10 disabled:opacity-40">
             {t('checks.allAssets')}
@@ -303,15 +303,15 @@ export function CheckSchedulePanel({ store }: { store: Store }) {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between px-1">
-        <h3 className="text-[10px] font-black text-psu-gray/40 uppercase tracking-[0.2em]">{t('checks.scheduleTitle')}</h3>
+        <h3 className="text-[10px] font-black text-psu-gray/85 uppercase tracking-[0.2em]">{t('checks.scheduleTitle')}</h3>
         {!adding && (
           <button type="button" onClick={() => setAdding(true)} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-psu-gray text-white text-[10px] font-black uppercase tracking-widest">
             <Plus size={12} /> {t('checks.addSchedule')}
           </button>
         )}
       </div>
-      <p className="text-xs text-psu-gray/50 px-1">{t('checks.scheduleHint')}</p>
-      {!isFirebaseConfigured && <p className="text-[10px] text-psu-gray/40 px-1">{t('checks.demoNote')}</p>}
+      <p className="text-xs text-psu-gray/85 px-1">{t('checks.scheduleHint')}</p>
+      {!isFirebaseConfigured && <p className="text-[10px] text-psu-gray/85 px-1">{t('checks.demoNote')}</p>}
       {adding && <ScheduleForm store={store} onDone={() => setAdding(false)} />}
       {schedules.length > 0 && (
         <div className="card p-0 divide-y divide-psu-gray/5 overflow-hidden">
@@ -319,7 +319,7 @@ export function CheckSchedulePanel({ store }: { store: Store }) {
             <div key={c.id} className={cn('p-4 flex items-center justify-between gap-3', !c.active && 'opacity-50')}>
               <div className="min-w-0">
                 <h4 className="text-sm font-bold text-psu-gray break-words">{c.label}</h4>
-                <p className="text-[10px] text-psu-gray/40 font-black uppercase tracking-widest mt-0.5 truncate">
+                <p className="text-[10px] text-psu-gray/85 font-black uppercase tracking-widest mt-0.5 truncate">
                   {c.siteName} • {c.slots.map(slotLabel).join(', ')}
                   {c.days && c.days.length > 0 ? ` • ${c.days.map((d) => DAY_LABELS[d]).join('')}` : ''}
                   {` • +${c.graceMinutes}m`}
@@ -330,7 +330,7 @@ export function CheckSchedulePanel({ store }: { store: Store }) {
                   type="button"
                   onClick={() => store.updateCheckSchedule(c.id, { active: !c.active })}
                   aria-label={c.active ? t('checks.pause') : t('checks.resume')}
-                  className="p-2 rounded-xl text-psu-gray/50 hover:text-psu-gray"
+                  className="p-2 rounded-xl text-psu-gray/85 hover:text-psu-gray"
                 >
                   {c.active ? <Pause size={16} /> : <Play size={16} />}
                 </button>

@@ -182,7 +182,7 @@ export function RestroomForm({ store, onCancel, onSubmitted, editingSubmission }
       <div className="card space-y-5">
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest mb-2">{t('ops.restroom.sectionLabel')}</label>
+            <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2">{t('ops.restroom.sectionLabel')}</label>
             <input
               type="text"
               value={section}
@@ -192,7 +192,7 @@ export function RestroomForm({ store, onCancel, onSubmitted, editingSubmission }
             />
           </div>
           <div>
-            <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest mb-2 flex items-center gap-1.5">
+            <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2 flex items-center gap-1.5">
               <Clock size={12} /> {today}
             </label>
             <div className="grid grid-cols-3 gap-2">
@@ -202,7 +202,7 @@ export function RestroomForm({ store, onCancel, onSubmitted, editingSubmission }
                   <button key={s} type="button" onClick={() => setActiveSlot(s)}
                     className={cn(
                       "relative py-3 rounded-xl text-xs font-black transition-all",
-                      activeSlot === s ? "bg-psu-green text-white shadow-md shadow-psu-green/20" : done ? "bg-psu-green/10 text-psu-green" : "bg-psu-bg text-psu-gray/50"
+                      activeSlot === s ? "bg-psu-green text-white shadow-md shadow-psu-green/20" : done ? "bg-psu-green/10 text-psu-green" : "bg-psu-bg text-psu-gray/85"
                     )}
                   >
                     {s}:00
@@ -231,7 +231,7 @@ export function RestroomForm({ store, onCancel, onSubmitted, editingSubmission }
           language={language}
         />
       ) : (
-        <div className="card text-center py-8 text-xs text-psu-gray/40 font-medium">{t('ops.restroom.sectionRequiredHint')}</div>
+        <div className="card text-center py-8 text-xs text-psu-gray/85 font-medium">{t('ops.restroom.sectionRequiredHint')}</div>
       )}
     </div>
   );
@@ -284,7 +284,7 @@ function RestroomChecklistBody({
 
       {RESTROOM_GROUPS.map(group => (
         <div key={group.key} className="card space-y-3">
-          <h4 className="text-[10px] font-black text-psu-gray/30 uppercase tracking-[0.2em] border-b border-psu-gray/5 pb-2">
+          <h4 className="text-[10px] font-black text-psu-gray/85 uppercase tracking-[0.2em] border-b border-psu-gray/5 pb-2">
             {language === 'id' ? group.titleId : group.titleEn}
           </h4>
           {group.items.map(item => {
@@ -304,7 +304,7 @@ function RestroomChecklistBody({
                       "px-3 py-2 rounded-xl text-[10px] font-black uppercase transition-all",
                       marks[item.id] === mark
                         ? (mark === 'rusak' || mark === 'tidak' ? "bg-psu-rejected text-white" : "bg-psu-green text-white")
-                        : "bg-psu-bg text-psu-gray/40 border border-psu-gray/10"
+                        : "bg-psu-bg text-psu-gray/85 border border-psu-gray/10"
                     )}
                   >
                     {t(`ops.restroom.mark.${mark}`)}
@@ -318,14 +318,14 @@ function RestroomChecklistBody({
 
       <div className="flex gap-3">
         {onCancel && (
-          <button onClick={onCancel} className="flex-1 py-4 text-psu-gray/40 font-black text-[10px] uppercase tracking-widest">
+          <button onClick={onCancel} className="flex-1 py-4 text-psu-gray/85 font-black text-[10px] uppercase tracking-widest">
             {t('common.cancel')}
           </button>
         )}
         <button
           onClick={handleSave}
           disabled={isSaving}
-          className={cn("flex-[2] py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg transition-all active:scale-95", allMarked ? "bg-psu-green text-white shadow-psu-green/20" : "bg-psu-gray/20 text-psu-gray/40")}
+          className={cn("flex-[2] py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg transition-all active:scale-95", allMarked ? "bg-psu-green text-white shadow-psu-green/20" : "bg-psu-gray/20 text-psu-gray/85")}
         >
           {isSaving ? t('common.loading') : saveLabel}
         </button>
@@ -377,11 +377,11 @@ function RestroomSlotEditor({
       <div className="card space-y-5">
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest mb-2">{t('ops.restroom.sectionLabel')}</label>
+            <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2">{t('ops.restroom.sectionLabel')}</label>
             <div className={cn("w-full text-center text-xl font-black py-3 bg-psu-bg border-2 border-psu-gray/10 rounded-2xl", sectionLocked && "opacity-60")}>{section}</div>
           </div>
           <div>
-            <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest mb-2 flex items-center gap-1.5">
+            <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2 flex items-center gap-1.5">
               <Clock size={12} /> {t('ops.slotLabel')}
             </label>
             <div className="py-3 rounded-xl text-xs font-black text-center bg-psu-green text-white shadow-md shadow-psu-green/20">{slot}:00</div>

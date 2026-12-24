@@ -115,7 +115,7 @@ function NoteAction({ label, icon, placeholder, confirmLabel, tone, onConfirm }:
         className={cn('w-full p-4 bg-psu-bg border rounded-2xl text-sm font-medium focus:outline-none h-24', error ? 'border-psu-rejected' : 'border-psu-gray/10')} />
       {error && <p className="text-[10px] text-psu-rejected font-bold">{t('ops.signoff.rejectReasonRequired')}</p>}
       <div className="flex gap-3">
-        <button type="button" onClick={() => { setOpen(false); setNote(''); setError(false); }} className="flex-1 py-3 text-psu-gray/40 font-black text-[10px] uppercase tracking-widest">{t('common.cancel')}</button>
+        <button type="button" onClick={() => { setOpen(false); setNote(''); setError(false); }} className="flex-1 py-3 text-psu-gray/85 font-black text-[10px] uppercase tracking-widest">{t('common.cancel')}</button>
         <button type="button" onClick={() => { if (!note.trim()) { setError(true); return; } onConfirm(note.trim()); setOpen(false); setNote(''); }}
           className={cn('flex-[2] py-3 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest', tone === 'warn' ? 'bg-psu-warning' : 'bg-psu-blue')}>
           {confirmLabel}
@@ -165,14 +165,14 @@ function SendBackAction({ s, me, label, tone, onConfirm }: {
       {error && <p className="text-[10px] text-psu-rejected font-bold">{t('ops.signoff.rejectReasonRequired')}</p>}
       {options.length > 1 && (
         <div className="space-y-2">
-          <p className="text-[10px] font-black uppercase tracking-widest text-psu-gray/50">{t('ops.chain.whoFixes')}</p>
+          <p className="text-[10px] font-black uppercase tracking-widest text-psu-gray/85">{t('ops.chain.whoFixes')}</p>
           {options.map(o => (
             <label key={o.target} className={cn('flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer',
               target !== o.target ? 'border-psu-gray/10' : tone === 'reject' ? 'border-psu-rejected bg-psu-rejected/5' : 'border-psu-warning bg-psu-warning/5')}>
               <input type="radio" name={`sendback-${s.id}`} checked={target === o.target} onChange={() => setTarget(o.target)} />
               <span className="min-w-0">
                 <span className="block text-sm font-bold text-psu-gray">{o.name}</span>
-                <span className="block text-[10px] font-bold text-psu-gray/50">
+                <span className="block text-[10px] font-bold text-psu-gray/85">
                   {o.role ? t(`rolesShort.${o.role}`) : ''}{o.target === 'filer' ? ` · ${t('ops.chain.filledItIn')}` : ` · ${t(`ops.signoff.${o.target}`)}`}
                 </span>
               </span>
@@ -181,7 +181,7 @@ function SendBackAction({ s, me, label, tone, onConfirm }: {
         </div>
       )}
       <div className="flex gap-3">
-        <button type="button" onClick={() => { setOpen(false); setNote(''); setError(false); }} className="flex-1 py-3 text-psu-gray/40 font-black text-[10px] uppercase tracking-widest">{t('common.cancel')}</button>
+        <button type="button" onClick={() => { setOpen(false); setNote(''); setError(false); }} className="flex-1 py-3 text-psu-gray/85 font-black text-[10px] uppercase tracking-widest">{t('common.cancel')}</button>
         <button type="button" onClick={() => { if (!note.trim()) { setError(true); return; } onConfirm(note.trim(), target, options.find(o => o.target === target)?.name || ''); setOpen(false); setNote(''); }}
           className={cn('flex-[2] py-3 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest', tone === 'reject' ? 'bg-psu-rejected' : 'bg-psu-warning')}>
           {t('ops.chain.sendBackTo', { name: options.find(o => o.target === target)?.name || '' })}
@@ -200,12 +200,12 @@ function LogActivity({ s }: { s: Submission }) {
     a === 'stamped' ? <CheckCircle2 size={14} className="text-psu-green" />
     : a === 'sent_back' ? <CornerUpLeft size={14} className="text-psu-rejected" />
     : a === 'resolved' ? <Send size={14} className="text-psu-blue" />
-    : a === 'edited' ? <Pencil size={14} className="text-psu-gray/60" />
-    : <Stamp size={14} className="text-psu-gray/60" />;
+    : a === 'edited' ? <Pencil size={14} className="text-psu-gray/85" />
+    : <Stamp size={14} className="text-psu-gray/85" />;
   const role = (r?: string) => r ? ` (${t(`rolesShort.${r}`)})` : '';
   return (
     <div className="card !p-4 md:!p-5 space-y-3 print:hidden">
-      <p className="text-[10px] font-black text-psu-gray/40 uppercase tracking-widest">{t('logTimeline.title')}</p>
+      <p className="text-[10px] font-black text-psu-gray/85 uppercase tracking-widest">{t('logTimeline.title')}</p>
       <ol className="relative border-l-2 border-psu-gray/10 ml-2 space-y-4">
         {events.map((e, i) => (
           <li key={i} className="ml-4">
@@ -217,8 +217,8 @@ function LogActivity({ s }: { s: Submission }) {
                 to: e.to ? e.to.name + role(e.to.role) : '',
               })}
             </p>
-            <p className="text-[10px] font-bold text-psu-gray/40">{new Date(e.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</p>
-            {e.note && <p className="text-xs text-psu-gray/70 mt-1 bg-psu-gray/[0.03] rounded-lg px-3 py-2">“{e.note}”</p>}
+            <p className="text-[10px] font-bold text-psu-gray/85">{new Date(e.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</p>
+            {e.note && <p className="text-xs text-psu-gray/85 mt-1 bg-psu-gray/[0.03] rounded-lg px-3 py-2">“{e.note}”</p>}
           </li>
         ))}
       </ol>
@@ -291,7 +291,7 @@ export function SubmissionDetailPage({ store, submission, onBack, canStamp, onSt
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between print:hidden">
-        <button onClick={onBack} className="flex items-center gap-2 text-xs font-black text-psu-gray/40 uppercase tracking-widest hover:text-psu-gray transition-colors py-2">
+        <button onClick={onBack} className="flex items-center gap-2 text-xs font-black text-psu-gray/85 uppercase tracking-widest hover:text-psu-gray transition-colors py-2">
           <ChevronLeft size={16} /> {t('inspection.backToList')}
         </button>
         {PrintSheet && (
@@ -307,7 +307,7 @@ export function SubmissionDetailPage({ store, submission, onBack, canStamp, onSt
         <div className="card space-y-4">
           <div>
             <h2 className="text-xl md:text-2xl font-black text-psu-gray">{titleKey ? t(titleKey) : s.type}</h2>
-            <p className="text-xs text-psu-gray/40 font-black uppercase tracking-widest mt-1">
+            <p className="text-xs text-psu-gray/85 font-black uppercase tracking-widest mt-1">
               {s.userName} · {t(`rolesShort.${s.role}`)} · {s.siteName} · {new Date(s.timestamp).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
             </p>
           </div>
@@ -326,10 +326,10 @@ export function SubmissionDetailPage({ store, submission, onBack, canStamp, onSt
               <p className="text-[10px] font-black text-psu-rejected uppercase tracking-widest">
                 {s.meta?.returned ? t('ops.chain.returnedBanner', { name: s.meta.returned.name, role: t(`rolesShort.${s.meta.returned.role}`) }) : t('ops.signoff.rejectedBanner')}
               </p>
-              <p className="text-xs text-psu-gray/70 font-medium">{s.meta?.returned?.note || s.rejectionReason}</p>
+              <p className="text-xs text-psu-gray/85 font-medium">{s.meta?.returned?.note || s.rejectionReason}</p>
               {isOwner
-                ? <p className="text-[11px] text-psu-gray/50">{t('ops.chain.ownerHint')}</p>
-                : <p className="text-[11px] font-bold text-psu-gray/50">{t('ops.chain.waitingFix', { name: s.userName })}</p>}
+                ? <p className="text-[11px] text-psu-gray/85">{t('ops.chain.ownerHint')}</p>
+                : <p className="text-[11px] font-bold text-psu-gray/85">{t('ops.chain.waitingFix', { name: s.userName })}</p>}
             </div>
           )}
 
@@ -339,7 +339,7 @@ export function SubmissionDetailPage({ store, submission, onBack, canStamp, onSt
                 {t('ops.chain.sentBackToReviewerBanner', { name: ret.name, role: t(`rolesShort.${ret.role}`), to: ret.toName || '' })}
               </p>
               <p className="text-sm text-psu-gray font-medium">“{ret.note}”</p>
-              <p className="text-[11px] font-bold text-psu-gray/50">
+              <p className="text-[11px] font-bold text-psu-gray/85">
                 {canResolve ? t('ops.chain.reviewerHint') : t('ops.chain.waitingFix', { name: ret.toName || '' })}
               </p>
             </div>
@@ -348,10 +348,10 @@ export function SubmissionDetailPage({ store, submission, onBack, canStamp, onSt
           {s.status !== 'REJECTED' && s.meta?.returned && !backToReviewer && (
             <div className="bg-psu-warning/10 border border-psu-warning/20 rounded-2xl p-4 space-y-1">
               <p className="text-[10px] font-black text-psu-warning uppercase tracking-widest">{t('ops.chain.wasReturned', { name: s.meta.returned.name })}</p>
-              <p className="text-xs text-psu-gray/70">{s.meta.returned.note}</p>
+              <p className="text-xs text-psu-gray/85">{s.meta.returned.note}</p>
               {s.meta.returned.resolved
-                ? <p className="text-xs text-psu-gray/70"><b>{t('ops.chain.fixNoteLabel')} ({s.meta.returned.resolved.name}):</b> {s.meta.returned.resolved.note}</p>
-                : s.meta.fixNote && <p className="text-xs text-psu-gray/70"><b>{t('ops.chain.fixNoteLabel')}:</b> {s.meta.fixNote}</p>}
+                ? <p className="text-xs text-psu-gray/85"><b>{t('ops.chain.fixNoteLabel')} ({s.meta.returned.resolved.name}):</b> {s.meta.returned.resolved.note}</p>
+                : s.meta.fixNote && <p className="text-xs text-psu-gray/85"><b>{t('ops.chain.fixNoteLabel')}:</b> {s.meta.fixNote}</p>}
             </div>
           )}
 
@@ -431,12 +431,12 @@ export function SubmissionDetailPage({ store, submission, onBack, canStamp, onSt
             </PaperViewer>
             {s.items.some(i => i.photoUrl) && (
               <div className="card space-y-3">
-                <p className="text-[10px] font-black text-psu-gray/40 uppercase tracking-widest">{t('ops.paper.photos')}</p>
+                <p className="text-[10px] font-black text-psu-gray/85 uppercase tracking-widest">{t('ops.paper.photos')}</p>
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                   {s.items.filter(i => i.photoUrl).map((item, idx) => (
                     <button key={idx} type="button" onClick={() => setLightboxUrl(cloudinaryUrl(item.photoUrl, 1600) ?? null)} className="text-left">
                       <img src={cloudinaryUrl(item.photoUrl, 500)} className="w-full h-32 object-cover rounded-xl" alt="" />
-                      <p className="text-[10px] text-psu-gray/60 mt-1 line-clamp-2">{item.question}</p>
+                      <p className="text-[10px] text-psu-gray/85 mt-1 line-clamp-2">{item.question}</p>
                     </button>
                   ))}
                 </div>
@@ -449,13 +449,13 @@ export function SubmissionDetailPage({ store, submission, onBack, canStamp, onSt
               <div key={idx} className="bg-white border border-psu-gray/10 p-4 rounded-2xl">
                 <p className="text-xs font-bold text-psu-gray">{item.question}</p>
                 {item.answer !== '' && item.answer !== undefined && (
-                  <p className="text-xs text-psu-gray/60 mt-1 flex items-center gap-1.5">
+                  <p className="text-xs text-psu-gray/85 mt-1 flex items-center gap-1.5">
                     {item.answer === true && <CheckCircle2 size={13} className="text-psu-green shrink-0" />}
                     {item.answer === false && <XCircle size={13} className="text-psu-rejected shrink-0" />}
                     {item.answer === true ? t('supervisorHK.pass') : item.answer === false ? t('supervisorHK.fail') : String(item.answer)}
                   </p>
                 )}
-                {item.remarks && <p className="text-[10px] text-psu-gray/40 mt-1 italic">{item.remarks}</p>}
+                {item.remarks && <p className="text-[10px] text-psu-gray/85 mt-1 italic">{item.remarks}</p>}
                 {item.photoUrl && (
                   <button type="button" onClick={() => setLightboxUrl(cloudinaryUrl(item.photoUrl, 1600) ?? null)} className="block mt-2">
                     <img src={cloudinaryUrl(item.photoUrl, 500)} className="w-full h-32 object-cover rounded-xl" alt="" />

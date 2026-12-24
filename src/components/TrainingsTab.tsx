@@ -52,7 +52,7 @@ export function TrainingsTab({ trainings, userId, onComplete }: TrainingsTabProp
               
               <div className="flex-1 min-w-0">
                 <h4 className="font-bold text-psu-gray text-sm truncate">{module.title}</h4>
-                <p className="text-[10px] text-psu-gray/40 font-black uppercase tracking-widest truncate mt-0.5">{module.description}</p>
+                <p className="text-[10px] text-psu-gray/85 font-black uppercase tracking-widest truncate mt-0.5">{module.description}</p>
               </div>
 
               {isCompleted ? (

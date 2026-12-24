@@ -208,8 +208,8 @@ export function PaperViewer({ landscape, children }: { landscape: boolean; child
   return (
     <div className="card !p-3 md:!p-4 space-y-2 print:hidden">
       <div className="flex items-center justify-between gap-2 flex-wrap">
-        <p className="text-[10px] font-bold text-psu-gray/40 hidden md:block">{t('ops.paper.hintDesktop')}</p>
-        <p className="text-[10px] font-bold text-psu-gray/40 md:hidden">{t('ops.paper.hintPhone')}</p>
+        <p className="text-[10px] font-bold text-psu-gray/85 hidden md:block">{t('ops.paper.hintDesktop')}</p>
+        <p className="text-[10px] font-bold text-psu-gray/85 md:hidden">{t('ops.paper.hintPhone')}</p>
         <Toolbar z={inline} full={false} onFull={() => setFull(true)} />
       </div>
       {!full && (
@@ -220,7 +220,7 @@ export function PaperViewer({ landscape, children }: { landscape: boolean; child
       {full && createPortal(
         <div className="fixed inset-0 z-[100] bg-neutral-200 flex flex-col print:hidden" role="dialog" aria-modal="true">
           <div className="flex items-center justify-between gap-2 px-3 py-2 bg-white shadow-sm" style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}>
-            <p className="text-[10px] font-black uppercase tracking-widest text-psu-gray/50 truncate">{t('ops.paper.fullScreen')}</p>
+            <p className="text-[10px] font-black uppercase tracking-widest text-psu-gray/85 truncate">{t('ops.paper.fullScreen')}</p>
             <Toolbar z={big} full onFull={() => setFull(false)} onRotate={() => setRotated(r => !r)} />
           </div>
           <Stage z={big} paperWidth={paperWidth} className="flex-1 p-2">

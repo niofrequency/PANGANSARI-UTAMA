@@ -33,7 +33,7 @@ export function LegalPageShell({
       <header className="bg-white border-b border-psu-gray/10 sticky top-0 z-30 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
         <a
           href="/"
-          className="flex items-center gap-2 text-psu-gray/60 hover:text-psu-gray text-xs font-bold transition-colors"
+          className="flex items-center gap-2 text-psu-gray/85 hover:text-psu-gray text-xs font-bold transition-colors"
         >
           <ArrowLeft size={16} />
           {t('legal.backHome')}
@@ -55,7 +55,7 @@ export function LegalPageShell({
           </div>
           <h1 className="text-xl font-bold tracking-tight text-psu-gray">{t(titleKey)}</h1>
         </div>
-        <p className="text-[10px] text-psu-gray/40 font-black uppercase tracking-widest mb-8 ml-[52px]">
+        <p className="text-[10px] text-psu-gray/85 font-black uppercase tracking-widest mb-8 ml-[52px]">
           {t('legal.lastUpdated')} — {LEGAL_LAST_UPDATED}
         </p>
 
@@ -65,7 +65,7 @@ export function LegalPageShell({
               <h2 className="text-sm font-bold text-psu-gray mb-2">
                 {language === 'id' ? section.headingId : section.headingEn}
               </h2>
-              <div className="text-xs text-psu-gray/60 font-medium leading-relaxed space-y-2">
+              <div className="text-xs text-psu-gray/85 font-medium leading-relaxed space-y-2">
                 {(language === 'id' ? section.bodyId : section.bodyEn).split('\n\n').map((para, j) => (
                   <p key={j}>{para}</p>
                 ))}
@@ -74,7 +74,7 @@ export function LegalPageShell({
           ))}
         </div>
 
-        <p className="text-[11px] text-psu-gray/40 font-medium mt-6 px-1">{t('legal.contactNote')}</p>
+        <p className="text-[11px] text-psu-gray/85 font-medium mt-6 px-1">{t('legal.contactNote')}</p>
 
         <nav className="flex flex-wrap gap-2 mt-8 pt-6 border-t border-psu-gray/10">
           {LEGAL_PAGES.map(page => (
@@ -85,7 +85,7 @@ export function LegalPageShell({
                 'px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest transition-colors',
                 page.href === activeHref
                   ? 'bg-psu-gray text-white'
-                  : 'bg-white text-psu-gray/50 border border-psu-gray/10 hover:text-psu-gray'
+                  : 'bg-white text-psu-gray/85 border border-psu-gray/10 hover:text-psu-gray'
               )}
             >
               {t(page.labelKey)}
@@ -94,7 +94,7 @@ export function LegalPageShell({
         </nav>
 
         <div className="mt-8 text-center">
-          <span className="text-[9px] text-psu-gray/30 font-black uppercase tracking-[0.2em]">{t('legal.companyLine')}</span>
+          <span className="text-[11px] text-psu-gray/85 font-black uppercase tracking-[0.2em]">{t('legal.companyLine')}</span>
         </div>
       </main>
     </div>

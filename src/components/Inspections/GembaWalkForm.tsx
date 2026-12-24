@@ -28,7 +28,7 @@ const EVAL_STYLE: Record<GembaEvaluation, string> = {
   Conform: 'bg-psu-green text-white border-psu-green',
   'Not Conform': 'bg-psu-rejected text-white border-psu-rejected',
   'Non Observed': 'bg-psu-warning text-white border-psu-warning',
-  'N/A': 'bg-psu-gray/10 text-psu-gray/60 border-psu-gray/10',
+  'N/A': 'bg-psu-gray/10 text-psu-gray/85 border-psu-gray/10',
 };
 
 type Payload = Omit<Submission, 'id' | 'userId' | 'userName' | 'role' | 'siteId' | 'siteName' | 'timestamp' | 'status'>;
@@ -193,24 +193,24 @@ export function GembaWalkForm({ onSubmit, renderPrint, onCancel, inspectorName, 
       {editingSubmission && <ResubmitNotice />}
       <div className="card space-y-1">
         <h2 className="text-lg font-black text-psu-gray">{t('gemba.formTitle')}</h2>
-        <p className="text-xs text-psu-gray/50 font-medium">{t('gemba.formSubtitle')}</p>
-        <p className="text-[10px] text-psu-gray/30 font-black uppercase tracking-widest pt-1">{t('gemba.docRef')}</p>
+        <p className="text-xs text-psu-gray/85 font-medium">{t('gemba.formSubtitle')}</p>
+        <p className="text-[10px] text-psu-gray/85 font-black uppercase tracking-widest pt-1">{t('gemba.docRef')}</p>
         {renderPrint && <div className="flex justify-end pt-2"><PaperPrintButton renderSheet={() => renderPrint(buildPayload())} /></div>}
       </div>
 
       <div className="card space-y-4">
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest mb-2">{t('gemba.projectLabel')}</label>
+            <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2">{t('gemba.projectLabel')}</label>
             <input value={project} onChange={e => setProject(e.target.value)} placeholder={t('gemba.projectPlaceholder')} className="input-field" />
           </div>
           <div>
-            <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest mb-2">{t('gemba.unitLabel')}</label>
+            <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2">{t('gemba.unitLabel')}</label>
             <input value={unit} onChange={e => setUnit(e.target.value)} placeholder={t('gemba.unitPlaceholder')} className="input-field" />
           </div>
         </div>
         <div>
-          <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest mb-2">{t('gemba.areaLabel')}</label>
+          <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2">{t('gemba.areaLabel')}</label>
           <input
             ref={areaFieldRef}
             value={areaAudited}
@@ -221,15 +221,15 @@ export function GembaWalkForm({ onSubmit, renderPrint, onCancel, inspectorName, 
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest mb-2">{t('gemba.auditorsLabel')}</label>
+            <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2">{t('gemba.auditorsLabel')}</label>
             <input value={auditors} onChange={e => setAuditors(e.target.value)} placeholder={t('gemba.auditorsPlaceholder')} className="input-field" />
           </div>
           <div>
-            <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest mb-2">{t('gemba.dateLabel')}</label>
-            <div className="input-field bg-psu-gray/5 text-psu-gray/70">{new Date().toLocaleDateString(language === 'id' ? 'id-ID' : undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</div>
+            <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2">{t('gemba.dateLabel')}</label>
+            <div className="input-field bg-psu-gray/5 text-psu-gray/85">{new Date().toLocaleDateString(language === 'id' ? 'id-ID' : undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</div>
           </div>
         </div>
-        <p className="text-[11px] text-psu-gray/40 font-medium leading-relaxed border-t border-psu-gray/5 pt-4">{t('gemba.instructionNote')}</p>
+        <p className="text-[11px] text-psu-gray/85 font-medium leading-relaxed border-t border-psu-gray/5 pt-4">{t('gemba.instructionNote')}</p>
         {sections.length === 1 && (
           <p className="text-[11px] text-psu-blue font-bold bg-psu-blue/5 rounded-xl px-3 py-2">{t('gemba.sectionAOnlyNote')}</p>
         )}
@@ -238,19 +238,19 @@ export function GembaWalkForm({ onSubmit, renderPrint, onCancel, inspectorName, 
       {/* Sticky progress/score summary */}
       <div className="card flex items-center justify-between gap-4 sticky top-2 z-10 shadow-lg">
         <div>
-          <p className="text-[9px] font-black text-psu-gray/40 uppercase tracking-widest">{t('gemba.overallProgress')}</p>
+          <p className="text-[11px] font-black text-psu-gray/85 uppercase tracking-widest">{t('gemba.overallProgress')}</p>
           <p className="text-sm font-black text-psu-gray">{overall.answered}/{totalItems}</p>
         </div>
         <div className="h-8 w-px bg-psu-gray/10" />
         <div className="text-right">
-          <p className="text-[9px] font-black text-psu-gray/40 uppercase tracking-widest">{t('gemba.complianceScore')}</p>
+          <p className="text-[11px] font-black text-psu-gray/85 uppercase tracking-widest">{t('gemba.complianceScore')}</p>
           <p className="text-sm font-black text-psu-gray">{overall.compliancePct !== null ? `${Math.round(overall.compliancePct)}%` : '—'}</p>
         </div>
       </div>
 
       {visibleSections.map(section => (
         <div key={section.key} className="space-y-3">
-          <h3 className="text-[11px] font-black text-psu-gray/50 uppercase tracking-[0.15em] px-2">
+          <h3 className="text-[11px] font-black text-psu-gray/85 uppercase tracking-[0.15em] px-2">
             {t(`gemba.section${section.key}`)}
           </h3>
           {section.categories.map(cat => {
@@ -270,14 +270,14 @@ export function GembaWalkForm({ onSubmit, renderPrint, onCancel, inspectorName, 
                     </div>
                     <div className="min-w-0">
                       <h4 className="text-sm font-bold text-psu-gray truncate">{language === 'id' ? cat.titleId : cat.titleEn}</h4>
-                      <p className="text-[10px] text-psu-gray/40 font-black uppercase tracking-widest">
+                      <p className="text-[10px] text-psu-gray/85 font-black uppercase tracking-widest">
                         {t('gemba.sectionProgress', { answered: stats.answered, total: stats.total })}
                       </p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     {stats.answered === stats.total && <span className="w-2 h-2 rounded-full bg-psu-green" />}
-                    <ChevronDown size={18} className={cn("text-psu-gray/30 transition-transform", isOpen && "rotate-180")} />
+                    <ChevronDown size={18} className={cn("text-psu-gray/85 transition-transform", isOpen && "rotate-180")} />
                   </div>
                 </button>
 
@@ -296,7 +296,7 @@ export function GembaWalkForm({ onSubmit, renderPrint, onCancel, inspectorName, 
                           return (
                             <div key={item.id} className={cn("p-5 space-y-3", missing && "bg-psu-rejected/5")}>
                               <div>
-                                <p className="text-xs text-psu-gray/70 font-medium leading-relaxed">
+                                <p className="text-xs text-psu-gray/85 font-medium leading-relaxed">
                                   {language === 'id' ? item.descId : item.descEn}
                                 </p>
                               </div>
@@ -308,7 +308,7 @@ export function GembaWalkForm({ onSubmit, renderPrint, onCancel, inspectorName, 
                                     onClick={() => setAnswers(p => ({ ...p, [item.id]: opt }))}
                                     className={cn(
                                       "flex-1 min-w-[70px] py-2.5 rounded-xl text-[10px] font-black border-2 transition-all active:scale-95",
-                                      code === opt ? EVAL_STYLE[opt] : "bg-psu-bg border-psu-gray/10 text-psu-gray/40"
+                                      code === opt ? EVAL_STYLE[opt] : "bg-psu-bg border-psu-gray/10 text-psu-gray/85"
                                     )}
                                   >
                                     {t(`gemba.${EVAL_KEY[opt]}`)}
@@ -340,7 +340,7 @@ export function GembaWalkForm({ onSubmit, renderPrint, onCancel, inspectorName, 
                                       {assignableUsers.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
                                     </select>
                                     <div>
-                                      <label className="block text-[8px] font-black text-psu-gray/30 uppercase tracking-widest mb-1">{t('gemba.dueDateLabel')}</label>
+                                      <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-1">{t('gemba.dueDateLabel')}</label>
                                       <input
                                         type="date"
                                         value={dueDates[item.id] || ''}
@@ -372,13 +372,13 @@ export function GembaWalkForm({ onSubmit, renderPrint, onCancel, inspectorName, 
 
       {/* Section C — reference / discussion guide, not scored */}
       <div className="card space-y-5">
-        <h3 className="text-[11px] font-black text-psu-gray/50 uppercase tracking-[0.15em]">{t('gemba.threeInARowTitle')}</h3>
-        <p className="text-xs text-psu-gray/60 font-medium">{language === 'id' ? THREE_IN_A_ROW_TITLE.id : THREE_IN_A_ROW_TITLE.en}</p>
+        <h3 className="text-[11px] font-black text-psu-gray/85 uppercase tracking-[0.15em]">{t('gemba.threeInARowTitle')}</h3>
+        <p className="text-xs text-psu-gray/85 font-medium">{language === 'id' ? THREE_IN_A_ROW_TITLE.id : THREE_IN_A_ROW_TITLE.en}</p>
 
         <div className="overflow-x-auto -mx-1">
           <table className="w-full text-xs">
             <thead>
-              <tr className="text-[9px] font-black text-psu-gray/40 uppercase tracking-widest text-left">
+              <tr className="text-[11px] font-black text-psu-gray/85 uppercase tracking-widest text-left">
                 <th className="p-2">{t('gemba.levelHeader')}</th>
                 <th className="p-2">{t('gemba.positionHeader')}</th>
               </tr>
@@ -387,7 +387,7 @@ export function GembaWalkForm({ onSubmit, renderPrint, onCancel, inspectorName, 
               {THREE_IN_A_ROW_ROLES.map(role => (
                 <tr key={role.level} className="border-t border-psu-gray/5">
                   <td className="p-2 font-bold text-psu-gray">{role.level}</td>
-                  <td className="p-2 text-psu-gray/60">{role.position}</td>
+                  <td className="p-2 text-psu-gray/85">{role.position}</td>
                 </tr>
               ))}
             </tbody>
@@ -395,7 +395,7 @@ export function GembaWalkForm({ onSubmit, renderPrint, onCancel, inspectorName, 
         </div>
 
         <div className="space-y-2 border-t border-psu-gray/5 pt-4">
-          <h4 className="text-[10px] font-black text-psu-gray/30 uppercase tracking-widest">{t('gemba.stepsToFollowTitle')}</h4>
+          <h4 className="text-[10px] font-black text-psu-gray/85 uppercase tracking-widest">{t('gemba.stepsToFollowTitle')}</h4>
           <div className="flex flex-wrap gap-2">
             {THREE_IN_A_ROW_STEPS.map(step => (
               <div key={step.num} className="flex items-center gap-2 bg-psu-bg border border-psu-gray/10 rounded-xl px-3 py-2">
@@ -407,20 +407,20 @@ export function GembaWalkForm({ onSubmit, renderPrint, onCancel, inspectorName, 
         </div>
 
         <div className="space-y-2 border-t border-psu-gray/5 pt-4">
-          <h4 className="text-[10px] font-black text-psu-gray/30 uppercase tracking-widest">{t('gemba.pointsToLookOutTitle')}</h4>
+          <h4 className="text-[10px] font-black text-psu-gray/85 uppercase tracking-widest">{t('gemba.pointsToLookOutTitle')}</h4>
           {THREE_IN_A_ROW_PROMPTS.map((p, i) => (
-            <p key={i} className="text-[11px] text-psu-gray/50 font-medium leading-relaxed">
+            <p key={i} className="text-[11px] text-psu-gray/85 font-medium leading-relaxed">
               • {language === 'id' ? p.id : p.en}
             </p>
           ))}
         </div>
 
         <div>
-          <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest mb-2">{t('gemba.positivesLabel')}</label>
+          <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2">{t('gemba.positivesLabel')}</label>
           <textarea value={positives} onChange={e => setPositives(e.target.value)} placeholder={t('gemba.positivesPlaceholder')} className="w-full p-4 bg-psu-bg border border-psu-gray/10 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-psu-blue/20 h-20" />
         </div>
         <div>
-          <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest mb-2">{t('gemba.improvementsLabel')}</label>
+          <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2">{t('gemba.improvementsLabel')}</label>
           <textarea value={improvements} onChange={e => setImprovements(e.target.value)} placeholder={t('gemba.improvementsPlaceholder')} className="w-full p-4 bg-psu-bg border border-psu-gray/10 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-psu-blue/20 h-20" />
         </div>
       </div>
@@ -433,7 +433,7 @@ export function GembaWalkForm({ onSubmit, renderPrint, onCancel, inspectorName, 
       )}
 
       <div className="flex gap-4 pb-4">
-        <button onClick={onCancel} className="flex-1 py-4 text-psu-gray/50 font-black text-xs uppercase tracking-widest">
+        <button onClick={onCancel} className="flex-1 py-4 text-psu-gray/85 font-black text-xs uppercase tracking-widest">
           {t('gemba.cancel')}
         </button>
         <button

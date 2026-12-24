@@ -328,6 +328,21 @@ No app errors in the 21 days before the review. Each entry in Admin → Analytic
 | High: 618 KB catch-all `vendor` file at start-up | Removed; QR decoder and photo compression load on use; shared helpers split so charts no longer load at start. Start-up JS+CSS 2,056 → 1,639 KB (580 → 443 KB gzip). |
 Tests: rules 31/31 (new: signed-out reads, pending signup, no-profile/deactivated reads), unit 46/46 (`inlinePhotos.test.ts`), e2e 90/90.
 
+### 9.2i System audit — Medium fixes (#121, Dec 2026)
+| Finding | Fix |
+|---|---|
+| Missing `/assets/*.js` answered with the app page (200) | `vercel.json` rewrites everything except `/assets/`, so a missing code file is a 404; `/assets/*` cached `immutable`, `sw.js` `no-cache`. |
+| Service worker cached any response, one page copy per link | Caches only `ok` responses, never HTML in place of a code file; pages kept under one `/index.html` key. |
+| Email change left the Staff ID on the old email | `adminResetCredentials` moves the profile and repoints `staffCodes` in one batch. |
+| Deactivated Admin kept Admin powers | `isActive != false` in rules `isAdmin()` and functions `isAdminCaller()`. |
+| New log's role/site not checked | Rules: `role` must equal your profile role, `siteId` must be a site you work at (same as `lib/siteScope.ts`). |
+| Manager could point a Staff ID at another Manager | Managers can't create/change/delete Staff IDs for Admin, GM or Manager accounts. |
+| Unused packages, 17 audit issues (3 critical) | Removed `@google/genai`, `express`, `dotenv`, `react-router-dom`, `autoprefixer`, `esbuild`, `tsx`, `@types/express`, duplicate `vite`, `bun.lock` (Vercel now installs from `package-lock.json`); renamed to `psu-fieldops`. 4 high left, all in Firebase's server-only `@grpc/grpc-js` (needs Firebase 13). |
+| No functions lockfile | `functions/package-lock.json` committed; CI and deploy use `npm ci`. |
+| Tiny, faint text; unlabeled icon buttons | 8/9 px → 10/11 px; grey text /30–/70 → /85 (≈4.8:1 on white); spoken names (EN/ID) on icon-only buttons. |
+| **Not done:** whole app re-renders on every store change | Needs the store split into contexts/selectors — a separate, larger change. |
+Tests: rules 34/34 (new: own role/site on a new log, deactivated Admin, Manager Staff IDs), unit 46/46, e2e 90/90.
+
 ### 9.2d Approval-chain audit and fixes (#112)
 - **Crash fixed — Supervisors / Leadhands couldn't open any checklist** (React error #300 "Rendered fewer hooks than expected"): `useBackToClose` in `OpsLogsTab` ran after the early return that opens a form (introduced in #97). Same class of bug in `RestroomForm` (Janitor: four `useState` after the editing-mode return). Both fixed; **ESLint `react-hooks/rules-of-hooks`** now runs in CI (`npm run lint:hooks`, 0 findings) so this can't ship again.
 - **Managers couldn't see logs waiting for their approval:** a Manager's site scope defaulted to their home site (usually an office where no logs are filed). Department Managers now cover **every site in their department** by default, like the GM (`ALWAYS_UNSCOPED_ROLES`); Admin can still narrow them (Personnel → Site Access → Home Site / Custom). Same default applied to push notifications (`coversSite`, `userCoversSite`).

@@ -54,11 +54,15 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(event.request)
         .then((res) => {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(event.request, clone));
+          // Every page address (/?tab=…, /join/…) is the same app page, so
+          // keep ONE copy under /index.html instead of one per link.
+          if (res.ok) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put('/index.html', clone));
+          }
           return res;
         })
-        .catch(() => caches.match(event.request, { ignoreVary: true }).then((r) => r || caches.match('/index.html', { ignoreVary: true })))
+        .catch(() => caches.match('/index.html', { ignoreVary: true }))
     );
     return;
   }
@@ -67,8 +71,15 @@ self.addEventListener('fetch', (event) => {
     caches.match(event.request, { ignoreVary: true }).then((cached) => {
       if (cached) return cached;
       return fetch(event.request).then((res) => {
-        const clone = res.clone();
-        caches.open(CACHE_NAME).then((c) => c.put(event.request, clone));
+        // Only keep real files: never an error, and never the app page
+        // served in place of a missing code file (that cached HTML used to
+        // be handed back as "JavaScript" forever after).
+        const type = res.headers.get('content-type') || '';
+        const wantsHtml = /\.html?$/.test(new URL(event.request.url).pathname);
+        if (res.ok && (wantsHtml || !type.includes('text/html'))) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(event.request, clone));
+        }
         return res;
       }).catch(() => cached);
     })

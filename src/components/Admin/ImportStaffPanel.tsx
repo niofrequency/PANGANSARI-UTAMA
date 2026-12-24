@@ -139,7 +139,7 @@ export function ImportStaffPanel({ store }: { store: Store }) {
       <div className="card space-y-3">
         <div className="flex items-start gap-3">
           <FileSpreadsheet className="text-psu-green shrink-0" size={22} />
-          <div className="text-xs text-psu-gray/70 leading-relaxed">
+          <div className="text-xs text-psu-gray/85 leading-relaxed">
             <p className="font-bold text-psu-gray text-sm mb-1">{t('import.title')}</p>
             <p>{t('import.intro')}</p>
           </div>
@@ -152,7 +152,7 @@ export function ImportStaffPanel({ store }: { store: Store }) {
           onDrop={(e) => { e.preventDefault(); setDragging(false); const f = e.dataTransfer.files?.[0]; if (f && !running) onFile(f); }}
           className={cn('flex flex-col items-center justify-center gap-1 py-6 rounded-2xl border-2 border-dashed border-psu-green/40 text-psu-green cursor-pointer hover:bg-psu-green/5 transition-colors', dragging && 'bg-psu-green/10 border-psu-green', running && 'opacity-50 pointer-events-none')}>
           <span className="flex items-center gap-2 font-black text-[11px] uppercase tracking-widest"><Upload size={16} /> {dragging ? t('import.dropNow') : (fileName || t('import.chooseFile'))}</span>
-          {!dragging && <span className="text-[11px] text-psu-gray/40 font-medium">{t('import.orDrop')}</span>}
+          {!dragging && <span className="text-[11px] text-psu-gray/85 font-medium">{t('import.orDrop')}</span>}
           <input type="file" accept=".xlsx,.csv,.xls" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f); e.target.value = ''; }} />
         </label>
         {error && (
@@ -173,13 +173,13 @@ export function ImportStaffPanel({ store }: { store: Store }) {
             ].map(([label, n]) => (
               <div key={String(label)} className="card !p-4 text-center">
                 <p className="text-2xl font-black text-psu-gray">{n}</p>
-                <p className="text-[9px] font-black text-psu-gray/40 uppercase tracking-widest mt-1">{label}</p>
+                <p className="text-[11px] font-black text-psu-gray/85 uppercase tracking-widest mt-1">{label}</p>
               </div>
             ))}
           </div>
 
           <div className="card space-y-2">
-            <p className="text-[10px] font-black text-psu-gray/40 uppercase tracking-widest">{t('import.byRole')}</p>
+            <p className="text-[10px] font-black text-psu-gray/85 uppercase tracking-widest">{t('import.byRole')}</p>
             {byRole.map(([role, n]) => (
               <div key={role} className="flex justify-between text-sm border-b border-psu-gray/5 py-1.5">
                 <span className="text-psu-gray font-medium">{t(`roles.${role}`)}</span>
@@ -190,17 +190,17 @@ export function ImportStaffPanel({ store }: { store: Store }) {
 
           {(roleUpdates.length > 0 || rolesUpdated > 0) && (
             <div className="card space-y-3" data-testid="role-updates">
-              <p className="text-[10px] font-black text-psu-gray/40 uppercase tracking-widest">{t('import.roleUpdatesTitle')}</p>
+              <p className="text-[10px] font-black text-psu-gray/85 uppercase tracking-widest">{t('import.roleUpdatesTitle')}</p>
               {rolesUpdated > 0 ? (
                 <p className="flex items-center gap-2 text-sm font-bold text-psu-green"><CheckCircle2 size={16} /> {t('import.roleUpdatesDone', { count: rolesUpdated })}</p>
               ) : (
                 <>
-                  <p className="text-[11px] text-psu-gray/50">{t('import.roleUpdatesHint')}</p>
+                  <p className="text-[11px] text-psu-gray/85">{t('import.roleUpdatesHint')}</p>
                   <div className="text-xs divide-y divide-psu-gray/5">
                     {roleUpdates.map(u => (
                       <div key={u.userId} className="flex flex-wrap justify-between gap-2 py-1.5">
-                        <span className="text-psu-gray font-medium">{u.name} <span className="font-mono text-psu-gray/40">{u.staffId}</span></span>
-                        <span className="text-psu-gray/60">{t(`rolesShort.${u.from}`)} → <b className="text-psu-gray">{t(`rolesShort.${u.to}`)}</b></span>
+                        <span className="text-psu-gray font-medium">{u.name} <span className="font-mono text-psu-gray/85">{u.staffId}</span></span>
+                        <span className="text-psu-gray/85">{t(`rolesShort.${u.from}`)} → <b className="text-psu-gray">{t(`rolesShort.${u.to}`)}</b></span>
                       </div>
                     ))}
                   </div>
@@ -214,7 +214,7 @@ export function ImportStaffPanel({ store }: { store: Store }) {
 
           {(accessUpdates.length > 0 || accessUpdated > 0 || accessUnknown.length > 0) && (
             <div className="card space-y-3" data-testid="access-updates">
-              <p className="text-[10px] font-black text-psu-gray/40 uppercase tracking-widest">{t('import.accessUpdatesTitle')}</p>
+              <p className="text-[10px] font-black text-psu-gray/85 uppercase tracking-widest">{t('import.accessUpdatesTitle')}</p>
               {accessUnknown.length > 0 && (
                 <p className="flex items-start gap-2 text-[11px] text-psu-rejected font-medium"><AlertTriangle size={14} className="shrink-0 mt-0.5" /> {t('import.accessUnknown', { names: accessUnknown.join(' · ') })}</p>
               )}
@@ -222,12 +222,12 @@ export function ImportStaffPanel({ store }: { store: Store }) {
                 <p className="flex items-center gap-2 text-sm font-bold text-psu-green"><CheckCircle2 size={16} /> {t('import.accessUpdatesDone', { count: accessUpdated })}</p>
               ) : accessUpdates.length > 0 && (
                 <>
-                  <p className="text-[11px] text-psu-gray/50">{t('import.accessUpdatesHint')}</p>
+                  <p className="text-[11px] text-psu-gray/85">{t('import.accessUpdatesHint')}</p>
                   <div className="text-xs divide-y divide-psu-gray/5">
                     {accessUpdates.map(u => (
                       <div key={u.userId} className="flex flex-wrap justify-between gap-2 py-1.5">
-                        <span className="text-psu-gray font-medium">{u.name} <span className="font-mono text-psu-gray/40">{u.staffId}</span></span>
-                        <span className="text-psu-gray/60">{u.to === 'ALL' ? t('admin.siteAccessAll') : u.to.map(id => siteName(id)).join(', ')}</span>
+                        <span className="text-psu-gray font-medium">{u.name} <span className="font-mono text-psu-gray/85">{u.staffId}</span></span>
+                        <span className="text-psu-gray/85">{u.to === 'ALL' ? t('admin.siteAccessAll') : u.to.map(id => siteName(id)).join(', ')}</span>
                       </div>
                     ))}
                   </div>
@@ -241,19 +241,19 @@ export function ImportStaffPanel({ store }: { store: Store }) {
 
           {plan.length - toImport.length > 0 && (
             <div className="card space-y-2">
-              <button onClick={() => setShowSkipped(s => !s)} className="w-full flex justify-between items-center text-[10px] font-black text-psu-gray/40 uppercase tracking-widest">
+              <button onClick={() => setShowSkipped(s => !s)} className="w-full flex justify-between items-center text-[10px] font-black text-psu-gray/85 uppercase tracking-widest">
                 <span>{t('import.skippedTitle')}</span><span>{showSkipped ? '−' : '+'}</span>
               </button>
-              <p className="text-[11px] text-psu-gray/50">{t('import.skippedHint')}</p>
+              <p className="text-[11px] text-psu-gray/85">{t('import.skippedHint')}</p>
               {showSkipped && (
                 <div className="space-y-3 text-xs">
                   {(['exists', 'no-role', 'unknown-location', 'duplicate-id', 'bad-id', 'no-id'] as SkipReason[]).filter(r => skipped.get(r)?.length).map(r => (
                     <div key={r}>
                       <p className="font-bold text-psu-gray">{t(`import.skip.${r}`)} — {skipped.get(r)!.length}</p>
                       {r === 'no-role' ? (
-                        <p className="text-psu-gray/60 mt-1">{noRoleTitles.map(([title, n]) => `${title} (${n})`).join(' · ')}</p>
+                        <p className="text-psu-gray/85 mt-1">{noRoleTitles.map(([title, n]) => `${title} (${n})`).join(' · ')}</p>
                       ) : r === 'unknown-location' ? (
-                        <p className="text-psu-gray/60 mt-1">{[...new Set(skipped.get(r)!.map(p => p.locationText))].join(' · ')}</p>
+                        <p className="text-psu-gray/85 mt-1">{[...new Set(skipped.get(r)!.map(p => p.locationText))].join(' · ')}</p>
                       ) : null}
                     </div>
                   ))}
@@ -263,10 +263,10 @@ export function ImportStaffPanel({ store }: { store: Store }) {
           )}
 
           <div className="card !p-0 overflow-hidden">
-            <p className="px-4 pt-4 text-[10px] font-black text-psu-gray/40 uppercase tracking-widest">{t('import.preview')}</p>
+            <p className="px-4 pt-4 text-[10px] font-black text-psu-gray/85 uppercase tracking-widest">{t('import.preview')}</p>
             <div className="overflow-x-auto max-h-80">
               <table className="w-full text-xs">
-                <thead className="text-[9px] font-black text-psu-gray/40 uppercase tracking-widest text-left">
+                <thead className="text-[11px] font-black text-psu-gray/85 uppercase tracking-widest text-left">
                   <tr><th className="px-4 py-2">ID</th><th className="px-2 py-2">{t('admin.firstNameLabel')}</th><th className="px-2 py-2">{t('admin.siteLabel')}</th><th className="px-2 py-2">{t('import.jobTitle')}</th><th className="px-2 py-2">{t('admin.roleLabel')}</th></tr>
                 </thead>
                 <tbody>
@@ -275,14 +275,14 @@ export function ImportStaffPanel({ store }: { store: Store }) {
                       <td className="px-4 py-1.5 font-mono">{p.staffId}</td>
                       <td className="px-2 py-1.5">{p.name}</td>
                       <td className="px-2 py-1.5">{siteName(p.siteId)}</td>
-                      <td className="px-2 py-1.5 text-psu-gray/60">{p.title}</td>
+                      <td className="px-2 py-1.5 text-psu-gray/85">{p.title}</td>
                       <td className="px-2 py-1.5 font-bold">{t(`rolesShort.${p.role}`)}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            {toImport.length > 50 && <p className="px-4 py-2 text-[10px] text-psu-gray/40">{t('import.previewMore', { count: toImport.length - 50 })}</p>}
+            {toImport.length > 50 && <p className="px-4 py-2 text-[10px] text-psu-gray/85">{t('import.previewMore', { count: toImport.length - 50 })}</p>}
           </div>
 
           <div className="card space-y-3">
@@ -307,7 +307,7 @@ export function ImportStaffPanel({ store }: { store: Store }) {
       {results && (
         <div className="card space-y-3">
           <p className="flex items-center gap-2 text-sm font-bold text-psu-gray"><CheckCircle2 className="text-psu-green" size={18} /> {t('import.doneTitle')}</p>
-          <p className="text-xs text-psu-gray/70">{t('import.doneBody', { created, existed, failed: failed.length })}</p>
+          <p className="text-xs text-psu-gray/85">{t('import.doneBody', { created, existed, failed: failed.length })}</p>
           {failed.length > 0 && (
             <p className="text-[11px] text-psu-rejected">{failed.slice(0, 20).map(f => `${f.staffId} (${f.message})`).join(', ')}</p>
           )}

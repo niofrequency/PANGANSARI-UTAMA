@@ -118,11 +118,11 @@ export function StaffReadyForm({ store, onCancel, onSubmitted }: {
       </div>
 
       <div className="card space-y-3">
-        <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest">{t('ops.staffReady.shiftLabel')}</label>
+        <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest">{t('ops.staffReady.shiftLabel')}</label>
         <div className="grid grid-cols-2 gap-2">
           {(['day', 'night'] as const).map(s => (
             <button key={s} type="button" onClick={() => setShift(s)}
-              className={cn("py-3 rounded-xl text-xs font-black uppercase transition-all", shift === s ? "bg-psu-blue text-white shadow-md shadow-psu-blue/20" : "bg-psu-bg text-psu-gray/50")}
+              className={cn("py-3 rounded-xl text-xs font-black uppercase transition-all", shift === s ? "bg-psu-blue text-white shadow-md shadow-psu-blue/20" : "bg-psu-bg text-psu-gray/85")}
             >{t(`ops.staffReady.shift.${s}`)}</button>
           ))}
         </div>
@@ -130,7 +130,7 @@ export function StaffReadyForm({ store, onCancel, onSubmitted }: {
 
       {siteStaff.some(u => !rows.some(r => r.userId === u.id)) && (
         <div className="card space-y-2 md:hidden">
-          <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest">{t('ops.staffReady.addFromRosterLabel')}</label>
+          <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest">{t('ops.staffReady.addFromRosterLabel')}</label>
           <select onChange={(e) => { if (e.target.value) addFromRoster(e.target.value); e.target.value = ''; }} className="w-full p-3 bg-psu-bg border border-psu-gray/10 rounded-xl text-sm font-bold" defaultValue="">
             <option value="">{t('ops.staffReady.addFromRosterPlaceholder')}</option>
             {siteStaff.filter(u => !rows.some(r => r.userId === u.id)).map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
@@ -158,27 +158,27 @@ export function StaffReadyForm({ store, onCancel, onSubmitted }: {
                       className="w-full bg-transparent text-sm font-bold text-psu-gray focus:outline-none"
                     />
                   )}
-                  <p className="text-[9px] font-black text-psu-gray/30 uppercase tracking-widest mt-0.5">
+                  <p className="text-[11px] font-black text-psu-gray/85 uppercase tracking-widest mt-0.5">
                     {row.position ? STAFF_READY_POSITIONS.find(p => p.id === row.position)?.labelId : t('ops.staffReady.noPosition')} · {markedCount}/{totalItems}
                   </p>
                 </div>
                 {!allOk && (
-                  <button onClick={(e) => { e.stopPropagation(); markAllOk(row.id); }} className="flex items-center gap-1 px-2.5 py-1.5 bg-psu-green/10 text-psu-green rounded-lg text-[9px] font-black uppercase tracking-widest shrink-0">
+                  <button onClick={(e) => { e.stopPropagation(); markAllOk(row.id); }} className="flex items-center gap-1 px-2.5 py-1.5 bg-psu-green/10 text-psu-green rounded-lg text-[11px] font-black uppercase tracking-widest shrink-0">
                     <Check size={12} /> {t('ops.staffReady.allOk')}
                   </button>
                 )}
-                <button onClick={(e) => { e.stopPropagation(); setRowToDelete(row.id); }} className="text-psu-rejected/50 shrink-0"><Trash2 size={16} /></button>
-                {expanded ? <ChevronUp size={18} className="text-psu-gray/30 shrink-0" /> : <ChevronDown size={18} className="text-psu-gray/30 shrink-0" />}
+                <button aria-label={t('common.deleteItem')} onClick={(e) => { e.stopPropagation(); setRowToDelete(row.id); }} className="text-psu-rejected/50 shrink-0"><Trash2 size={16} /></button>
+                {expanded ? <ChevronUp size={18} className="text-psu-gray/85 shrink-0" /> : <ChevronDown size={18} className="text-psu-gray/85 shrink-0" />}
               </div>
 
               {expanded && (
                 <div className="mt-4 pt-4 border-t border-psu-gray/5 space-y-4">
                   <div>
-                    <label className="block text-[9px] font-black text-psu-gray/30 uppercase tracking-widest mb-1.5">{t('ops.staffReady.positionLabel')}</label>
+                    <label className="block text-[11px] font-black text-psu-gray/85 uppercase tracking-widest mb-1.5">{t('ops.staffReady.positionLabel')}</label>
                     <div className="grid grid-cols-4 gap-1.5">
                       {STAFF_READY_POSITIONS.map(p => (
                         <button key={p.id} type="button" onClick={() => updateRow(row.id, { position: p.id })}
-                          className={cn("py-2 rounded-lg text-[10px] font-black", row.position === p.id ? "bg-psu-gray text-white" : "bg-psu-bg text-psu-gray/40")}
+                          className={cn("py-2 rounded-lg text-[10px] font-black", row.position === p.id ? "bg-psu-gray text-white" : "bg-psu-bg text-psu-gray/85")}
                         >{p.id}</button>
                       ))}
                     </div>
@@ -186,19 +186,19 @@ export function StaffReadyForm({ store, onCancel, onSubmitted }: {
 
                   {STAFF_READY_GROUPS.map(group => (
                     <div key={group.key} className="space-y-1.5">
-                      <p className="text-[9px] font-black text-psu-gray/30 uppercase tracking-widest">{group.titleId}</p>
+                      <p className="text-[11px] font-black text-psu-gray/85 uppercase tracking-widest">{group.titleId}</p>
                       {group.items.map(item => {
                         const options = group.markType === 'yn' ? ['Y', 'T'] : ['B', 'C', 'J'];
                         return (
                           <div key={item.id} className="flex items-center justify-between gap-2 py-1">
-                            <span className="text-xs font-medium text-psu-gray/70">{item.labelId}</span>
+                            <span className="text-xs font-medium text-psu-gray/85">{item.labelId}</span>
                             <div className="flex gap-1.5 shrink-0">
                               {options.map(opt => (
                                 <button key={opt} type="button" onClick={() => setMark(row.id, item.id, opt)}
                                   className={cn("w-8 h-8 rounded-lg text-[10px] font-black transition-all",
                                     row.marks[item.id] === opt
                                       ? (opt === group.passingMark ? "bg-psu-green text-white" : opt === 'C' ? "bg-psu-warning text-white" : "bg-psu-rejected text-white")
-                                      : "bg-psu-bg text-psu-gray/30 border border-psu-gray/10")}
+                                      : "bg-psu-bg text-psu-gray/85 border border-psu-gray/10")}
                                 >{opt}</button>
                               ))}
                             </div>
@@ -211,7 +211,7 @@ export function StaffReadyForm({ store, onCancel, onSubmitted }: {
                   <div className="grid grid-cols-2 gap-3">
                     <label className="flex items-center gap-2 p-3 bg-psu-bg rounded-xl cursor-pointer">
                       <input type="checkbox" checked={row.fhCardValid} onChange={(e) => updateRow(row.id, { fhCardValid: e.target.checked })} />
-                      <span className="text-[10px] font-black text-psu-gray/60 uppercase">{t('ops.staffReady.fhCardLabel')}</span>
+                      <span className="text-[10px] font-black text-psu-gray/85 uppercase">{t('ops.staffReady.fhCardLabel')}</span>
                     </label>
                     <input type="text" inputMode="decimal" value={row.bodyTempC} onChange={(e) => updateRow(row.id, { bodyTempC: e.target.value.replace(/[^0-9.]/g, '') })}
                       placeholder={t('ops.staffReady.bodyTempLabel')} className="bg-psu-bg border border-psu-gray/10 rounded-xl p-3 text-base font-bold" />
@@ -224,7 +224,7 @@ export function StaffReadyForm({ store, onCancel, onSubmitted }: {
           );
         })}
 
-        <button onClick={addBlankRow} className="w-full flex items-center justify-center gap-2 py-4 border-2 border-dashed border-psu-gray/20 rounded-2xl text-psu-gray/40 font-black text-[10px] uppercase tracking-widest">
+        <button onClick={addBlankRow} className="w-full flex items-center justify-center gap-2 py-4 border-2 border-dashed border-psu-gray/20 rounded-2xl text-psu-gray/85 font-black text-[10px] uppercase tracking-widest">
           <UserPlus size={16} /> {t('ops.staffReady.addBlank')}
         </button>
       </div>
@@ -244,9 +244,9 @@ export function StaffReadyForm({ store, onCancel, onSubmitted }: {
       </div>
 
       <div className="flex gap-3">
-        <button onClick={onCancel} className="flex-1 py-4 text-psu-gray/40 font-black text-[10px] uppercase tracking-widest">{t('common.cancel')}</button>
+        <button onClick={onCancel} className="flex-1 py-4 text-psu-gray/85 font-black text-[10px] uppercase tracking-widest">{t('common.cancel')}</button>
         <button onClick={handleSubmit} disabled={!canSubmit || isSubmitting}
-          className={cn("flex-[2] py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg transition-all active:scale-95", canSubmit ? "bg-psu-blue text-white shadow-psu-blue/20" : "bg-psu-gray/20 text-psu-gray/40")}
+          className={cn("flex-[2] py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg transition-all active:scale-95", canSubmit ? "bg-psu-blue text-white shadow-psu-blue/20" : "bg-psu-gray/20 text-psu-gray/85")}
         >{isSubmitting ? t('common.loading') : t('common.submit')}</button>
       </div>
 
@@ -283,15 +283,15 @@ function StaffReadyDesktopTable({
         <table className="w-full border-separate border-spacing-0 text-xs">
           <thead>
             <tr>
-              <th className="sticky left-0 top-0 z-20 bg-psu-bg border-b border-r border-psu-gray/10 px-2 py-2 text-left align-middle text-[9px] font-black text-psu-gray/50 uppercase tracking-widest w-40 min-w-[10rem]">{t('ops.staffReady.namePlaceholder')}</th>
+              <th className="sticky left-0 top-0 z-20 bg-psu-bg border-b border-r border-psu-gray/10 px-2 py-2 text-left align-middle text-[11px] font-black text-psu-gray/85 uppercase tracking-widest w-40 min-w-[10rem]">{t('ops.staffReady.namePlaceholder')}</th>
               {allItems.map(item => (
                 <th key={item.id} title={item.labelId} style={{ height: '92px' }} className="sticky top-0 z-10 bg-psu-bg border-b border-psu-gray/10 px-0.5 py-2 align-bottom text-[8px] font-black text-psu-gray/40 uppercase w-9 min-w-[2.25rem]">
                   <span style={{ writingMode: 'vertical-rl' }} className="whitespace-nowrap">{item.labelId}</span>
                 </th>
               ))}
-              <th className="sticky top-0 z-10 bg-psu-bg border-b border-psu-gray/10 px-2 py-2 text-center text-[9px] font-black text-psu-gray/50 uppercase w-20">{t('ops.staffReady.fhCardLabel')}</th>
-              <th className="sticky top-0 z-10 bg-psu-bg border-b border-psu-gray/10 px-2 py-2 text-center text-[9px] font-black text-psu-gray/50 uppercase w-16">°C</th>
-              <th className="sticky top-0 z-10 bg-psu-bg border-b border-psu-gray/10 px-2 py-2 text-left text-[9px] font-black text-psu-gray/50 uppercase min-w-[140px]">{t('ops.remarkLabel')}</th>
+              <th className="sticky top-0 z-10 bg-psu-bg border-b border-psu-gray/10 px-2 py-2 text-center text-[11px] font-black text-psu-gray/85 uppercase w-20">{t('ops.staffReady.fhCardLabel')}</th>
+              <th className="sticky top-0 z-10 bg-psu-bg border-b border-psu-gray/10 px-2 py-2 text-center text-[11px] font-black text-psu-gray/85 uppercase w-16">°C</th>
+              <th className="sticky top-0 z-10 bg-psu-bg border-b border-psu-gray/10 px-2 py-2 text-left text-[11px] font-black text-psu-gray/85 uppercase min-w-[140px]">{t('ops.remarkLabel')}</th>
               <th className="sticky top-0 z-10 bg-psu-bg border-b border-psu-gray/10 w-16" />
             </tr>
           </thead>
@@ -324,7 +324,7 @@ function StaffReadyDesktopTable({
                               className={cn("w-5 h-5 rounded text-[8px] font-black transition-all",
                                 current === opt
                                   ? (opt === item.group.passingMark ? "bg-psu-green text-white" : opt === 'C' ? "bg-psu-warning text-white" : "bg-psu-rejected text-white")
-                                  : "bg-psu-bg text-psu-gray/30")}
+                                  : "bg-psu-bg text-psu-gray/85")}
                             >{opt}</button>
                           ))}
                         </div>
@@ -345,11 +345,11 @@ function StaffReadyDesktopTable({
                   <td className="border-b border-psu-gray/5 px-2 py-1.5 align-middle">
                     <div className="flex items-center justify-end gap-2">
                       {!allOk && (
-                        <button type="button" onClick={() => onMarkAllOk(row.id)} className="text-psu-green" title={t('ops.staffReady.allOk')}>
+                        <button aria-label={t('common.confirm')} type="button" onClick={() => onMarkAllOk(row.id)} className="text-psu-green" title={t('ops.staffReady.allOk')}>
                           <Check size={14} />
                         </button>
                       )}
-                      <button type="button" onClick={() => onDeleteRow(row.id)} className="text-psu-rejected/40 hover:text-psu-rejected transition-colors">
+                      <button aria-label={t('common.deleteItem')} type="button" onClick={() => onDeleteRow(row.id)} className="text-psu-rejected/40 hover:text-psu-rejected transition-colors">
                         <Trash2 size={13} />
                       </button>
                     </div>
@@ -362,7 +362,7 @@ function StaffReadyDesktopTable({
       </div>
       <button
         type="button" onClick={onAddBlankRow}
-        className="w-full flex items-center justify-center gap-2 py-3 border-t border-dashed border-psu-gray/20 text-psu-gray/40 font-black text-[10px] uppercase tracking-widest hover:text-psu-gray/60 transition-colors"
+        className="w-full flex items-center justify-center gap-2 py-3 border-t border-dashed border-psu-gray/20 text-psu-gray/85 font-black text-[10px] uppercase tracking-widest hover:text-psu-gray/85 transition-colors"
       >
         <Plus size={14} /> {t('ops.staffReady.addBlank')}
       </button>

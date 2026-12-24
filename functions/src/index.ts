@@ -31,7 +31,8 @@ const SUPER_ADMIN_EMAIL = 'mpigome44@gmail.com';
 async function isAdminCaller(email: string): Promise<boolean> {
   if (email === SUPER_ADMIN_EMAIL) return true;
   const snap = await admin.firestore().collection('users').doc(email).get();
-  return snap.exists && snap.data()?.role === 'ADMIN';
+  // A deactivated Admin is no longer an Admin (same in firestore.rules).
+  return snap.exists && snap.data()?.role === 'ADMIN' && snap.data()?.isActive !== false;
 }
 
 // Housekeeping / Food Safety / General Managers can manage non-admin
@@ -421,12 +422,23 @@ export const adminResetCredentials = onCall(
       const oldSnap = await oldRef.get();
       const oldData = oldSnap.exists ? oldSnap.data() || {} : {};
       try {
-        await admin.firestore().collection('users').doc(newEmailLower!).set({
+        // One batch: the profile moves, and the Staff ID entry follows it
+        // (staffCodes/{ID} -> email). Before, the Staff ID still pointed at
+        // the old email, so that person's Staff ID login said "unknown ID".
+        const batch = admin.firestore().batch();
+        batch.set(admin.firestore().collection('users').doc(newEmailLower!), {
           ...oldData,
           email: newEmailLower,
           uid: target.uid,
         });
-        await oldRef.delete();
+        batch.delete(oldRef);
+        const codes = await admin.firestore().collection('staffCodes').where('email', '==', currentEmailLower).get();
+        const ownCode = typeof oldData.staffCode === 'string' ? oldData.staffCode.toUpperCase() : '';
+        codes.forEach((c) => batch.set(c.ref, { email: newEmailLower }, { merge: true }));
+        if (ownCode && !codes.docs.some((c) => c.id === ownCode)) {
+          batch.set(admin.firestore().collection('staffCodes').doc(ownCode), { email: newEmailLower }, { merge: true });
+        }
+        await batch.commit();
       } catch (err) {
         console.error('adminResetCredentials: Firestore migration failed', err);
         throw new HttpsError('internal', 'Login was updated, but saving the new profile location failed. Please try again.');

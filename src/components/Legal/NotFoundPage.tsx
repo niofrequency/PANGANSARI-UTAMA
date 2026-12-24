@@ -31,7 +31,7 @@ export function NotFoundPage() {
         </div>
         <div className="text-4xl font-black text-psu-gray/15 tracking-tight mb-1">404</div>
         <h1 className="text-xl font-bold text-psu-gray">{t('pageNotFound.title')}</h1>
-        <p className="mt-2 text-sm text-psu-gray/50 font-medium max-w-xs">{t('pageNotFound.body')}</p>
+        <p className="mt-2 text-sm text-psu-gray/85 font-medium max-w-xs">{t('pageNotFound.body')}</p>
         <a
           href="/"
           className="mt-8 flex items-center gap-2 px-6 py-3 bg-psu-green text-white rounded-2xl font-bold text-sm shadow-lg shadow-psu-green/20 active:scale-95 transition-all"

@@ -68,7 +68,7 @@ export function MyActionItems({ store }: { store: ReturnType<typeof useAppStore>
 
   return (
     <div className="space-y-3 pt-2">
-      <h3 className="text-[10px] font-black text-psu-gray/30 uppercase tracking-[0.2em] border-b border-psu-gray/5 pb-2 px-2">{t('correctiveAction.myItemsTitle')}</h3>
+      <h3 className="text-[10px] font-black text-psu-gray/85 uppercase tracking-[0.2em] border-b border-psu-gray/5 pb-2 px-2">{t('correctiveAction.myItemsTitle')}</h3>
       <ListCard
         items={mine}
         emptyIcon={<ClipboardList size={48} className="mx-auto" />}
@@ -88,20 +88,20 @@ export function MyActionItems({ store }: { store: ReturnType<typeof useAppStore>
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-psu-gray truncate">{a.comment}</p>
-                    <p className="text-[10px] text-psu-gray/40 font-black uppercase tracking-widest mt-0.5">{t('correctiveAction.assignedByLabel', { name: a.createdByName })}</p>
+                    <p className="text-[10px] text-psu-gray/85 font-black uppercase tracking-widest mt-0.5">{t('correctiveAction.assignedByLabel', { name: a.createdByName })}</p>
                   </div>
                 </div>
-                <span className={cn('text-[9px] font-black uppercase tracking-tighter px-2 py-1 rounded-md shrink-0', STATUS_STYLE[a.status])}>
+                <span className={cn('text-[11px] font-black uppercase tracking-tighter px-2 py-1 rounded-md shrink-0', STATUS_STYLE[a.status])}>
                   {statusLabel(a.status)}
                 </span>
               </div>
 
-              <p className="text-[11px] text-psu-gray/60 font-medium pl-[52px]">{a.action}</p>
+              <p className="text-[11px] text-psu-gray/85 font-medium pl-[52px]">{a.action}</p>
 
               <div className="flex items-center justify-between pl-[52px]">
                 <span className={cn(
                   'text-[10px] font-bold flex items-center gap-1',
-                  overdue ? 'text-psu-rejected' : 'text-psu-gray/40'
+                  overdue ? 'text-psu-rejected' : 'text-psu-gray/85'
                 )}>
                   {overdue ? <AlertTriangle size={12} /> : <Clock size={12} />}
                   {overdue ? t('correctiveAction.overdueLabel') : t('correctiveAction.dueLabel', { date: new Date(a.dueDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) })}
@@ -119,15 +119,15 @@ export function MyActionItems({ store }: { store: ReturnType<typeof useAppStore>
 
               {a.status !== 'OPEN' && a.completionNote && (
                 <div className="ml-[52px] bg-psu-bg rounded-xl p-3">
-                  <p className="text-[9px] font-black text-psu-gray/30 uppercase tracking-widest mb-1">{t('correctiveAction.completionNoteTitle')}</p>
-                  <p className="text-[11px] text-psu-gray/60 font-medium">{a.completionNote}</p>
+                  <p className="text-[11px] font-black text-psu-gray/85 uppercase tracking-widest mb-1">{t('correctiveAction.completionNoteTitle')}</p>
+                  <p className="text-[11px] text-psu-gray/85 font-medium">{a.completionNote}</p>
                 </div>
               )}
 
               {a.status === 'OPEN' && a.reopenedNote && (
                 <div className="ml-[52px] bg-psu-rejected/5 border border-psu-rejected/10 rounded-xl p-3">
-                  <p className="text-[9px] font-black text-psu-rejected uppercase tracking-widest mb-1">{t('correctiveAction.reopenedNoticeTitle', { name: a.createdByName })}</p>
-                  <p className="text-[11px] text-psu-gray/60 font-medium">{a.reopenedNote}</p>
+                  <p className="text-[11px] font-black text-psu-rejected uppercase tracking-widest mb-1">{t('correctiveAction.reopenedNoticeTitle', { name: a.createdByName })}</p>
+                  <p className="text-[11px] text-psu-gray/85 font-medium">{a.reopenedNote}</p>
                 </div>
               )}
             </div>
@@ -138,9 +138,9 @@ export function MyActionItems({ store }: { store: ReturnType<typeof useAppStore>
       {doing && (
         <Modal size="sm" boxClassName="rounded-[32px] p-8 space-y-5">
             <h3 className="text-lg font-bold text-psu-gray">{t('correctiveAction.markDoneButton')}</h3>
-            <p className="text-xs text-psu-gray/60 font-medium">{doing.action}</p>
+            <p className="text-xs text-psu-gray/85 font-medium">{doing.action}</p>
             <div>
-              <label className="block text-[10px] font-black text-psu-gray/30 uppercase tracking-[0.2em] mb-3">{t('correctiveAction.completionNoteLabel')}</label>
+              <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-[0.2em] mb-3">{t('correctiveAction.completionNoteLabel')}</label>
               <textarea
                 value={note}
                 onChange={(e) => { setNote(e.target.value); setNoteError(''); }}
@@ -153,7 +153,7 @@ export function MyActionItems({ store }: { store: ReturnType<typeof useAppStore>
               {noteError && <p className="text-[10px] text-psu-rejected font-bold mt-1.5">{noteError}</p>}
             </div>
             <div className="flex gap-3">
-              <button onClick={() => setDoing(null)} className="flex-1 py-3.5 rounded-2xl font-bold text-sm text-psu-gray/50 bg-psu-bg">
+              <button onClick={() => setDoing(null)} className="flex-1 py-3.5 rounded-2xl font-bold text-sm text-psu-gray/85 bg-psu-bg">
                 {t('common.cancel')}
               </button>
               <button onClick={submitDone} className="flex-[2] py-3.5 bg-psu-green text-white rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg shadow-psu-green/20 active:scale-95 transition-all">

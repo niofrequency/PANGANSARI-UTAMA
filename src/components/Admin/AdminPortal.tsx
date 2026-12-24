@@ -147,7 +147,7 @@ export function AdminPortal({ store }: { store: ReturnType<typeof useAppStore> }
   );
 
   const statusBadgeClass = (status: Submission['status']) => cn(
-    "text-[9px] font-black uppercase tracking-tighter px-2 py-1 rounded-md shrink-0",
+    "text-[11px] font-black uppercase tracking-tighter px-2 py-1 rounded-md shrink-0",
     status === 'APPROVED' ? "bg-psu-green/10 text-psu-green" :
     status === 'REJECTED' ? "bg-psu-rejected/10 text-psu-rejected" :
     "bg-psu-blue/10 text-psu-blue"
@@ -180,7 +180,7 @@ export function AdminPortal({ store }: { store: ReturnType<typeof useAppStore> }
               "flex-1 min-w-[72px] shrink-0 flex flex-col items-center justify-center gap-1 py-3 px-1 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all",
               activeTab === tab.id
                 ? "bg-psu-gray text-white shadow-md shadow-psu-gray/20"
-                : "text-psu-gray/40 hover:text-psu-gray"
+                : "text-psu-gray/85 hover:text-psu-gray"
             )}
           >
             <tab.icon size={18} />
@@ -231,7 +231,7 @@ export function AdminPortal({ store }: { store: ReturnType<typeof useAppStore> }
                   onClick={() => setActivitySegment(seg.id as any)}
                   className={cn(
                     "flex-1 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all",
-                    activitySegment === seg.id ? "bg-psu-blue text-white shadow-sm" : "text-psu-gray/40"
+                    activitySegment === seg.id ? "bg-psu-blue text-white shadow-sm" : "text-psu-gray/85"
                   )}
                 >
                   {seg.label}
@@ -261,8 +261,8 @@ export function AdminPortal({ store }: { store: ReturnType<typeof useAppStore> }
                       key={status}
                       onClick={() => setStatusFilter(status)}
                       className={cn(
-                        "px-3 py-1.5 rounded-full text-[9px] font-black uppercase tracking-widest transition-all",
-                        statusFilter === status ? "bg-psu-gray text-white" : "bg-white text-psu-gray/40 border border-psu-gray/10"
+                        "px-3 py-1.5 rounded-full text-[11px] font-black uppercase tracking-widest transition-all",
+                        statusFilter === status ? "bg-psu-gray text-white" : "bg-white text-psu-gray/85 border border-psu-gray/10"
                       )}
                     >
                       {status === 'ALL' ? t('admin.filterAll') : statusLabel(status)}
@@ -294,7 +294,7 @@ export function AdminPortal({ store }: { store: ReturnType<typeof useAppStore> }
                         <div className="flex flex-col gap-1 items-start">
                           <span className={statusBadgeClass(s.status)}>{statusLabel(s.status)}</span>
                           {s.wasApprovedBeforeEdit && (
-                            <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest text-psu-rejected"><Pencil size={10} /> {t('ops.signoff.editedAfterApproval')}</span>
+                            <span className="inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-widest text-psu-rejected"><Pencil size={10} /> {t('ops.signoff.editedAfterApproval')}</span>
                           )}
                         </div>
                       ),
@@ -308,11 +308,11 @@ export function AdminPortal({ store }: { store: ReturnType<typeof useAppStore> }
                         </div>
                         <div className="min-w-0">
                           <h4 className="text-sm font-bold text-psu-gray truncate">{s.userName}</h4>
-                          <p className="text-[10px] text-psu-gray/40 font-black uppercase tracking-widest mt-0.5 truncate">
+                          <p className="text-[10px] text-psu-gray/85 font-black uppercase tracking-widest mt-0.5 truncate">
                             {s.siteName} • {new Date(s.timestamp).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
                           </p>
                           {s.wasApprovedBeforeEdit && (
-                            <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest text-psu-rejected bg-psu-rejected/10 px-2 py-0.5 rounded-full mt-1.5">
+                            <span className="inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-widest text-psu-rejected bg-psu-rejected/10 px-2 py-0.5 rounded-full mt-1.5">
                               <Pencil size={10} /> {t('ops.signoff.editedAfterApproval')}
                             </span>
                           )}
@@ -338,12 +338,12 @@ export function AdminPortal({ store }: { store: ReturnType<typeof useAppStore> }
                     </div>
                     <div className="min-w-0 flex-1">
                       <h4 className="text-sm font-bold text-psu-gray truncate">{w.technicianName}</h4>
-                      <p className="text-[11px] text-psu-gray/60 font-medium mt-1">{w.reason}</p>
+                      <p className="text-[11px] text-psu-gray/85 font-medium mt-1">{w.reason}</p>
                       <div className="flex items-center gap-2 mt-2">
-                        <span className="text-[9px] font-black uppercase tracking-tighter px-2 py-0.5 rounded bg-psu-warning/10 text-psu-warning">
+                        <span className="text-[11px] font-black uppercase tracking-tighter px-2 py-0.5 rounded bg-psu-warning/10 text-psu-warning">
                           {t(`supervisorHK.severity${w.severity.charAt(0)}${w.severity.slice(1).toLowerCase()}`)}
                         </span>
-                        <span className="text-[9px] text-psu-gray/30 font-bold uppercase tracking-widest">
+                        <span className="text-[11px] text-psu-gray/85 font-bold uppercase tracking-widest">
                           {new Date(w.timestamp).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
                         </span>
                       </div>
@@ -365,17 +365,17 @@ export function AdminPortal({ store }: { store: ReturnType<typeof useAppStore> }
                     </div>
                     <div className="min-w-0 flex-1">
                       <h4 className="text-sm font-bold text-psu-gray truncate">{a.assignedToName}</h4>
-                      <p className="text-[11px] text-psu-gray/60 font-medium mt-1">{a.comment}</p>
+                      <p className="text-[11px] text-psu-gray/85 font-medium mt-1">{a.comment}</p>
                       <div className="flex items-center gap-2 mt-2 flex-wrap">
                         <span className={cn(
-                          "text-[9px] font-black uppercase tracking-tighter px-2 py-0.5 rounded",
+                          "text-[11px] font-black uppercase tracking-tighter px-2 py-0.5 rounded",
                           a.status === 'OPEN' ? 'bg-psu-rejected/10 text-psu-rejected'
                             : a.status === 'DONE' ? 'bg-psu-warning/10 text-psu-warning'
                             : 'bg-psu-green/10 text-psu-green'
                         )}>
                           {a.status === 'OPEN' ? t('correctiveAction.statusOpen') : a.status === 'DONE' ? t('correctiveAction.statusDone') : t('correctiveAction.statusVerified')}
                         </span>
-                        <span className="text-[9px] text-psu-gray/30 font-bold uppercase tracking-widest">
+                        <span className="text-[11px] text-psu-gray/85 font-bold uppercase tracking-widest">
                           {a.siteName} • {t('correctiveAction.assignedByLabel', { name: a.createdByName })}
                         </span>
                       </div>

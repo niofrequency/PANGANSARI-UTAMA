@@ -119,13 +119,13 @@ export function Login({ onLogin, onLoginWithGoogle, onSwitchToStaffId }: LoginPr
         <div className="flex flex-col items-center mb-8">
           <img src="/icons/psu-logo-full.png" alt="Pangansari Utama" className="h-20 w-auto mb-4" />
           <h1 className="text-2xl font-bold tracking-tight text-psu-gray">FIELD<span className="text-psu-green">OPS</span></h1>
-          <p className="text-psu-gray/40 text-[10px] font-bold uppercase tracking-widest mt-2">{t('auth.subtitle')}</p>
+          <p className="text-psu-gray/85 text-[10px] font-bold uppercase tracking-widest mt-2">{t('auth.subtitle')}</p>
           {/* Client site tag — PSU operates inside PT Freeport Indonesia's
               sites; the FM mark identifies whose site this deployment
               serves. Not translated: it's a fixed designation, not UI
               copy. */}
           <div className="flex flex-col items-center gap-1.5 mt-1.5">
-            <span className="text-psu-gray/40 text-[10px] font-bold uppercase tracking-widest">IN PTFI</span>
+            <span className="text-psu-gray/85 text-[10px] font-bold uppercase tracking-widest">IN PTFI</span>
             <img src="/icons/fm-logo.png" alt="PT Freeport Indonesia" className="h-5 w-auto" />
           </div>
         </div>
@@ -139,7 +139,7 @@ export function Login({ onLogin, onLoginWithGoogle, onSwitchToStaffId }: LoginPr
                 onClick={() => switchMode(m)}
                 className={cn(
                   "flex-1 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all",
-                  mode === m ? "bg-white text-psu-green shadow-sm" : "text-psu-gray/40"
+                  mode === m ? "bg-white text-psu-green shadow-sm" : "text-psu-gray/85"
                 )}
               >
                 {m === 'login' ? t('auth.tabLogin') : t('auth.tabSignup')}
@@ -179,7 +179,7 @@ export function Login({ onLogin, onLoginWithGoogle, onSwitchToStaffId }: LoginPr
 
             <div className="flex items-center gap-3 my-6">
               <div className="flex-1 h-px bg-psu-gray/10" />
-              <span className="text-[10px] font-black text-psu-gray/30 uppercase tracking-widest">{t('auth.orDivider')}</span>
+              <span className="text-[10px] font-black text-psu-gray/85 uppercase tracking-widest">{t('auth.orDivider')}</span>
               <div className="flex-1 h-px bg-psu-gray/10" />
             </div>
           </>
@@ -189,7 +189,7 @@ export function Login({ onLogin, onLoginWithGoogle, onSwitchToStaffId }: LoginPr
           {mode === 'signup' && (
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-[10px] font-black text-psu-gray/50 uppercase tracking-widest mb-2">{t('admin.firstNameLabel')}</label>
+                <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2">{t('admin.firstNameLabel')}</label>
                 <input
                   type="text"
                   value={firstName}
@@ -199,7 +199,7 @@ export function Login({ onLogin, onLoginWithGoogle, onSwitchToStaffId }: LoginPr
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-black text-psu-gray/50 uppercase tracking-widest mb-2">{t('admin.lastNameLabel')}</label>
+                <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2">{t('admin.lastNameLabel')}</label>
                 <input
                   type="text"
                   value={lastName}
@@ -213,9 +213,9 @@ export function Login({ onLogin, onLoginWithGoogle, onSwitchToStaffId }: LoginPr
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div>
-              <label className="block text-[10px] font-black text-psu-gray/50 uppercase tracking-widest mb-2">{t('auth.emailLabel')}</label>
+              <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2">{t('auth.emailLabel')}</label>
               <div className="relative">
-                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-psu-gray/30" size={18} />
+                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-psu-gray/85" size={18} />
                 <input
                   type="email"
                   value={email}
@@ -227,9 +227,9 @@ export function Login({ onLogin, onLoginWithGoogle, onSwitchToStaffId }: LoginPr
             </div>
 
             <div>
-              <label className="block text-[10px] font-black text-psu-gray/50 uppercase tracking-widest mb-2">{t('auth.passwordLabel')}</label>
+              <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2">{t('auth.passwordLabel')}</label>
               <div className="relative">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-psu-gray/30" size={18} />
+                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-psu-gray/85" size={18} />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   value={password}
@@ -240,7 +240,7 @@ export function Login({ onLogin, onLoginWithGoogle, onSwitchToStaffId }: LoginPr
                 <button
                   type="button"
                   onClick={() => setShowPassword(s => !s)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-psu-gray/30"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-psu-gray/85"
                   aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -279,13 +279,13 @@ export function Login({ onLogin, onLoginWithGoogle, onSwitchToStaffId }: LoginPr
 
 
         <div className="mt-8 text-center space-y-2">
-          <span className="text-[9px] text-psu-gray/30 font-black uppercase tracking-[0.2em] block">{t('auth.footer')}</span>
-          <div className="flex items-center justify-center gap-3 text-[10px] font-bold text-psu-gray/30">
-            <a href="/privacy" className="hover:text-psu-gray/60 underline">{t('legal.privacyTitle')}</a>
+          <span className="text-[11px] text-psu-gray/85 font-black uppercase tracking-[0.2em] block">{t('auth.footer')}</span>
+          <div className="flex items-center justify-center gap-3 text-[10px] font-bold text-psu-gray/85">
+            <a href="/privacy" className="hover:text-psu-gray/85 underline">{t('legal.privacyTitle')}</a>
             <span>·</span>
-            <a href="/terms" className="hover:text-psu-gray/60 underline">{t('legal.termsTitle')}</a>
+            <a href="/terms" className="hover:text-psu-gray/85 underline">{t('legal.termsTitle')}</a>
             <span>·</span>
-            <a href="/cookies" className="hover:text-psu-gray/60 underline">{t('legal.cookiesTitle')}</a>
+            <a href="/cookies" className="hover:text-psu-gray/85 underline">{t('legal.cookiesTitle')}</a>
           </div>
         </div>
       </motion.div>

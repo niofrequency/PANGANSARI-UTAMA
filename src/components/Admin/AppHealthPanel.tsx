@@ -54,15 +54,15 @@ export function AppHealthPanel() {
   return (
     <div className="card space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="text-[10px] font-black text-psu-gray/40 uppercase tracking-[0.2em] flex items-center gap-2">
+        <h3 className="text-[10px] font-black text-psu-gray/85 uppercase tracking-[0.2em] flex items-center gap-2">
           <Activity size={14} /> {t('health.title')}
         </h3>
-        <button type="button" onClick={load} disabled={loading} aria-label={t('health.refresh')} className="p-1.5 rounded-lg text-psu-gray/40 hover:text-psu-gray disabled:opacity-40">
+        <button type="button" onClick={load} disabled={loading} aria-label={t('health.refresh')} className="p-1.5 rounded-lg text-psu-gray/85 hover:text-psu-gray disabled:opacity-40">
           <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
         </button>
       </div>
       {rows !== null && recent.length === 0 && (
-        <p className="text-xs font-bold text-psu-gray/50 flex items-center gap-2">
+        <p className="text-xs font-bold text-psu-gray/85 flex items-center gap-2">
           <CheckCircle2 size={16} className="text-psu-green" /> {t('health.allGood')}
         </p>
       )}
@@ -71,7 +71,7 @@ export function AppHealthPanel() {
           {(rows || []).map((r) => (
             <div key={r.id} className="py-2.5">
               <p className="text-xs font-bold text-psu-gray break-words">{r.message}</p>
-              <p className="text-[10px] text-psu-gray/40 font-black uppercase tracking-widest mt-0.5">
+              <p className="text-[10px] text-psu-gray/85 font-black uppercase tracking-widest mt-0.5">
                 {r.source === 'server' ? t('health.server') : t('health.app')} • ×{r.count} • {t('health.lastSeen', { ago: ago(r.lastSeen) })}
                 {r.path ? ` • ${r.path}` : ''}{r.lastAppVersion ? ` • ${r.lastAppVersion}` : ''}
               </p>
@@ -79,7 +79,7 @@ export function AppHealthPanel() {
           ))}
         </div>
       )}
-      <p className="text-[10px] text-psu-gray/40">{t('health.hint')}</p>
+      <p className="text-[10px] text-psu-gray/85">{t('health.hint')}</p>
     </div>
   );
 }

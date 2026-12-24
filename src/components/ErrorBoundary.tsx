@@ -48,7 +48,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
             !
           </div>
           <h2 className="text-lg font-black text-psu-gray">Something went wrong</h2>
-          <p className="mt-2 text-sm text-psu-gray/50 max-w-xs">
+          <p className="mt-2 text-sm text-psu-gray/85 max-w-xs">
             Reloading usually fixes this. If it keeps happening, your
             device's local storage may be full — try clearing older data
             from Admin, or free up space on your device.

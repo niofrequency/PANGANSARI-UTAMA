@@ -124,9 +124,9 @@ export function SignatureStampDialog({ open, userId, stepLabel, onCancel, onConf
         <div className="flex items-start justify-between gap-3">
           <div>
             <h3 className="text-lg font-black text-psu-gray flex items-center gap-2"><PenLine size={18} /> {t('ops.sign.title')}</h3>
-            <p className="text-xs font-bold text-psu-gray/50 mt-1">{t('ops.sign.hint')}</p>
+            <p className="text-xs font-bold text-psu-gray/85 mt-1">{t('ops.sign.hint')}</p>
           </div>
-          <button type="button" onClick={onCancel} className="p-2 -m-2 text-psu-gray/40" aria-label={t('ops.paper.close')}><X size={20} /></button>
+          <button type="button" onClick={onCancel} className="p-2 -m-2 text-psu-gray/85" aria-label={t('ops.paper.close')}><X size={20} /></button>
         </div>
 
         {saved && (
@@ -151,10 +151,10 @@ export function SignatureStampDialog({ open, userId, stepLabel, onCancel, onConf
               <div className="absolute left-6 right-6 bottom-8 border-b border-psu-gray/20 pointer-events-none" />
             </div>
             <div className="flex items-center justify-between">
-              <label className="flex items-center gap-2 text-[11px] font-bold text-psu-gray/60">
+              <label className="flex items-center gap-2 text-[11px] font-bold text-psu-gray/85">
                 <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} /> {t('ops.sign.remember')}
               </label>
-              <button type="button" onClick={clear} className="flex items-center gap-1 text-[10px] font-black uppercase tracking-widest text-psu-gray/50"><Eraser size={13} /> {t('ops.sign.clear')}</button>
+              <button type="button" onClick={clear} className="flex items-center gap-1 text-[10px] font-black uppercase tracking-widest text-psu-gray/85"><Eraser size={13} /> {t('ops.sign.clear')}</button>
             </div>
           </div>
         )}
@@ -165,7 +165,7 @@ export function SignatureStampDialog({ open, userId, stepLabel, onCancel, onConf
             <Stamp size={16} /> {t('ops.sign.stampSigned', { step: stepLabel })}
           </button>
           <button type="button" onClick={() => onConfirm(undefined)}
-            className="w-full py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest text-psu-gray/60 bg-psu-gray/5 active:scale-95 transition-all">
+            className="w-full py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest text-psu-gray/85 bg-psu-gray/5 active:scale-95 transition-all">
             {t('ops.sign.stampNoSignature')}
           </button>
         </div>

@@ -9,7 +9,7 @@ export function useBadgedIcon(Icon: LucideIcon, count: number): LucideIcon {
       <span className="relative inline-flex">
         <Icon {...props} />
         {count > 0 && (
-          <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-psu-rejected text-white text-[9px] font-black leading-4 text-center shadow-sm">
+          <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-psu-rejected text-white text-[11px] font-black leading-4 text-center shadow-sm">
             {count > 99 ? '99+' : count}
           </span>
         )}

@@ -122,7 +122,7 @@ export function TrendsPanel({ store, department }: { store: Store; department?: 
   return (
     <div className="card p-6 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="text-[10px] font-black text-psu-gray/30 uppercase tracking-[0.2em] flex items-center gap-2">
+        <h3 className="text-[10px] font-black text-psu-gray/85 uppercase tracking-[0.2em] flex items-center gap-2">
           <TrendingUp size={14} /> {t('trends.title')}
         </h3>
         <div className="flex items-center gap-2">
@@ -131,17 +131,17 @@ export function TrendsPanel({ store, department }: { store: Store; department?: 
               key={n}
               type="button"
               onClick={() => setMonths(n)}
-              className={cn('px-3 py-1.5 rounded-full text-[9px] font-black uppercase tracking-widest', months === n ? 'bg-psu-gray text-white' : 'bg-white text-psu-gray/40 border border-psu-gray/10')}
+              className={cn('px-3 py-1.5 rounded-full text-[11px] font-black uppercase tracking-widest', months === n ? 'bg-psu-gray text-white' : 'bg-white text-psu-gray/85 border border-psu-gray/10')}
             >
               {t('trends.months', { n })}
             </button>
           ))}
-          <button type="button" onClick={load} disabled={loading} className="px-4 py-1.5 rounded-full bg-psu-blue text-white text-[9px] font-black uppercase tracking-widest disabled:opacity-50">
+          <button type="button" onClick={load} disabled={loading} className="px-4 py-1.5 rounded-full bg-psu-blue text-white text-[11px] font-black uppercase tracking-widest disabled:opacity-50">
             {loading ? t('trends.loading') : data ? t('trends.reload') : t('trends.load')}
           </button>
         </div>
       </div>
-      <p className="text-xs text-psu-gray/50">{t('trends.hint')}</p>
+      <p className="text-xs text-psu-gray/85">{t('trends.hint')}</p>
       {error && <p className="text-xs text-psu-rejected">{error}</p>}
 
       {data && (
@@ -163,7 +163,7 @@ export function TrendsPanel({ store, department }: { store: Store; department?: 
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
-                <tr className="text-[9px] font-black uppercase tracking-widest text-psu-gray/40">
+                <tr className="text-[11px] font-black uppercase tracking-widest text-psu-gray/85">
                   <th className="text-left py-2 pr-3">{t('trends.site')}</th>
                   {data.months.map((k) => <th key={k} className="px-1 py-2 text-center">{monthLabel(k)}</th>)}
                 </tr>
@@ -185,7 +185,7 @@ export function TrendsPanel({ store, department }: { store: Store; department?: 
                     {row.cells.map((c, i) => (
                       <td key={i} className="px-1 py-1 text-center">
                         <span className={cn('inline-block min-w-[44px] rounded-lg px-1.5 py-1', rateCls(rate(c)))} title={c ? `${c.problems}/${c.total} · ${t('trends.missed')}: ${c.missed}` : ''}>
-                          {rate(c) === null ? '—' : `${rate(c)}%`}{c && c.missed > 0 ? <sup className="ml-0.5 text-psu-gray/50">{c.missed}</sup> : null}
+                          {rate(c) === null ? '—' : `${rate(c)}%`}{c && c.missed > 0 ? <sup className="ml-0.5 text-psu-gray/85">{c.missed}</sup> : null}
                         </span>
                       </td>
                     ))}
@@ -194,7 +194,7 @@ export function TrendsPanel({ store, department }: { store: Store; department?: 
               </tbody>
             </table>
           </div>
-          <p className="text-[10px] text-psu-gray/40">{t('trends.legend')}</p>
+          <p className="text-[10px] text-psu-gray/85">{t('trends.legend')}</p>
         </>
       )}
     </div>

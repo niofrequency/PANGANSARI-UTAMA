@@ -59,7 +59,9 @@ service cloud.firestore {
     function isAdmin() {
       return isSuperAdmin() || (
         isSignedIn() &&
-        get(/databases/$(database)/documents/users/$(email())).data.role == 'ADMIN'
+        get(/databases/$(database)/documents/users/$(email())).data.role == 'ADMIN' &&
+        // A deactivated Admin is no longer an Admin (same in functions).
+        get(/databases/$(database)/documents/users/$(email())).data.get('isActive', true) != false
       );
     }
 
@@ -72,6 +74,10 @@ service cloud.firestore {
         get(/databases/$(database)/documents/users/$(email())).data.role in
           ['HOUSEKEEPING_MANAGER', 'FOOD_SAFETY_MANAGER', 'GENERAL_MANAGER'] &&
         get(/databases/$(database)/documents/users/$(email())).data.isActive != false;
+    }
+
+    function managerLevel() {
+      return ['ADMIN', 'GENERAL_MANAGER', 'HOUSEKEEPING_MANAGER', 'FOOD_SAFETY_MANAGER'];
     }
 
     function isOwnUserDoc(userId) {
@@ -88,6 +94,20 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/users/$(email()))
         && get(/databases/$(database)/documents/users/$(email())).data.get('isActive', true) != false
       );
+    }
+
+    function myProfile() {
+      return get(/databases/$(database)/documents/users/$(email())).data;
+    }
+    // Same as lib/siteScope.ts's userCanSeeSite: Home Site, the extra
+    // sites an Admin gave you, or every site for Managers / GM / Admin.
+    function canFileAt(siteId) {
+      let me = myProfile();
+      let extra = me.get('assignedSites', null);
+      return siteId == me.site
+        || extra == 'ALL'
+        || (extra is list && siteId in extra)
+        || me.role in ['GENERAL_MANAGER', 'ADMIN', 'HOUSEKEEPING_MANAGER', 'FOOD_SAFETY_MANAGER'];
     }
 
     function onlyChanged(allowedKeys) {
@@ -160,16 +180,15 @@ service cloud.firestore {
     match /staffCodes/{code} {
       allow get, list: if isMember();
       allow create, update, delete: if isAdmin();
-      // Managers may hand out / change / remove Staff IDs for non-ADMIN
-      // accounts only — never point a code at an ADMIN's email (that would
-      // let them sign in as that admin via Scan-to-Job).
+      // Managers may hand out / change / remove Staff IDs for staff below
+      // Manager only — never for an Admin, the GM or another Manager.
       allow create: if isManager()
-        && get(/databases/$(database)/documents/users/$(request.resource.data.email)).data.role != 'ADMIN';
+        && !(get(/databases/$(database)/documents/users/$(request.resource.data.email)).data.role in managerLevel());
       allow update: if isManager()
-        && get(/databases/$(database)/documents/users/$(resource.data.email)).data.role != 'ADMIN'
-        && get(/databases/$(database)/documents/users/$(request.resource.data.email)).data.role != 'ADMIN';
+        && !(get(/databases/$(database)/documents/users/$(resource.data.email)).data.role in managerLevel())
+        && !(get(/databases/$(database)/documents/users/$(request.resource.data.email)).data.role in managerLevel());
       allow delete: if isManager()
-        && get(/databases/$(database)/documents/users/$(resource.data.email)).data.role != 'ADMIN';
+        && !(get(/databases/$(database)/documents/users/$(resource.data.email)).data.role in managerLevel());
     }
 
     // ── chain of command (submissions) ─────────────────────────────
@@ -238,9 +257,14 @@ service cloud.firestore {
     match /submissions/{submissionId} {
       allow read: if isMember();
 
+      // Filed as yourself, with your own role, at a site you work at —
+      // a log filed under a higher role (e.g. a Housekeeper as Manager)
+      // would skip every reviewer below it. Mirrors lib/siteScope.ts.
       allow create: if isMember()
         && request.resource.data.userId == request.auth.uid
-        && request.resource.data.status == 'PENDING';
+        && request.resource.data.status == 'PENDING'
+        && request.resource.data.role == myProfile().role
+        && canFileAt(request.resource.data.siteId);
 
       // Three distinct actions share this collection's update path — see
       // useAppStore.ts's addSignoffStamp/rejectSignoff/resubmitAfterRejection/

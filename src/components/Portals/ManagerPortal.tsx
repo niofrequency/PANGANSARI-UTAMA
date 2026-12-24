@@ -97,7 +97,7 @@ export function ManagerPortal({ store }: { store: ReturnType<typeof useAppStore>
               "flex-1 min-w-[72px] shrink-0 flex flex-col items-center justify-center gap-1 py-3 px-1 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all",
               activeTab === tab.id 
                 ? "bg-psu-gray text-white shadow-md shadow-psu-gray/20" 
-                : "text-psu-gray/40 hover:text-psu-gray"
+                : "text-psu-gray/85 hover:text-psu-gray"
             )}
           >
             <tab.icon size={18} />
@@ -156,7 +156,7 @@ export function ManagerPortal({ store }: { store: ReturnType<typeof useAppStore>
                 department Manager still only sees their own department. */}
             {isGeneralManager && (
               <div className="space-y-3">
-                <h3 className="text-[10px] font-black text-psu-gray/30 uppercase tracking-[0.2em] px-2">{t('roles.SPORT_SUPERVISOR')}</h3>
+                <h3 className="text-[10px] font-black text-psu-gray/85 uppercase tracking-[0.2em] px-2">{t('roles.SPORT_SUPERVISOR')}</h3>
                 <InspectionsTab store={store} department="SPORT_RECREATION" />
               </div>
             )}
@@ -177,13 +177,13 @@ export function ManagerPortal({ store }: { store: ReturnType<typeof useAppStore>
                 FOOD_SAFETY_MANAGER each only see their own. */}
             {(isGeneralManager || !isFoodSafety) && (
               <div className="space-y-3">
-                {isGeneralManager && <h3 className="text-[10px] font-black text-psu-gray/30 uppercase tracking-[0.2em] px-2">{t('roles.HOUSEKEEPING_MANAGER')}</h3>}
+                {isGeneralManager && <h3 className="text-[10px] font-black text-psu-gray/85 uppercase tracking-[0.2em] px-2">{t('roles.HOUSEKEEPING_MANAGER')}</h3>}
                 <OpsLogsTab store={store} department="HOUSEKEEPING" tier="manager" mode="queueOnly" />
               </div>
             )}
             {isFoodSafety && (
               <div className="space-y-3">
-                {isGeneralManager && <h3 className="text-[10px] font-black text-psu-gray/30 uppercase tracking-[0.2em] px-2">{t('roles.FOOD_SAFETY_MANAGER')}</h3>}
+                {isGeneralManager && <h3 className="text-[10px] font-black text-psu-gray/85 uppercase tracking-[0.2em] px-2">{t('roles.FOOD_SAFETY_MANAGER')}</h3>}
                 <OpsLogsTab store={store} department="FOOD_SAFETY" tier="manager" mode="queueOnly" />
               </div>
             )}
@@ -204,13 +204,13 @@ export function ManagerPortal({ store }: { store: ReturnType<typeof useAppStore>
                 other; a department Manager only gets their own. */}
             {(isGeneralManager || !isFoodSafety) && (
               <div className="space-y-3">
-                {isGeneralManager && <h3 className="text-[10px] font-black text-psu-gray/30 uppercase tracking-[0.2em] px-2">{t('roles.HOUSEKEEPING_MANAGER')}</h3>}
+                {isGeneralManager && <h3 className="text-[10px] font-black text-psu-gray/85 uppercase tracking-[0.2em] px-2">{t('roles.HOUSEKEEPING_MANAGER')}</h3>}
                 <OpsLogsTab store={store} department="HOUSEKEEPING" tier="manager" mode="historyOnly" />
               </div>
             )}
             {isFoodSafety && (
               <div className="space-y-3">
-                {isGeneralManager && <h3 className="text-[10px] font-black text-psu-gray/30 uppercase tracking-[0.2em] px-2">{t('roles.FOOD_SAFETY_MANAGER')}</h3>}
+                {isGeneralManager && <h3 className="text-[10px] font-black text-psu-gray/85 uppercase tracking-[0.2em] px-2">{t('roles.FOOD_SAFETY_MANAGER')}</h3>}
                 <OpsLogsTab store={store} department="FOOD_SAFETY" tier="manager" mode="historyOnly" />
               </div>
             )}
@@ -238,13 +238,13 @@ export function ManagerPortal({ store }: { store: ReturnType<typeof useAppStore>
           >
             {(isGeneralManager || !isFoodSafety) && (
               <div className="space-y-3">
-                {isGeneralManager && <h3 className="text-[10px] font-black text-psu-gray/30 uppercase tracking-[0.2em] px-2">{t('roles.HOUSEKEEPING_MANAGER')}</h3>}
+                {isGeneralManager && <h3 className="text-[10px] font-black text-psu-gray/85 uppercase tracking-[0.2em] px-2">{t('roles.HOUSEKEEPING_MANAGER')}</h3>}
                 <FieldReportsTab store={store} department="HOUSEKEEPING" />
               </div>
             )}
             {isFoodSafety && (
               <div className="space-y-3">
-                {isGeneralManager && <h3 className="text-[10px] font-black text-psu-gray/30 uppercase tracking-[0.2em] px-2">{t('roles.FOOD_SAFETY_MANAGER')}</h3>}
+                {isGeneralManager && <h3 className="text-[10px] font-black text-psu-gray/85 uppercase tracking-[0.2em] px-2">{t('roles.FOOD_SAFETY_MANAGER')}</h3>}
                 <FieldReportsTab store={store} department="FOOD_SAFETY" />
               </div>
             )}

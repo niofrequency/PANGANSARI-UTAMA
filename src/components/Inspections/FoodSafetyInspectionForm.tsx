@@ -14,7 +14,7 @@ const CONFORMITY_STYLE: Record<ConformityCode, string> = {
   A: 'bg-psu-green text-white border-psu-green',
   B: 'bg-psu-blue text-white border-psu-blue',
   C: 'bg-psu-rejected text-white border-psu-rejected',
-  NA: 'bg-psu-gray/10 text-psu-gray/60 border-psu-gray/10',
+  NA: 'bg-psu-gray/10 text-psu-gray/85 border-psu-gray/10',
 };
 
 type Payload = Omit<Submission, 'id' | 'userId' | 'userName' | 'role' | 'siteId' | 'siteName' | 'timestamp' | 'status'>;
@@ -130,14 +130,14 @@ export function FoodSafetyInspectionForm({ onSubmit, renderPrint, onCancel, insp
     <div className="space-y-6">
       <div className="card space-y-1">
         <h2 className="text-lg font-black text-psu-gray">{t('inspection.formTitle')}</h2>
-        <p className="text-xs text-psu-gray/50 font-medium">{t('inspection.formSubtitle')}</p>
-        <p className="text-[10px] text-psu-gray/30 font-black uppercase tracking-widest pt-1">{t('inspection.docRef')}</p>
+        <p className="text-xs text-psu-gray/85 font-medium">{t('inspection.formSubtitle')}</p>
+        <p className="text-[10px] text-psu-gray/85 font-black uppercase tracking-widest pt-1">{t('inspection.docRef')}</p>
         {renderPrint && <div className="flex justify-end pt-2"><PaperPrintButton renderSheet={() => renderPrint(buildPayload())} /></div>}
       </div>
 
       <div className="card space-y-4">
         <div>
-          <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest mb-2">{t('inspection.areaLabel')}</label>
+          <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2">{t('inspection.areaLabel')}</label>
           <input
             ref={areaFieldRef}
             value={areaAudited}
@@ -148,16 +148,16 @@ export function FoodSafetyInspectionForm({ onSubmit, renderPrint, onCancel, insp
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest mb-2">{t('inspection.inspectorLabel')}</label>
-            <div className="input-field bg-psu-gray/5 text-psu-gray/70">{inspectorName}</div>
+            <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2">{t('inspection.inspectorLabel')}</label>
+            <div className="input-field bg-psu-gray/5 text-psu-gray/85">{inspectorName}</div>
           </div>
           <div>
-            <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest mb-2">{t('inspection.dateLabel')}</label>
-            <div className="input-field bg-psu-gray/5 text-psu-gray/70">{new Date().toLocaleDateString(language === 'id' ? 'id-ID' : undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</div>
+            <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2">{t('inspection.dateLabel')}</label>
+            <div className="input-field bg-psu-gray/5 text-psu-gray/85">{new Date().toLocaleDateString(language === 'id' ? 'id-ID' : undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</div>
           </div>
         </div>
         <div>
-          <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest mb-2">{t('inspection.areaOwnerLabel')}</label>
+          <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2">{t('inspection.areaOwnerLabel')}</label>
           <input
             value={areaOwner}
             onChange={e => setAreaOwner(e.target.value)}
@@ -165,23 +165,23 @@ export function FoodSafetyInspectionForm({ onSubmit, renderPrint, onCancel, insp
             className="input-field"
           />
         </div>
-        <p className="text-[11px] text-psu-gray/40 font-medium leading-relaxed border-t border-psu-gray/5 pt-4">{t('inspection.instructionNote')}</p>
+        <p className="text-[11px] text-psu-gray/85 font-medium leading-relaxed border-t border-psu-gray/5 pt-4">{t('inspection.instructionNote')}</p>
       </div>
 
       {/* Sticky progress/score summary */}
       <div className="card flex items-center justify-between gap-4 sticky top-2 z-10 shadow-lg">
         <div>
-          <p className="text-[9px] font-black text-psu-gray/40 uppercase tracking-widest">{t('inspection.overallProgress')}</p>
+          <p className="text-[11px] font-black text-psu-gray/85 uppercase tracking-widest">{t('inspection.overallProgress')}</p>
           <p className="text-sm font-black text-psu-gray">{overall.answered}/{totalItems}</p>
         </div>
         <div className="h-8 w-px bg-psu-gray/10" />
         <div>
-          <p className="text-[9px] font-black text-psu-gray/40 uppercase tracking-widest">{t('inspection.overallScore')}</p>
+          <p className="text-[11px] font-black text-psu-gray/85 uppercase tracking-widest">{t('inspection.overallScore')}</p>
           <p className="text-sm font-black text-psu-gray">{overall.scored > 0 ? `${Math.round(overall.scorePct)}%` : '—'}</p>
         </div>
         <div className="h-8 w-px bg-psu-gray/10" />
         <div className="text-right">
-          <p className="text-[9px] font-black text-psu-gray/40 uppercase tracking-widest">{t('inspection.category')}</p>
+          <p className="text-[11px] font-black text-psu-gray/85 uppercase tracking-widest">{t('inspection.category')}</p>
           <p className={cn(
             "text-sm font-black",
             category.category === 'A' ? 'text-psu-green' : category.category === 'B' ? 'text-psu-blue' : category.category === 'C' ? 'text-psu-warning' : 'text-psu-rejected'
@@ -211,7 +211,7 @@ export function FoodSafetyInspectionForm({ onSubmit, renderPrint, onCancel, insp
                   </div>
                   <div className="min-w-0">
                     <h3 className="text-sm font-bold text-psu-gray truncate">{language === 'id' ? section.titleId : section.titleEn}</h3>
-                    <p className="text-[10px] text-psu-gray/40 font-black uppercase tracking-widest">
+                    <p className="text-[10px] text-psu-gray/85 font-black uppercase tracking-widest">
                       {t('inspection.sectionProgress', { answered: stats.answered, total: stats.total })}
                       {stats.answered > 0 ? ` · ${Math.round(stats.scorePct)}%` : ''}
                     </p>
@@ -221,7 +221,7 @@ export function FoodSafetyInspectionForm({ onSubmit, renderPrint, onCancel, insp
                   {stats.answered === stats.total && (
                     <span className="w-2 h-2 rounded-full bg-psu-green" />
                   )}
-                  <ChevronDown size={18} className={cn("text-psu-gray/30 transition-transform", isOpen && "rotate-180")} />
+                  <ChevronDown size={18} className={cn("text-psu-gray/85 transition-transform", isOpen && "rotate-180")} />
                 </div>
               </button>
 
@@ -241,17 +241,17 @@ export function FoodSafetyInspectionForm({ onSubmit, renderPrint, onCancel, insp
                           <div key={item.id} className={cn("p-5 space-y-3", missing && "bg-psu-rejected/5")}>
                             <div className="flex items-start justify-between gap-3">
                               <div className="min-w-0">
-                                {item.no && <span className="text-[9px] font-black text-psu-blue/70 uppercase tracking-widest">{item.no}</span>}
+                                {item.no && <span className="text-[11px] font-black text-psu-blue/70 uppercase tracking-widest">{item.no}</span>}
                                 {(item.labelId || item.labelEn) && (
                                   <p className="text-xs font-black text-psu-gray mt-0.5">
                                     {language === 'id' ? item.labelId : item.labelEn}
                                   </p>
                                 )}
-                                <p className="text-xs text-psu-gray/70 font-medium leading-relaxed mt-1">
+                                <p className="text-xs text-psu-gray/85 font-medium leading-relaxed mt-1">
                                   {language === 'id' ? item.descId : item.descEn}
                                 </p>
                                 {item.reference && (
-                                  <p className="text-[9px] text-psu-gray/30 font-bold uppercase tracking-wide mt-2">{t('inspection.itemReference')}: {item.reference}</p>
+                                  <p className="text-[11px] text-psu-gray/85 font-bold uppercase tracking-wide mt-2">{t('inspection.itemReference')}: {item.reference}</p>
                                 )}
                               </div>
                             </div>
@@ -263,7 +263,7 @@ export function FoodSafetyInspectionForm({ onSubmit, renderPrint, onCancel, insp
                                   onClick={() => setAnswers(p => ({ ...p, [item.id]: c }))}
                                   className={cn(
                                     "flex-1 py-2.5 rounded-xl text-[11px] font-black border-2 transition-all active:scale-95",
-                                    code === c ? CONFORMITY_STYLE[c] : "bg-psu-bg border-psu-gray/10 text-psu-gray/40"
+                                    code === c ? CONFORMITY_STYLE[c] : "bg-psu-bg border-psu-gray/10 text-psu-gray/85"
                                   )}
                                 >
                                   {t(`inspection.conformityShort.${c}`)}
@@ -296,7 +296,7 @@ export function FoodSafetyInspectionForm({ onSubmit, renderPrint, onCancel, insp
                                     {assignableUsers.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
                                   </select>
                                   <div>
-                                    <label className="block text-[8px] font-black text-psu-gray/30 uppercase tracking-widest mb-1">{t('inspection.dueDateLabel')}</label>
+                                    <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-1">{t('inspection.dueDateLabel')}</label>
                                     <input
                                       type="date"
                                       value={dueDates[item.id] || ''}
@@ -327,7 +327,7 @@ export function FoodSafetyInspectionForm({ onSubmit, renderPrint, onCancel, insp
       )}
 
       <div className="flex gap-4 pb-4">
-        <button onClick={onCancel} className="flex-1 py-4 text-psu-gray/50 font-black text-xs uppercase tracking-widest">
+        <button onClick={onCancel} className="flex-1 py-4 text-psu-gray/85 font-black text-xs uppercase tracking-widest">
           {t('inspection.cancel')}
         </button>
         <button

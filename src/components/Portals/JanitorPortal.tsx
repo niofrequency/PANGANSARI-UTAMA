@@ -87,13 +87,13 @@ export function JanitorPortal({ store, fromQr, onDeepLinkHandled, onScanJob }: J
             onClick={() => setActiveTab(tab.id)}
             className={cn(
               "flex-1 flex flex-col items-center justify-center gap-1 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all",
-              activeTab === tab.id ? "bg-psu-green text-white shadow-md shadow-psu-green/20" : "text-psu-gray/40 hover:text-psu-gray"
+              activeTab === tab.id ? "bg-psu-green text-white shadow-md shadow-psu-green/20" : "text-psu-gray/85 hover:text-psu-gray"
             )}
           >
             <span className="relative">
               <tab.icon size={18} />
               {tab.id === 'REJECTED' && rejectedCount > 0 && (
-                <span className="absolute -top-1.5 -right-2.5 min-w-4 h-4 px-1 rounded-full bg-psu-rejected text-white text-[9px] leading-4 text-center">{rejectedCount}</span>
+                <span className="absolute -top-1.5 -right-2.5 min-w-4 h-4 px-1 rounded-full bg-psu-rejected text-white text-[11px] leading-4 text-center">{rejectedCount}</span>
               )}
             </span>
             {tab.label}
@@ -112,7 +112,7 @@ export function JanitorPortal({ store, fromQr, onDeepLinkHandled, onScanJob }: J
                   onScanned={handleScanned}
                   label={t('housekeeper.scanJobButton')}
                   iconOnly
-                  className="w-9 h-9 rounded-xl bg-white border border-psu-gray/10 text-psu-gray/50 flex items-center justify-center active:scale-95 transition-all shrink-0"
+                  className="w-9 h-9 rounded-xl bg-white border border-psu-gray/10 text-psu-gray/85 flex items-center justify-center active:scale-95 transition-all shrink-0"
                 />
               </>}
             />
@@ -154,11 +154,11 @@ export function JanitorPortal({ store, fromQr, onDeepLinkHandled, onScanJob }: J
                     </div>
                     <div className="min-w-0">
                       <h4 className="text-sm font-bold text-psu-gray truncate">{new Date(s.timestamp).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</h4>
-                      <p className="text-[10px] text-psu-gray/40 font-black uppercase tracking-widest mt-0.5">ID {s.id.slice(-6)}</p>
+                      <p className="text-[10px] text-psu-gray/85 font-black uppercase tracking-widest mt-0.5">ID {s.id.slice(-6)}</p>
                     </div>
                   </div>
                   <span className={cn(
-                    "text-[9px] font-black uppercase tracking-tighter px-2 py-1 rounded-md shrink-0 ml-2",
+                    "text-[11px] font-black uppercase tracking-tighter px-2 py-1 rounded-md shrink-0 ml-2",
                     s.status === 'APPROVED' ? "bg-psu-green/10 text-psu-green" : s.status === 'REJECTED' ? "bg-psu-rejected/10 text-psu-rejected" : "bg-psu-blue/10 text-psu-blue"
                   )}>
                     {s.status === 'APPROVED' ? t('common.approved') : s.status === 'REJECTED' ? t('common.rejected') : t('common.pending')}
@@ -172,7 +172,7 @@ export function JanitorPortal({ store, fromQr, onDeepLinkHandled, onScanJob }: J
                     DELETE" fail-safe. */}
                 <div className="pt-3 border-t border-psu-gray/5 space-y-2">
                   {s.status === 'REJECTED' && s.rejectionReason && (
-                    <p className="text-xs text-psu-gray/60 font-medium">{s.rejectionReason}</p>
+                    <p className="text-xs text-psu-gray/85 font-medium">{s.rejectionReason}</p>
                   )}
                   <div className="flex gap-2">
                     <button

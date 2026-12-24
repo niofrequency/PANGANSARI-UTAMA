@@ -128,14 +128,14 @@ export function HazmatGuide() {
           <ShieldAlert size={16} className="text-psu-rejected" />
           {t('hazmat.sectionTitle')}
         </h3>
-        <p className="text-[10px] text-psu-gray/40 font-bold uppercase tracking-widest px-1">{t('hazmat.sectionSubtitle')}</p>
+        <p className="text-[10px] text-psu-gray/85 font-bold uppercase tracking-widest px-1">{t('hazmat.sectionSubtitle')}</p>
       </div>
 
       <div className="bg-psu-rejected/5 border-2 border-psu-rejected/20 rounded-2xl p-4 flex items-start gap-3">
         <AlertTriangle size={20} className="text-psu-rejected shrink-0 mt-0.5" />
         <div>
           <p className="text-xs font-black text-psu-rejected">{language === 'id' ? NEVER_MIX_WARNING.titleId : NEVER_MIX_WARNING.titleEn}</p>
-          <p className="text-[11px] text-psu-gray/60 font-medium mt-1 leading-relaxed">
+          <p className="text-[11px] text-psu-gray/85 font-medium mt-1 leading-relaxed">
             {language === 'id' ? NEVER_MIX_WARNING.bodyId : NEVER_MIX_WARNING.bodyEn}
           </p>
         </div>
@@ -154,11 +154,11 @@ export function HazmatGuide() {
                 <GhsDiamond>{GLYPHS[sign.id]}</GhsDiamond>
                 <div className="flex-1 min-w-0">
                   <h4 className="text-sm font-bold text-psu-gray">{language === 'id' ? sign.nameId : sign.nameEn}</h4>
-                  <p className="text-[10px] text-psu-gray/40 font-medium mt-0.5 leading-relaxed">
+                  <p className="text-[10px] text-psu-gray/85 font-medium mt-0.5 leading-relaxed">
                     {language === 'id' ? sign.meaningId : sign.meaningEn}
                   </p>
                 </div>
-                {open ? <ChevronUp size={18} className="text-psu-gray/30 shrink-0" /> : <ChevronDown size={18} className="text-psu-gray/30 shrink-0" />}
+                {open ? <ChevronUp size={18} className="text-psu-gray/85 shrink-0" /> : <ChevronDown size={18} className="text-psu-gray/85 shrink-0" />}
               </button>
 
               <AnimatePresence>
@@ -171,14 +171,14 @@ export function HazmatGuide() {
                   >
                     <div className="pt-4 mt-4 border-t border-psu-gray/5 space-y-3">
                       <div>
-                        <p className="text-[9px] font-black text-psu-gray/30 uppercase tracking-widest mb-1">{t('hazmat.whatToDoLabel')}</p>
-                        <p className="text-xs text-psu-gray/70 font-medium leading-relaxed">
+                        <p className="text-[11px] font-black text-psu-gray/85 uppercase tracking-widest mb-1">{t('hazmat.whatToDoLabel')}</p>
+                        <p className="text-xs text-psu-gray/85 font-medium leading-relaxed">
                           {language === 'id' ? sign.whatToDoId : sign.whatToDoEn}
                         </p>
                       </div>
                       <div>
-                        <p className="text-[9px] font-black text-psu-gray/30 uppercase tracking-widest mb-1">{t('hazmat.foundOnLabel')}</p>
-                        <p className="text-xs text-psu-gray/70 font-medium leading-relaxed italic">
+                        <p className="text-[11px] font-black text-psu-gray/85 uppercase tracking-widest mb-1">{t('hazmat.foundOnLabel')}</p>
+                        <p className="text-xs text-psu-gray/85 font-medium leading-relaxed italic">
                           {language === 'id' ? sign.examplesId : sign.examplesEn}
                         </p>
                       </div>

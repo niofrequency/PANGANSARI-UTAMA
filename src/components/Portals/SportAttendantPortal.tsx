@@ -61,7 +61,7 @@ export function SportAttendantPortal({ store }: SportAttendantPortalProps) {
             onClick={() => setActiveTab(tab.id)}
             className={cn(
               "flex-1 min-w-[64px] flex flex-col items-center justify-center gap-1 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all",
-              activeTab === tab.id ? "bg-psu-green text-white shadow-md shadow-psu-green/20" : "text-psu-gray/40 hover:text-psu-gray"
+              activeTab === tab.id ? "bg-psu-green text-white shadow-md shadow-psu-green/20" : "text-psu-gray/85 hover:text-psu-gray"
             )}
           >
             <tab.icon size={18} />

@@ -63,11 +63,12 @@ function GarmentCounter({ label, title, value, onChange, onBump }: {
   onChange: (value: string) => void;
   onBump: (delta: number) => void;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="flex items-center justify-between gap-3 py-2.5 border-b border-psu-gray/5 last:border-0">
       <span className="text-sm font-bold text-psu-gray truncate min-w-0 flex-1" title={title}>{label}</span>
       <div className="flex items-center gap-2 shrink-0">
-        <button type="button" onClick={() => onBump(-1)} className="w-10 h-10 rounded-xl bg-psu-bg border border-psu-gray/10 flex items-center justify-center text-psu-gray/50 active:scale-95 transition-all">
+        <button aria-label={t('common.decrease')} type="button" onClick={() => onBump(-1)} className="w-10 h-10 rounded-xl bg-psu-bg border border-psu-gray/10 flex items-center justify-center text-psu-gray/85 active:scale-95 transition-all">
           <Minus size={16} />
         </button>
         <input
@@ -77,7 +78,7 @@ function GarmentCounter({ label, title, value, onChange, onBump }: {
           placeholder="0"
           className="w-12 text-center text-base font-black bg-transparent focus:outline-none"
         />
-        <button type="button" onClick={() => onBump(1)} className="w-10 h-10 rounded-xl bg-psu-green/10 text-psu-green flex items-center justify-center active:scale-95 transition-all">
+        <button aria-label={t('common.increase')} type="button" onClick={() => onBump(1)} className="w-10 h-10 rounded-xl bg-psu-green/10 text-psu-green flex items-center justify-center active:scale-95 transition-all">
           <Plus size={16} />
         </button>
       </div>
@@ -278,7 +279,7 @@ export function LaundryShopForm({ store, onCancel, onSubmitted, editingSubmissio
         const dup = !invalid && r.roomNumber.trim() && meta.duplicateRoomNumbers.has(r.roomNumber.trim().toLowerCase());
         return (
           <div className="flex items-center gap-1.5">
-            <span className="text-[9px] text-psu-gray/30 font-black w-4 text-right shrink-0">{row.index + 1}</span>
+            <span className="text-[11px] text-psu-gray/85 font-black w-4 text-right shrink-0">{row.index + 1}</span>
             <input
               ref={(el) => meta.setRoomRef(r.id, el)}
               type="text" value={r.roomNumber}
@@ -334,7 +335,7 @@ export function LaundryShopForm({ store, onCancel, onSubmitted, editingSubmissio
       cell: ({ row, table }) => {
         const meta = table.options.meta!;
         return meta.canDeleteRows ? (
-          <button type="button" onClick={() => meta.onDeleteRow(row.original.id)} className="text-psu-rejected/40 hover:text-psu-rejected transition-colors">
+          <button aria-label={t('common.deleteItem')} type="button" onClick={() => meta.onDeleteRow(row.original.id)} className="text-psu-rejected/40 hover:text-psu-rejected transition-colors">
             <Trash2 size={13} />
           </button>
         ) : null;
@@ -384,14 +385,14 @@ export function LaundryShopForm({ store, onCancel, onSubmitted, editingSubmissio
       </div>
 
       <div className="card !py-3 text-center">
-        <span className="text-[10px] font-black text-psu-gray/40 uppercase tracking-widest">{t('ops.laundryShop.dateLabel')}: {today}</span>
+        <span className="text-[10px] font-black text-psu-gray/85 uppercase tracking-widest">{t('ops.laundryShop.dateLabel')}: {today}</span>
       </div>
 
       {/* Mobile: numbered lines, collapsed to #/room/total — tap a line
           for the full-screen counter editor, never an inline "add item". */}
       <div className="space-y-2 md:hidden">
         {previousRoomNumbers.length > 0 && (
-          <button type="button" onClick={copyYesterdayRooms} className="w-full flex items-center justify-center gap-2 py-2 text-psu-blue font-black text-[9px] uppercase tracking-widest">
+          <button type="button" onClick={copyYesterdayRooms} className="w-full flex items-center justify-center gap-2 py-2 text-psu-blue font-black text-[11px] uppercase tracking-widest">
             <Clock size={13} /> {t('ops.laundryShop.copyYesterday')}
           </button>
         )}
@@ -414,10 +415,10 @@ export function LaundryShopForm({ store, onCancel, onSubmitted, editingSubmissio
                     placeholder={t('ops.laundryShop.roomPlaceholder')}
                     className={cn("w-full bg-transparent text-base font-black focus:outline-none", invalid ? "text-psu-rejected" : "text-psu-gray")}
                   />
-                  {invalid && <p className="text-[9px] font-bold text-psu-rejected mt-0.5">{t('ops.laundryShop.roomNumberRequired')}</p>}
-                  {dup && <p className="text-[9px] font-bold text-psu-warning mt-0.5">{t('ops.laundryShop.duplicateRoomWarning', { room: row.roomNumber.trim() })}</p>}
+                  {invalid && <p className="text-[11px] font-bold text-psu-rejected mt-0.5">{t('ops.laundryShop.roomNumberRequired')}</p>}
+                  {dup && <p className="text-[11px] font-bold text-psu-warning mt-0.5">{t('ops.laundryShop.duplicateRoomWarning', { room: row.roomNumber.trim() })}</p>}
                 </div>
-                <span className="text-[10px] font-black text-psu-gray/40 uppercase tracking-widest shrink-0">
+                <span className="text-[10px] font-black text-psu-gray/85 uppercase tracking-widest shrink-0">
                   {totalRoomCount(row)} {t('ops.laundryShop.itemsUnit')}
                 </span>
                 <div className="flex items-center gap-1 shrink-0">
@@ -425,7 +426,7 @@ export function LaundryShopForm({ store, onCancel, onSubmitted, editingSubmissio
                     <Copy size={15} />
                   </button>
                   {rows.length > 1 && (
-                    <button onClick={(e) => { e.stopPropagation(); setRowToDelete(row.id); }} className="text-psu-rejected/50 p-1.5"><Trash2 size={15} /></button>
+                    <button aria-label={t('common.deleteItem')} onClick={(e) => { e.stopPropagation(); setRowToDelete(row.id); }} className="text-psu-rejected/50 p-1.5"><Trash2 size={15} /></button>
                   )}
                 </div>
               </div>
@@ -435,7 +436,7 @@ export function LaundryShopForm({ store, onCancel, onSubmitted, editingSubmissio
 
         <button
           type="button" onClick={addBlankRow}
-          className="w-full flex items-center justify-center gap-2 py-3.5 border-2 border-dashed border-psu-gray/20 rounded-2xl text-psu-gray/40 font-black text-[10px] uppercase tracking-widest"
+          className="w-full flex items-center justify-center gap-2 py-3.5 border-2 border-dashed border-psu-gray/20 rounded-2xl text-psu-gray/85 font-black text-[10px] uppercase tracking-widest"
         >
           <Plus size={14} /> {t('ops.laundryShop.addRoom')}
         </button>
@@ -445,7 +446,7 @@ export function LaundryShopForm({ store, onCancel, onSubmitted, editingSubmissio
           mobile line list. Sticky room column + header, click/Tab/Enter
           like the book, a totals row at the bottom. */}
       <div className="hidden md:block space-y-2">
-        <p className="text-[10px] text-psu-gray/40 font-bold uppercase tracking-widest px-1">{t('ops.laundryShop.emptyGridHint')}</p>
+        <p className="text-[10px] text-psu-gray/85 font-bold uppercase tracking-widest px-1">{t('ops.laundryShop.emptyGridHint')}</p>
         <div className="bg-white rounded-xl border border-psu-gray/10 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full border-separate border-spacing-0 text-xs">
@@ -463,9 +464,9 @@ export function LaundryShopForm({ store, onCancel, onSubmitted, editingSubmissio
                           style={isGarment ? { height: '92px' } : undefined}
                           className={cn(
                             "bg-psu-bg border-b border-psu-gray/10",
-                            isRoom && "sticky left-0 top-0 z-20 border-r px-2 py-2 text-left align-middle text-[9px] font-black text-psu-gray/50 uppercase tracking-widest w-40 min-w-[10rem]",
-                            isGarment && "sticky top-0 z-10 px-1 py-2 align-bottom text-[9px] font-black text-psu-gray/50 uppercase w-11 min-w-[2.75rem]",
-                            isKeterangan && "sticky top-0 z-10 px-2 py-2 align-middle text-left text-[9px] font-black text-psu-gray/50 uppercase tracking-widest min-w-[140px]",
+                            isRoom && "sticky left-0 top-0 z-20 border-r px-2 py-2 text-left align-middle text-[11px] font-black text-psu-gray/85 uppercase tracking-widest w-40 min-w-[10rem]",
+                            isGarment && "sticky top-0 z-10 px-1 py-2 align-bottom text-[11px] font-black text-psu-gray/85 uppercase w-11 min-w-[2.75rem]",
+                            isKeterangan && "sticky top-0 z-10 px-2 py-2 align-middle text-left text-[11px] font-black text-psu-gray/85 uppercase tracking-widest min-w-[140px]",
                             id === 'actions' && "sticky top-0 z-10 w-9",
                           )}
                         >
@@ -516,8 +517,8 @@ export function LaundryShopForm({ store, onCancel, onSubmitted, editingSubmissio
                           key={header.id}
                           className={cn(
                             "bg-psu-bg border-t border-psu-gray/10",
-                            isRoom && "sticky left-0 z-10 border-r px-2 py-2 align-middle text-[9px] font-black uppercase tracking-widest text-psu-gray/50",
-                            isGarment && "text-center align-middle text-[10px] font-black text-psu-gray/60 py-2",
+                            isRoom && "sticky left-0 z-10 border-r px-2 py-2 align-middle text-[11px] font-black uppercase tracking-widest text-psu-gray/85",
+                            isGarment && "text-center align-middle text-[10px] font-black text-psu-gray/85 py-2",
                           )}
                         >
                           {header.isPlaceholder ? null : flexRender(header.column.columnDef.footer, header.getContext())}
@@ -531,7 +532,7 @@ export function LaundryShopForm({ store, onCancel, onSubmitted, editingSubmissio
           </div>
           <button
             type="button" onClick={() => addBlankRow()}
-            className="w-full flex items-center justify-center gap-2 py-3 border-t border-dashed border-psu-gray/20 text-psu-gray/40 font-black text-[10px] uppercase tracking-widest hover:text-psu-gray/60 transition-colors"
+            className="w-full flex items-center justify-center gap-2 py-3 border-t border-dashed border-psu-gray/20 text-psu-gray/85 font-black text-[10px] uppercase tracking-widest hover:text-psu-gray/85 transition-colors"
           >
             <Plus size={14} /> {t('ops.laundryShop.addRoom')}
           </button>
@@ -540,10 +541,10 @@ export function LaundryShopForm({ store, onCancel, onSubmitted, editingSubmissio
 
       <div className="flex gap-3 md:sticky md:bottom-0 md:bg-white/95 md:backdrop-blur md:border-t md:border-psu-gray/10 md:py-4 md:z-20 md:rounded-t-2xl">
         {onCancel && (
-          <button onClick={onCancel} className="flex-1 py-4 text-psu-gray/40 font-black text-[10px] uppercase tracking-widest">{t('common.cancel')}</button>
+          <button onClick={onCancel} className="flex-1 py-4 text-psu-gray/85 font-black text-[10px] uppercase tracking-widest">{t('common.cancel')}</button>
         )}
         <button onClick={handleSubmit} disabled={!canSubmit || isSubmitting}
-          className={cn("flex-[2] py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg transition-all active:scale-95", canSubmit ? "bg-psu-green text-white shadow-psu-green/20" : "bg-psu-gray/20 text-psu-gray/40")}
+          className={cn("flex-[2] py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg transition-all active:scale-95", canSubmit ? "bg-psu-green text-white shadow-psu-green/20" : "bg-psu-gray/20 text-psu-gray/85")}
         >{isSubmitting ? t('common.loading') : t('common.submit')}</button>
       </div>
 
@@ -567,18 +568,18 @@ export function LaundryShopForm({ store, onCancel, onSubmitted, editingSubmissio
                   placeholder={t('ops.laundryShop.roomPlaceholder')}
                   className="w-full bg-transparent text-xl font-black text-psu-gray focus:outline-none"
                 />
-                <p className="text-[10px] font-black text-psu-gray/30 uppercase tracking-widest mt-0.5">
+                <p className="text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mt-0.5">
                   {totalRoomCount(editingRoom)} {t('ops.laundryShop.itemsUnit')}
                 </p>
               </div>
-              <button onClick={() => setEditingRoomId(null)} className="w-9 h-9 rounded-full bg-psu-bg flex items-center justify-center text-psu-gray/40 shrink-0" aria-label={t('common.close')}>
+              <button onClick={() => setEditingRoomId(null)} className="w-9 h-9 rounded-full bg-psu-bg flex items-center justify-center text-psu-gray/85 shrink-0" aria-label={t('common.close')}>
                 <X size={18} />
               </button>
             </div>
 
             <div className="flex-1 overflow-y-auto p-5 space-y-4">
               <div>
-                <p className="text-[9px] font-black text-psu-gray/30 uppercase tracking-widest mb-1">{t('ops.laundryShop.frequent')}</p>
+                <p className="text-[11px] font-black text-psu-gray/85 uppercase tracking-widest mb-1">{t('ops.laundryShop.frequent')}</p>
                 {FREQUENT_GARMENT_COLUMNS.map(g => (
                   <GarmentCounter
                     key={g.id} label={g.labelId} title={g.labelEn}
@@ -591,7 +592,7 @@ export function LaundryShopForm({ store, onCancel, onSubmitted, editingSubmissio
 
               <button
                 type="button" onClick={() => setShowAllTypes(s => !s)}
-                className="w-full flex items-center justify-center gap-1.5 py-2.5 text-psu-gray/40 font-black text-[10px] uppercase tracking-widest"
+                className="w-full flex items-center justify-center gap-1.5 py-2.5 text-psu-gray/85 font-black text-[10px] uppercase tracking-widest"
               >
                 {showAllTypes ? <ChevronUp size={14} /> : <ChevronDown size={14} />} {t('ops.laundryShop.allTypes')}
               </button>

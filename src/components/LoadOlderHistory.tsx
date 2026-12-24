@@ -25,7 +25,7 @@ export function LoadOlderHistory() {
   const since = new Date(h.loadedFrom).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
   return (
     <div className="flex flex-col items-center gap-2 py-3">
-      <p className="text-[10px] text-psu-gray/40 font-black uppercase tracking-widest text-center">
+      <p className="text-[10px] text-psu-gray/85 font-black uppercase tracking-widest text-center">
         {t('history.showingSince').replace('{date}', since)}
       </p>
       {h.hasMore ? (
@@ -33,13 +33,13 @@ export function LoadOlderHistory() {
           type="button"
           onClick={() => h.loadMore()}
           disabled={h.isLoading}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-psu-gray/10 text-[10px] font-black uppercase tracking-widest text-psu-gray/60 hover:text-psu-gray disabled:opacity-50"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-psu-gray/10 text-[10px] font-black uppercase tracking-widest text-psu-gray/85 hover:text-psu-gray disabled:opacity-50"
         >
           <History size={14} />
           {h.isLoading ? t('history.loadingOlder') : t('history.loadOlder')}
         </button>
       ) : (
-        <p className="text-[10px] text-psu-gray/30 font-black uppercase tracking-widest">{t('history.noOlder')}</p>
+        <p className="text-[10px] text-psu-gray/85 font-black uppercase tracking-widest">{t('history.noOlder')}</p>
       )}
     </div>
   );

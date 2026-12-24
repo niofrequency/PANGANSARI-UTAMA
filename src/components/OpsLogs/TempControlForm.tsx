@@ -38,8 +38,8 @@ export function TempControlForm({ store, onCancel, onSubmitted, editingSubmissio
     return (
       <div className="space-y-6">
         <OpsHeaderChip siteName={currentSiteName} formId="UF.10000" userName={currentUser?.name || ''} staffCode={currentUser?.staffCode} departmentLabel={t('roles.FOOD_SAFETY_TECHNICIAN')} siteOptions={availableSites} onSiteChange={setWorkingSiteId} />
-        <div className="card text-center py-8 text-xs text-psu-gray/40 font-medium">{t('ops.tempControl.noAssets')}</div>
-        {onCancel && <button onClick={onCancel} className="w-full py-4 text-psu-gray/40 font-black text-[10px] uppercase tracking-widest">{t('common.cancel')}</button>}
+        <div className="card text-center py-8 text-xs text-psu-gray/85 font-medium">{t('ops.tempControl.noAssets')}</div>
+        {onCancel && <button onClick={onCancel} className="w-full py-4 text-psu-gray/85 font-black text-[10px] uppercase tracking-widest">{t('common.cancel')}</button>}
       </div>
     );
   }
@@ -55,7 +55,7 @@ export function TempControlForm({ store, onCancel, onSubmitted, editingSubmissio
       <OpsHeaderChip siteName={currentSiteName} formId="UF.10000" userName={currentUser?.name || ''} staffCode={currentUser?.staffCode} departmentLabel={t('roles.FOOD_SAFETY_TECHNICIAN')} siteOptions={availableSites} onSiteChange={setWorkingSiteId} />
 
       <div className="card space-y-3">
-        <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest">{t('ops.tempControl.assetLabel')}</label>
+        <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest">{t('ops.tempControl.assetLabel')}</label>
         <div className="grid grid-cols-2 gap-3">
           {assets.map(a => (
             <button
@@ -63,7 +63,7 @@ export function TempControlForm({ store, onCancel, onSubmitted, editingSubmissio
               className={cn("p-4 rounded-2xl border-2 text-left transition-all", assetId === a.id ? "border-psu-blue bg-psu-blue/5" : "border-psu-gray/10 bg-psu-bg")}
             >
               <p className="text-sm font-bold text-psu-gray">{a.name}</p>
-              <p className="text-[9px] font-black text-psu-gray/40 uppercase tracking-widest mt-1">
+              <p className="text-[11px] font-black text-psu-gray/85 uppercase tracking-widest mt-1">
                 {t(`ops.storeKind.${a.kind}`)} · {TEMP_LIMITS[a.kind].label}
               </p>
             </button>
@@ -171,7 +171,7 @@ function TempControlDayEditor({
   return (
     <div className="card space-y-4">
       <div className="flex items-center justify-between">
-        <h4 className="text-[10px] font-black text-psu-gray/30 uppercase tracking-[0.2em]">{date === localDateISO() ? t('ops.tempControl.todayFor', { asset: asset.name }) : date}</h4>
+        <h4 className="text-[10px] font-black text-psu-gray/85 uppercase tracking-[0.2em]">{date === localDateISO() ? t('ops.tempControl.todayFor', { asset: asset.name }) : date}</h4>
         {renderPrint && <PaperPrintButton renderSheet={() => renderPrint(readings, remarks)} />}
       </div>
       <div className="grid grid-cols-5 gap-2">
@@ -181,7 +181,7 @@ function TempControlDayEditor({
           const outOfRange = val.trim() !== '' && Number.isFinite(n) && !TEMP_LIMITS[asset.kind].check(n);
           return (
             <div key={s}>
-              <label className={cn("block text-center text-[9px] font-black uppercase mb-1", s === activeSlot ? "text-psu-blue" : "text-psu-gray/40")}>{s}:00</label>
+              <label className={cn("block text-center text-[11px] font-black uppercase mb-1", s === activeSlot ? "text-psu-blue" : "text-psu-gray/85")}>{s}:00</label>
               <input
                 type="text" inputMode="decimal"
                 value={val}
@@ -209,9 +209,9 @@ function TempControlDayEditor({
       />
 
       <div className="flex gap-3">
-        {onCancel && <button onClick={onCancel} className="flex-1 py-4 text-psu-gray/40 font-black text-[10px] uppercase tracking-widest">{t('common.cancel')}</button>}
+        {onCancel && <button onClick={onCancel} className="flex-1 py-4 text-psu-gray/85 font-black text-[10px] uppercase tracking-widest">{t('common.cancel')}</button>}
         <button onClick={handleSave} disabled={!canSubmit || isSubmitting}
-          className={cn("flex-[2] py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg transition-all active:scale-95", canSubmit ? "bg-psu-blue text-white shadow-psu-blue/20" : "bg-psu-gray/20 text-psu-gray/40")}
+          className={cn("flex-[2] py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg transition-all active:scale-95", canSubmit ? "bg-psu-blue text-white shadow-psu-blue/20" : "bg-psu-gray/20 text-psu-gray/85")}
         >{isSubmitting ? t('common.loading') : t('common.save')}</button>
       </div>
     </div>
@@ -237,17 +237,17 @@ function TempControlMonthGrid({ asset, submissions, today }: { asset: TempContro
 
   return (
     <div className="hidden md:block space-y-2">
-      <p className="text-[10px] text-psu-gray/40 font-bold uppercase tracking-widest px-1">{t('ops.tempControl.monthGridTitle', { asset: asset.name })}</p>
+      <p className="text-[10px] text-psu-gray/85 font-bold uppercase tracking-widest px-1">{t('ops.tempControl.monthGridTitle', { asset: asset.name })}</p>
       <div className="bg-white rounded-xl border border-psu-gray/10 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full border-separate border-spacing-0 text-xs">
             <thead>
               <tr>
-                <th className="sticky left-0 z-10 bg-psu-bg border-b border-r border-psu-gray/10 px-2 py-2 text-left text-[9px] font-black text-psu-gray/50 uppercase tracking-widest w-16">{t('common.day')}</th>
+                <th className="sticky left-0 z-10 bg-psu-bg border-b border-r border-psu-gray/10 px-2 py-2 text-left text-[11px] font-black text-psu-gray/85 uppercase tracking-widest w-16">{t('common.day')}</th>
                 {TEMP_CONTROL_SLOTS.map(s => (
-                  <th key={s} className="bg-psu-bg border-b border-psu-gray/10 px-1 py-2 text-center text-[9px] font-black text-psu-gray/50 uppercase w-16">{s}:00</th>
+                  <th key={s} className="bg-psu-bg border-b border-psu-gray/10 px-1 py-2 text-center text-[11px] font-black text-psu-gray/85 uppercase w-16">{s}:00</th>
                 ))}
-                <th className="bg-psu-bg border-b border-psu-gray/10 px-2 py-2 text-left text-[9px] font-black text-psu-gray/50 uppercase tracking-widest min-w-[140px]">{t('ops.remarkLabel')}</th>
+                <th className="bg-psu-bg border-b border-psu-gray/10 px-2 py-2 text-left text-[11px] font-black text-psu-gray/85 uppercase tracking-widest min-w-[140px]">{t('ops.remarkLabel')}</th>
               </tr>
             </thead>
             <tbody>
@@ -257,7 +257,7 @@ function TempControlMonthGrid({ asset, submissions, today }: { asset: TempContro
                 const isToday = date === today;
                 return (
                   <tr key={date} className={cn(isToday && "bg-psu-blue/5")}>
-                    <td className={cn("sticky left-0 z-10 border-b border-r border-psu-gray/10 px-2 py-1.5 font-black", isToday ? "bg-psu-blue/10 text-psu-blue" : "bg-white text-psu-gray/50")}>{day}</td>
+                    <td className={cn("sticky left-0 z-10 border-b border-r border-psu-gray/10 px-2 py-1.5 font-black", isToday ? "bg-psu-blue/10 text-psu-blue" : "bg-white text-psu-gray/85")}>{day}</td>
                     {TEMP_CONTROL_SLOTS.map(s => {
                       const reading = sub?.meta?.tempReadings?.[s];
                       const n = Number(reading?.temp);
@@ -268,7 +268,7 @@ function TempControlMonthGrid({ asset, submissions, today }: { asset: TempContro
                         </td>
                       );
                     })}
-                    <td className="border-b border-psu-gray/5 px-2 py-1.5 text-[11px] text-psu-gray/60">{sub?.meta?.dayRemarks || ''}</td>
+                    <td className="border-b border-psu-gray/5 px-2 py-1.5 text-[11px] text-psu-gray/85">{sub?.meta?.dayRemarks || ''}</td>
                   </tr>
                 );
               })}

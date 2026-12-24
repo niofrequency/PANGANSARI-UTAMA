@@ -153,7 +153,7 @@ export function CorrectiveActionsTab({ store, department, isGeneralManager, canC
   // instead.
   const renderDesktopPage = (selected: CorrectiveAction) => (
     <div className="space-y-6">
-      <button onClick={closeDetail} className="flex items-center gap-2 text-xs font-black text-psu-gray/40 uppercase tracking-widest hover:text-psu-gray transition-colors">
+      <button onClick={closeDetail} className="flex items-center gap-2 text-xs font-black text-psu-gray/85 uppercase tracking-widest hover:text-psu-gray transition-colors">
         <ChevronLeft size={16} /> {t('inspection.backToList')}
       </button>
 
@@ -162,30 +162,30 @@ export function CorrectiveActionsTab({ store, department, isGeneralManager, canC
           <div className="card space-y-4">
             <div className="flex justify-between items-start">
               <h2 className="text-2xl font-black text-psu-gray">{t('correctiveAction.tabTitle')}</h2>
-              <span className={cn('inline-block text-[9px] font-black uppercase tracking-tighter px-2 py-1 rounded-md', STATUS_STYLE[selected.status])}>
+              <span className={cn('inline-block text-[11px] font-black uppercase tracking-tighter px-2 py-1 rounded-md', STATUS_STYLE[selected.status])}>
                 {statusLabel(selected.status)}
               </span>
             </div>
 
             <div className="space-y-2">
-              <p className="text-[9px] font-black text-psu-gray/30 uppercase tracking-widest">{t('correctiveAction.commentLabel')}</p>
+              <p className="text-[11px] font-black text-psu-gray/85 uppercase tracking-widest">{t('correctiveAction.commentLabel')}</p>
               <p className="text-sm font-medium text-psu-gray leading-relaxed">{selected.comment}</p>
             </div>
             <div className="space-y-2">
-              <p className="text-[9px] font-black text-psu-gray/30 uppercase tracking-widest">{t('correctiveAction.actionLabel')}</p>
+              <p className="text-[11px] font-black text-psu-gray/85 uppercase tracking-widest">{t('correctiveAction.actionLabel')}</p>
               <p className="text-sm font-medium text-psu-gray leading-relaxed">{selected.action}</p>
             </div>
 
             {selected.status !== 'OPEN' && selected.completionNote && (
               <div className="bg-psu-warning/10 border border-psu-warning/20 rounded-2xl p-4 space-y-1">
                 <p className="text-[10px] font-black text-psu-warning uppercase tracking-widest">{t('correctiveAction.completionNoteTitle')}</p>
-                <p className="text-xs text-psu-gray/70 font-medium">{selected.completionNote}</p>
+                <p className="text-xs text-psu-gray/85 font-medium">{selected.completionNote}</p>
               </div>
             )}
 
             {selected.status === 'DONE' && (
               <div>
-                <label className="block text-[10px] font-black text-psu-gray/30 uppercase tracking-[0.2em] mb-3">{t('correctiveAction.reopenNoteLabel')}</label>
+                <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-[0.2em] mb-3">{t('correctiveAction.reopenNoteLabel')}</label>
                 <textarea
                   value={reopenNote}
                   onChange={(e) => { setReopenNote(e.target.value); setReopenError(''); }}
@@ -208,9 +208,9 @@ export function CorrectiveActionsTab({ store, department, isGeneralManager, canC
                 <UserIcon className="text-psu-blue" size={24} />
               </div>
               <div className="min-w-0">
-                <p className="text-[9px] font-black text-psu-gray/40 uppercase tracking-widest">{t('correctiveAction.assignedToDisplay', { name: selected.assignedToName })}</p>
+                <p className="text-[11px] font-black text-psu-gray/85 uppercase tracking-widest">{t('correctiveAction.assignedToDisplay', { name: selected.assignedToName })}</p>
                 <p className="text-sm font-bold text-psu-gray flex items-center gap-1.5 mt-0.5">
-                  <Clock size={12} className={isOverdue(selected) ? 'text-psu-rejected' : 'text-psu-gray/30'} />
+                  <Clock size={12} className={isOverdue(selected) ? 'text-psu-rejected' : 'text-psu-gray/85'} />
                   {isOverdue(selected) ? t('correctiveAction.overdueLabel') : t('correctiveAction.dueLabel', { date: new Date(selected.dueDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) })}
                 </p>
               </div>
@@ -290,7 +290,7 @@ export function CorrectiveActionsTab({ store, department, isGeneralManager, canC
           { header: t('common.person'), width: '1fr', render: (a) => a.assignedToName },
           {
             header: t('common.status'), width: '110px', render: (a) => (
-              <span className={cn('text-[9px] font-black uppercase tracking-tighter px-2 py-1 rounded-md', STATUS_STYLE[a.status], isOverdue(a) && 'bg-psu-rejected/10 text-psu-rejected')}>
+              <span className={cn('text-[11px] font-black uppercase tracking-tighter px-2 py-1 rounded-md', STATUS_STYLE[a.status], isOverdue(a) && 'bg-psu-rejected/10 text-psu-rejected')}>
                 {isOverdue(a) ? t('correctiveAction.overdueLabel') : statusLabel(a.status)}
               </span>
             ),
@@ -306,13 +306,13 @@ export function CorrectiveActionsTab({ store, department, isGeneralManager, canC
                 </div>
                 <div className="min-w-0">
                   <h4 className="text-sm font-bold text-psu-gray truncate">{a.assignedToName}</h4>
-                  <p className={cn("text-[10px] font-black uppercase tracking-widest mt-0.5", overdue ? "text-psu-rejected" : "text-psu-gray/40")}>
+                  <p className={cn("text-[10px] font-black uppercase tracking-widest mt-0.5", overdue ? "text-psu-rejected" : "text-psu-gray/85")}>
                     {overdue ? t('correctiveAction.overdueLabel') : t('correctiveAction.dueLabel', { date: new Date(a.dueDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) })}
                   </p>
-                  <p className="text-xs text-psu-gray/60 font-medium mt-1 truncate">{a.comment}</p>
+                  <p className="text-xs text-psu-gray/85 font-medium mt-1 truncate">{a.comment}</p>
                 </div>
               </div>
-              <span className={cn('text-[9px] font-black uppercase tracking-tighter px-2 py-1 rounded-md shrink-0 ml-2', STATUS_STYLE[a.status])}>
+              <span className={cn('text-[11px] font-black uppercase tracking-tighter px-2 py-1 rounded-md shrink-0 ml-2', STATUS_STYLE[a.status])}>
                 {statusLabel(a.status)}
               </span>
             </div>
@@ -330,11 +330,11 @@ export function CorrectiveActionsTab({ store, department, isGeneralManager, canC
                 <div className="flex justify-between items-start">
                   <div>
                     <h3 className="text-xl font-bold tracking-tight text-psu-gray">{t('correctiveAction.tabTitle')}</h3>
-                    <span className={cn('inline-block mt-2 text-[9px] font-black uppercase tracking-tighter px-2 py-1 rounded-md', STATUS_STYLE[selected.status])}>
+                    <span className={cn('inline-block mt-2 text-[11px] font-black uppercase tracking-tighter px-2 py-1 rounded-md', STATUS_STYLE[selected.status])}>
                       {statusLabel(selected.status)}
                     </span>
                   </div>
-                  <button onClick={closeDetail} className="p-2 text-psu-gray/30 hover:text-psu-rejected transition-colors">
+                  <button aria-label={t('common.close')} onClick={closeDetail} className="p-2 text-psu-gray/85 hover:text-psu-rejected transition-colors">
                     <XCircle size={24} />
                   </button>
                 </div>
@@ -344,33 +344,33 @@ export function CorrectiveActionsTab({ store, department, isGeneralManager, canC
                     <UserIcon className="text-psu-blue" size={24} />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-[9px] font-black text-psu-gray/40 uppercase tracking-widest">{t('correctiveAction.assignedToDisplay', { name: selected.assignedToName })}</p>
+                    <p className="text-[11px] font-black text-psu-gray/85 uppercase tracking-widest">{t('correctiveAction.assignedToDisplay', { name: selected.assignedToName })}</p>
                     <p className="text-sm font-bold text-psu-gray flex items-center gap-1.5 mt-0.5">
-                      <Clock size={12} className={isOverdue(selected) ? 'text-psu-rejected' : 'text-psu-gray/30'} />
+                      <Clock size={12} className={isOverdue(selected) ? 'text-psu-rejected' : 'text-psu-gray/85'} />
                       {isOverdue(selected) ? t('correctiveAction.overdueLabel') : t('correctiveAction.dueLabel', { date: new Date(selected.dueDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) })}
                     </p>
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <p className="text-[9px] font-black text-psu-gray/30 uppercase tracking-widest">{t('correctiveAction.commentLabel')}</p>
+                  <p className="text-[11px] font-black text-psu-gray/85 uppercase tracking-widest">{t('correctiveAction.commentLabel')}</p>
                   <p className="text-sm font-medium text-psu-gray leading-relaxed">{selected.comment}</p>
                 </div>
                 <div className="space-y-2">
-                  <p className="text-[9px] font-black text-psu-gray/30 uppercase tracking-widest">{t('correctiveAction.actionLabel')}</p>
+                  <p className="text-[11px] font-black text-psu-gray/85 uppercase tracking-widest">{t('correctiveAction.actionLabel')}</p>
                   <p className="text-sm font-medium text-psu-gray leading-relaxed">{selected.action}</p>
                 </div>
 
                 {selected.status !== 'OPEN' && selected.completionNote && (
                   <div className="bg-psu-warning/10 border border-psu-warning/20 rounded-2xl p-4 space-y-1">
                     <p className="text-[10px] font-black text-psu-warning uppercase tracking-widest">{t('correctiveAction.completionNoteTitle')}</p>
-                    <p className="text-xs text-psu-gray/70 font-medium">{selected.completionNote}</p>
+                    <p className="text-xs text-psu-gray/85 font-medium">{selected.completionNote}</p>
                   </div>
                 )}
 
                 {selected.status === 'DONE' && (
                   <div>
-                    <label className="block text-[10px] font-black text-psu-gray/30 uppercase tracking-[0.2em] mb-3">{t('correctiveAction.reopenNoteLabel')}</label>
+                    <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-[0.2em] mb-3">{t('correctiveAction.reopenNoteLabel')}</label>
                     <textarea
                       value={reopenNote}
                       onChange={(e) => { setReopenNote(e.target.value); setReopenError(''); }}
@@ -428,13 +428,13 @@ export function CorrectiveActionsTab({ store, department, isGeneralManager, canC
               <div className="p-8 overflow-y-auto space-y-5">
                 <div className="flex justify-between items-start">
                   <h3 className="text-xl font-bold tracking-tight text-psu-gray">{t('correctiveAction.modalTitle')}</h3>
-                  <button onClick={() => setShowNew(false)} className="p-2 text-psu-gray/30 hover:text-psu-rejected transition-colors">
+                  <button aria-label={t('common.close')} onClick={() => setShowNew(false)} className="p-2 text-psu-gray/85 hover:text-psu-rejected transition-colors">
                     <XCircle size={24} />
                   </button>
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-black text-psu-gray/50 uppercase tracking-widest mb-2">{t('correctiveAction.commentLabel')}</label>
+                  <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2">{t('correctiveAction.commentLabel')}</label>
                   <textarea
                     value={comment}
                     onChange={(e) => setComment(e.target.value)}
@@ -444,7 +444,7 @@ export function CorrectiveActionsTab({ store, department, isGeneralManager, canC
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-black text-psu-gray/50 uppercase tracking-widest mb-2">{t('correctiveAction.actionLabel')}</label>
+                  <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2">{t('correctiveAction.actionLabel')}</label>
                   <textarea
                     value={action}
                     onChange={(e) => setAction(e.target.value)}
@@ -454,7 +454,7 @@ export function CorrectiveActionsTab({ store, department, isGeneralManager, canC
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-black text-psu-gray/50 uppercase tracking-widest mb-2">{t('correctiveAction.assignedToLabel')}</label>
+                  <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2">{t('correctiveAction.assignedToLabel')}</label>
                   <select
                     value={assignedToId}
                     onChange={(e) => setAssignedToId(e.target.value)}
@@ -471,7 +471,7 @@ export function CorrectiveActionsTab({ store, department, isGeneralManager, canC
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-black text-psu-gray/50 uppercase tracking-widest mb-2">{t('correctiveAction.dueDateLabel')}</label>
+                  <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2">{t('correctiveAction.dueDateLabel')}</label>
                   <input
                     type="date"
                     value={dueDate}

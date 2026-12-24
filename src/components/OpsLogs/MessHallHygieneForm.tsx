@@ -44,7 +44,7 @@ export function MessHallHygieneForm({ store, onCancel, onSubmitted }: OpsFormPro
 
       {MESS_HALL_AREAS.length > 1 && (
         <div className="card">
-          <label className="block text-[10px] font-black text-psu-gray/40 uppercase tracking-widest mb-2">{t('ops.messHall.areaLabel')}</label>
+          <label className="block text-[10px] font-black text-psu-gray/85 uppercase tracking-widest mb-2">{t('ops.messHall.areaLabel')}</label>
           <select value={areaKey} onChange={(e) => setAreaKey(e.target.value)} className="w-full p-4 bg-psu-bg border border-psu-gray/10 rounded-2xl text-sm font-bold">
             {MESS_HALL_AREAS.map(a => <option key={a.key} value={a.key}>{a.key} — {language === 'id' ? a.titleId : a.titleEn}</option>)}
           </select>
@@ -145,7 +145,7 @@ function MessHallDayEditor({
   return (
     <div className="card space-y-4">
       {renderPrint && <div className="flex justify-end"><PaperPrintButton renderSheet={() => renderPrint(marks)} /></div>}
-      <h4 className="text-[10px] font-black text-psu-gray/30 uppercase tracking-[0.2em] border-b border-psu-gray/5 pb-2">
+      <h4 className="text-[10px] font-black text-psu-gray/85 uppercase tracking-[0.2em] border-b border-psu-gray/5 pb-2">
         {area.key} — {language === 'id' ? area.titleId : area.titleEn}
       </h4>
       {area.items.map(item => {
@@ -160,13 +160,13 @@ function MessHallDayEditor({
                   type="button"
                   onClick={() => setMark(item.id, 'B')}
                   className={cn("w-11 h-11 rounded-2xl flex items-center justify-center border-2 font-black text-xs transition-all active:scale-95",
-                    marks[item.id] === 'B' ? "bg-psu-green border-psu-green text-white" : "bg-psu-bg border-psu-gray/10 text-psu-gray/30")}
+                    marks[item.id] === 'B' ? "bg-psu-green border-psu-green text-white" : "bg-psu-bg border-psu-gray/10 text-psu-gray/85")}
                 >B</button>
                 <button
                   type="button"
                   onClick={() => setMark(item.id, 'R')}
                   className={cn("w-11 h-11 rounded-2xl flex items-center justify-center border-2 font-black text-xs transition-all active:scale-95",
-                    marks[item.id] === 'R' ? "bg-psu-rejected border-psu-rejected text-white" : "bg-psu-bg border-psu-gray/10 text-psu-gray/30")}
+                    marks[item.id] === 'R' ? "bg-psu-rejected border-psu-rejected text-white" : "bg-psu-bg border-psu-gray/10 text-psu-gray/85")}
                 >R</button>
               </>}
             />
@@ -180,11 +180,11 @@ function MessHallDayEditor({
       })}
 
       <div className="flex gap-3">
-        {onCancel && <button onClick={onCancel} className="flex-1 py-4 text-psu-gray/40 font-black text-[10px] uppercase tracking-widest">{t('common.cancel')}</button>}
+        {onCancel && <button onClick={onCancel} className="flex-1 py-4 text-psu-gray/85 font-black text-[10px] uppercase tracking-widest">{t('common.cancel')}</button>}
         <button
           onClick={handleSave}
           disabled={isSubmitting}
-          className={cn("flex-[2] py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg transition-all active:scale-95", allMarked ? "bg-psu-blue text-white shadow-psu-blue/20" : "bg-psu-gray/20 text-psu-gray/40")}
+          className={cn("flex-[2] py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg transition-all active:scale-95", allMarked ? "bg-psu-blue text-white shadow-psu-blue/20" : "bg-psu-gray/20 text-psu-gray/85")}
         >{isSubmitting ? t('common.loading') : t('common.save')}</button>
       </div>
     </div>
@@ -210,17 +210,17 @@ function MessHallMonthGrid({ area, submissions, siteId, language, today }: {
 
   return (
     <div className="hidden md:block space-y-2">
-      <p className="text-[10px] text-psu-gray/40 font-bold uppercase tracking-widest px-1">{t('ops.messHall.monthGridTitle', { area: area.key })}</p>
+      <p className="text-[10px] text-psu-gray/85 font-bold uppercase tracking-widest px-1">{t('ops.messHall.monthGridTitle', { area: area.key })}</p>
       <div className="bg-white rounded-xl border border-psu-gray/10 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full border-separate border-spacing-0 text-xs">
             <thead>
               <tr>
-                <th className="sticky left-0 top-0 z-20 bg-psu-bg border-b border-r border-psu-gray/10 px-2 py-2 text-left align-middle text-[9px] font-black text-psu-gray/50 uppercase tracking-widest w-56 min-w-[14rem]">
+                <th className="sticky left-0 top-0 z-20 bg-psu-bg border-b border-r border-psu-gray/10 px-2 py-2 text-left align-middle text-[11px] font-black text-psu-gray/85 uppercase tracking-widest w-56 min-w-[14rem]">
                   {t('ops.messHall.areaLabel')}
                 </th>
                 {days.map(day => (
-                  <th key={day} className={cn("sticky top-0 z-10 bg-psu-bg border-b border-psu-gray/10 px-1 py-2 text-center text-[9px] font-black uppercase w-8", `${monthPrefix}-${String(day).padStart(2, '0')}` === today ? "text-psu-blue" : "text-psu-gray/50")}>
+                  <th key={day} className={cn("sticky top-0 z-10 bg-psu-bg border-b border-psu-gray/10 px-1 py-2 text-center text-[11px] font-black uppercase w-8", `${monthPrefix}-${String(day).padStart(2, '0')}` === today ? "text-psu-blue" : "text-psu-gray/85")}>
                     {day}
                   </th>
                 ))}

@@ -27,7 +27,7 @@ export function MyFieldReports({ store }: { store: ReturnType<typeof useAppStore
 
   return (
     <div className="space-y-3 pt-2">
-      <h3 className="text-[10px] font-black text-psu-gray/30 uppercase tracking-[0.2em] border-b border-psu-gray/5 pb-2 px-2">{t('fieldReport.myReportsTitle')}</h3>
+      <h3 className="text-[10px] font-black text-psu-gray/85 uppercase tracking-[0.2em] border-b border-psu-gray/5 pb-2 px-2">{t('fieldReport.myReportsTitle')}</h3>
       <ListCard
         items={mine}
         renderRow={(r) => (
@@ -39,12 +39,12 @@ export function MyFieldReports({ store }: { store: ReturnType<typeof useAppStore
                 </div>
                 <p className="text-xs font-medium text-psu-gray truncate">{r.message}</p>
               </div>
-              <span className={cn("text-[9px] font-black uppercase tracking-tighter px-2 py-1 rounded-md shrink-0", STATUS_STYLE[r.status])}>
+              <span className={cn("text-[11px] font-black uppercase tracking-tighter px-2 py-1 rounded-md shrink-0", STATUS_STYLE[r.status])}>
                 {statusLabel(r.status)}
               </span>
             </div>
             {r.status === 'RESOLVED' && r.resolutionNote && (
-              <p className="text-[11px] text-psu-gray/50 font-medium pl-[52px]">{r.resolutionNote}</p>
+              <p className="text-[11px] text-psu-gray/85 font-medium pl-[52px]">{r.resolutionNote}</p>
             )}
           </div>
         )}
