@@ -23,22 +23,12 @@ rules_version = '2';
 // or deletes a module, hence create/delete staying isAdmin()-only below
 // rather than open to any signed-in caller.
 //
-// Staff ID logins (StaffIdGate.tsx) used to never establish a real
-// Firebase Auth session at all, meaning isSignedIn() below (request.auth
-// != null) was never true for that kind of session — every read/write
-// gated by it, submissions included, failed with permission-denied. As of
-// this version that's fixed on a best-effort basis: loginByStaffCode
-// (authService.ts) now calls mintStaffCodeToken (functions/src/index.ts)
-// to mint a real custom Auth token, server-side, for that same account's
-// existing uid — but that Cloud Function has to actually be deployed
-// (`firebase deploy --only functions`) for the upgrade to take effect. A
-// Staff ID session on a project where it isn't deployed yet (or where the
-// call fails for any other reason) still falls back to the old
-// no-real-session behavior — same isSignedIn()-blocked limitation as
-// before, not a regression, just not yet upgraded.
+// Staff ID logins (StaffIdGate.tsx) are Staff ID + password: a normal
+// email/password sign-in, so they satisfy isSignedIn() like any other.
 //
-// Open self-signup is allowed: a new user may create their OWN users/{email}
-// doc once, with a non-ADMIN role. Admin still controls role changes after that.
+// Reading company data needs isMember() (an active profile), not just a
+// sign-in. Open self-signup creates an inactive, pending frontline profile
+// that an Admin or Manager must turn on.
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -88,32 +78,46 @@ service cloud.firestore {
       return isSignedIn() && userId == email();
     }
 
+    // A real, approved member of the workforce: signed in, with a profile
+    // that is active. Open sign-ups start inactive (pendingApproval) until
+    // an Admin or Manager turns them on, so a stranger who signs up can
+    // read nothing. Every read of company data requires this.
+    function isMember() {
+      return isSuperAdmin() || (
+        isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(email()))
+        && get(/databases/$(database)/documents/users/$(email())).data.get('isActive', true) != false
+      );
+    }
+
     function onlyChanged(allowedKeys) {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly(allowedKeys);
     }
 
     // ── users ────────────────────────────────────────────────────────
     match /users/{userId} {
-      // Public single-doc lookup, deliberately not gated on isSignedIn():
-      // loginOrRegister() in authService.ts calls getDoc(users/{email})
-      // BEFORE the person is authenticated, to check whether an invite
-      // exists for that email at all. Without this exact rule, that first
-      // read throws "Missing or insufficient permissions" on every login
-      // attempt — it's not wrapped in try/catch client-side, so it
-      // surfaces as an uncaught crash, not a friendly error message.
-      // Listing the whole collection still requires sign-in.
-      allow get: if true;
-      allow list: if isSignedIn();
+      // Your own profile (even while it waits for approval), or anyone's
+      // if you're an approved member. Nothing before sign-in: the login
+      // screen asks the lookupAccount function instead
+      // (functions/src/index.ts), which only says whether an account
+      // exists and is active.
+      allow get: if isOwnUserDoc(userId) || isMember();
+      allow list: if isMember();
 
       // Open self-signup: a signed-in user creates THEIR OWN doc once
       // (right after createUserWithEmailAndPassword, when no invite
-      // existed for their email). Cannot self-assign ADMIN. Cannot
-      // create a doc for a different email than their own.
+      // existed for their email) — always the default frontline role at
+      // the placeholder site, inactive until an Admin or Manager approves
+      // it. Picking a role here used to let anyone sign up as a General
+      // Manager.
       allow create: if isOwnUserDoc(userId)
         && request.resource.data.email == email()
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.role != 'ADMIN'
-        && request.resource.data.isActive == true;
+        && request.resource.data.role == 'FOOD_SAFETY_TECHNICIAN'
+        && request.resource.data.site == 'site-1'
+        && request.resource.data.isActive == false
+        && request.resource.data.pendingApproval == true
+        && request.resource.data.keys().hasOnly(['name', 'firstName', 'lastName', 'email', 'role', 'site', 'isActive', 'pendingApproval', 'uid']);
 
       // First-login activation (invite path): a user may attach their own
       // uid to their own (pre-existing, admin-created) doc, optionally
@@ -148,16 +152,13 @@ service cloud.firestore {
     }
 
     // ── staffCodes ───────────────────────────────────────────────────
-    // Scan-to-Job login (StaffIdGate.tsx / authService.ts's
-    // loginByStaffCode): a small public-read index, {CODE} -> { email },
-    // so a Staff ID can be resolved to a users/{email} profile before the
-    // person is authenticated — the same reason users/{userId} allows a
-    // public `get` above. Staff ID alone is the credential (no PIN) —
-    // only an admin can create/change/remove entries, so a code is never
-    // chosen by whoever gets to a signup form first.
+    // Staff ID login (StaffIdGate.tsx / authService.ts's loginByStaffCode):
+    // an index {CODE} -> { email }. Before sign-in the app resolves a code
+    // through the lookupAccount function, then signs in with that email +
+    // the person's password — a Staff ID alone is never enough. Only
+    // members read the index directly (Admin / Manager screens).
     match /staffCodes/{code} {
-      allow get: if true;
-      allow list: if isSignedIn();
+      allow get, list: if isMember();
       allow create, update, delete: if isAdmin();
       // Managers may hand out / change / remove Staff IDs for non-ADMIN
       // accounts only — never point a code at an ADMIN's email (that would
@@ -235,9 +236,9 @@ service cloud.firestore {
 
     // ── submissions ─────────────────────────────────────────────────
     match /submissions/{submissionId} {
-      allow read: if isSignedIn();
+      allow read: if isMember();
 
-      allow create: if isSignedIn()
+      allow create: if isMember()
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.status == 'PENDING';
 
@@ -298,7 +299,7 @@ service cloud.firestore {
 
     // ── warnings ────────────────────────────────────────────────────
     match /warnings/{warningId} {
-      allow read: if isSignedIn();
+      allow read: if isMember();
 
       // Only an active Supervisor or above issues a warning, as themselves.
       allow create: if isSignedIn()
@@ -316,9 +317,9 @@ service cloud.firestore {
     // as submissions' checkedBy/approvedBy stamps, just a flatter status
     // (OPEN -> ACKNOWLEDGED -> RESOLVED) instead of a named chain.
     match /fieldReports/{reportId} {
-      allow read: if isSignedIn();
+      allow read: if isMember();
 
-      allow create: if isSignedIn()
+      allow create: if isMember()
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.status == 'OPEN';
 
@@ -344,7 +345,7 @@ service cloud.firestore {
     // rule only verifies the caller is who they claim to be for whichever
     // one of the three transitions below they're making.
     match /correctiveActions/{actionId} {
-      allow read: if isSignedIn();
+      allow read: if isMember();
 
       // Assigned by an active Supervisor or above, in that department.
       // Sport & Recreation exception: the Attendant files the Gym
@@ -437,7 +438,7 @@ service cloud.firestore {
     }
 
     match /messages/{messageId} {
-      allow read: if isSignedIn() && request.auth.uid in resource.data.participants;
+      allow read: if isMember() && request.auth.uid in resource.data.participants;
 
       allow create: if isSignedIn()
         && request.resource.data.fromId == request.auth.uid
@@ -511,12 +512,12 @@ service cloud.firestore {
     // (Admin SDK, bypasses rules) writes missedChecks. Nobody writes a
     // miss from the app.
     match /checkSchedules/{scheduleId} {
-      allow read: if isSignedIn();
+      allow read: if isMember();
       allow create, update, delete: if isAdmin() || isManager();
     }
 
     match /missedChecks/{missId} {
-      allow read: if isSignedIn();
+      allow read: if isMember();
       allow write: if false;
     }
 
@@ -544,7 +545,7 @@ service cloud.firestore {
 
     // ── trainings ───────────────────────────────────────────────────
     match /trainings/{moduleId} {
-      allow read: if isSignedIn();
+      allow read: if isMember();
 
       allow create, delete: if isAdmin();
 

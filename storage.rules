@@ -29,9 +29,9 @@ rules_version = '2';
 // attempt entirely for that case,
 // keeping the photo as a local data URL embedded in the submission
 // instead — exactly like demo mode already does. Nothing to change here
-// unless Scan-to-Job later gets a real Auth session behind it (e.g. a
-// custom token minted server-side — see mintStaffCodeToken, which now
-// does exactly that on a best-effort basis).
+// now: Staff ID logins are real sign-ins (Staff ID + password), and photos
+// kept inline while offline are uploaded before the log is sent
+// (lib/inlinePhotos.ts).
 
 service firebase.storage {
   match /b/{bucket}/o {

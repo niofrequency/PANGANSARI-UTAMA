@@ -28,7 +28,10 @@ export interface OutboxEntry {
   // on entries queued by older app versions.
   docId?: string;
   createdAt: string;
-  status: 'pending';
+  // 'failed': rejected for good (see isPermanentWriteError) — kept, not
+  // retried, so nothing is silently lost.
+  status: 'pending' | 'failed';
+  error?: string;
 }
 
 class OutboxDatabase extends Dexie {

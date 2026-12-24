@@ -50,6 +50,7 @@ export function Login({ onLogin, onLoginWithGoogle, onSwitchToStaffId }: LoginPr
       case 'network': return t('auth.errorNetwork');
       case 'too-many-requests': return t('auth.errorTooManyRequests');
       case 'profile-setup-failed': return t('auth.errorProfileSetupFailed');
+      case 'pending-approval': return t('auth.errorPendingApproval');
       default: return t('auth.errorInvalid');
     }
   };

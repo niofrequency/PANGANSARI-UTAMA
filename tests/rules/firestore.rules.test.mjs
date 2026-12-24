@@ -62,16 +62,44 @@ beforeEach(async () => {
 });
 
 // ── users ──────────────────────────────────────────────────────────
-test('signed-out visitors can look up one profile but not list everyone', async () => {
-  await assertSucceeds(getDoc(doc(anon(), 'users', people.tech.email)));
+test('signed-out visitors cannot read profiles or Staff IDs at all', async () => {
+  await assertFails(getDoc(doc(anon(), 'users', people.tech.email)));
   await assertFails(getDocs(collection(anon(), 'users')));
+  await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'staffCodes', 'T1'), { email: people.tech.email }));
+  await assertFails(getDoc(doc(anon(), 'staffCodes', 'T1')));
+  await assertSucceeds(getDoc(doc(as(people.tech), 'staffCodes', 'T1')));
 });
 
-test('self-signup can create own profile, but never as ADMIN', async () => {
+test('self-signup only creates an inactive, pending frontline profile', async () => {
   const newbie = { uid: 'u-new', email: 'new@psu.test' };
-  const base = { email: newbie.email, uid: newbie.uid, isActive: true, site: 'site-a', name: 'New' };
-  await assertFails(setDoc(doc(as(newbie), 'users', newbie.email), { ...base, role: 'ADMIN' }));
-  await assertSucceeds(setDoc(doc(as(newbie), 'users', newbie.email), { ...base, role: 'HOUSEKEEPER' }));
+  const base = { email: newbie.email, uid: newbie.uid, name: 'New', role: 'FOOD_SAFETY_TECHNICIAN', site: 'site-1', isActive: false, pendingApproval: true };
+  const ref = () => doc(as(newbie), 'users', newbie.email);
+  await assertFails(setDoc(ref(), { ...base, role: 'ADMIN' }));
+  await assertFails(setDoc(ref(), { ...base, role: 'FOOD_SAFETY_MANAGER' }));
+  await assertFails(setDoc(ref(), { ...base, isActive: true }));
+  await assertFails(setDoc(ref(), { ...base, site: 'site-a' }));
+  await assertFails(setDoc(ref(), { ...base, assignedSites: 'ALL' }));
+  await assertSucceeds(setDoc(ref(), base));
+  // Waiting for approval: can see their own profile, nothing else, and
+  // can't switch themselves on.
+  await assertSucceeds(getDoc(ref()));
+  await assertFails(getDoc(doc(as(newbie), 'users', people.tech.email)));
+  await assertFails(getDocs(collection(as(newbie), 'users')));
+  await assertFails(getDoc(doc(as(newbie), 'submissions', 'sub-pending')));
+  await assertFails(getDoc(doc(as(newbie), 'missedChecks', 'm-1')));
+  await assertFails(updateDoc(ref(), { isActive: true }));
+  await assertFails(setDoc(doc(as(newbie), 'submissions', 'sub-new'), {
+    userId: newbie.uid, status: 'PENDING', type: 'TEMP_CONTROL', siteId: 'site-a', items: [], meta: {},
+  }));
+});
+
+test('a signed-in account with no profile, or a deactivated one, reads nothing', async () => {
+  const stranger = { uid: 'u-x', email: 'x@elsewhere.test' };
+  await assertFails(getDoc(doc(as(stranger), 'submissions', 'sub-pending')));
+  await assertFails(getDocs(collection(as(stranger), 'users')));
+  await env.withSecurityRulesDisabled((ctx) => updateDoc(doc(ctx.firestore(), 'users', people.tech2.email), { isActive: false }));
+  await assertFails(getDoc(doc(as(people.tech2), 'submissions', 'sub-pending')));
+  await assertSucceeds(getDoc(doc(as(people.tech), 'submissions', 'sub-pending')));
 });
 
 test('nobody can change their own role', async () => {
