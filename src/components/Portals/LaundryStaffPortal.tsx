@@ -19,6 +19,7 @@ import { PortalHeaderRow } from '../OpsLogs/opsHelpers';
 import { SubmissionHistoryList } from '../SubmissionHistoryList';
 import { ConfirmDeleteModal } from '../ConfirmDeleteModal';
 import { ChatTab, useChatTab, useOpenChatSignal } from '../Chat/ChatTab';
+import { MyChecklists } from '../Checklists/MyChecklists';
 
 interface LaundryStaffPortalProps {
   store: ReturnType<typeof useAppStore>;
@@ -109,6 +110,7 @@ export function LaundryStaffPortal({ store, fromQr, onDeepLinkHandled, onScanJob
           // (one column per garment type) that needs the full main-pane
           // width, not a phone-width form centered on a wide screen.
           <motion.div key="tasks" initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.98 }} className="space-y-6">
+            <MyChecklists store={store} />
             <PortalHeaderRow
               title={t('ops.laundryShop.title')}
               controls={<>

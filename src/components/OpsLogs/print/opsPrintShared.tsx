@@ -1,5 +1,6 @@
 import { Submission } from '../../../types';
-import { SIGNOFF_CHAINS, SignoffChainType, SignoffStep } from '../../../data/opsLogsCatalog';
+import { SignoffStep } from '../../../data/opsLogsCatalog';
+import { chainOf } from '../../../lib/logLifecycle';
 import { SignStep, StampData, StampMark, draftedStamp } from './paperShared';
 
 // Shared building blocks for every Ops Log print sheet (see
@@ -96,7 +97,7 @@ const STEP_LABEL: Record<SignoffStep, string> = {
 // once stamped, or left as a blank signature line if this copy is printed
 // before every step is in.
 export function OpsPrintSignoff({ submission }: { submission: Submission }) {
-  const chain = SIGNOFF_CHAINS[submission.type as SignoffChainType] || [];
+  const chain = chainOf(submission);
   const signoff = submission.meta?.signoff;
 
   // Drafted (the filer) · then each reviewer step in chain order — e.g.

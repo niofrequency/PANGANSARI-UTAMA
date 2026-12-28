@@ -4,7 +4,8 @@ import { cn } from '../../utils/cn';
 import { useTranslation } from '../../i18n/LanguageContext';
 import { useAppStore } from '../../store/useAppStore';
 import { Submission } from '../../types';
-import { SignoffStep, SIGNOFF_CHAINS, SignoffChainType } from '../../data/opsLogsCatalog';
+import { SignoffStep } from '../../data/opsLogsCatalog';
+import { chainOf } from '../../lib/logLifecycle';
 import { SiteOptions } from '../SiteOptions';
 
 // Every ops-log fill form (the 7 forms in OpsLogsTab's FORM_COMPONENTS)
@@ -94,8 +95,8 @@ const STEP_LABEL_KEY: Record<SignoffStep, string> = {
 // required step in order, filled in green once stamped.
 export function SignoffProgress({ submission }: { submission: Submission }) {
   const { t } = useTranslation();
-  const chain = SIGNOFF_CHAINS[submission.type as SignoffChainType];
-  if (!chain) return null;
+  const chain = chainOf(submission);
+  if (!chain.length) return null;
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       {chain.map(step => {
@@ -121,8 +122,8 @@ export function SignoffProgress({ submission }: { submission: Submission }) {
 // The next unfilled step in a submission's chain — undefined once every
 // required stamp is in, since the submission is APPROVED by then.
 export function nextSignoffStep(submission: Submission): SignoffStep | undefined {
-  const chain = SIGNOFF_CHAINS[submission.type as SignoffChainType];
-  if (!chain) return undefined;
+  const chain = chainOf(submission);
+  if (!chain.length) return undefined;
   return chain.find(step => !submission.meta?.signoff?.[step]);
 }
 

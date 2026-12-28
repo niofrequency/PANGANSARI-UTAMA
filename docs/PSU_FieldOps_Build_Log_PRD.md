@@ -355,6 +355,18 @@ Tests: rules 34/34 (new: own role/site on a new log, deactivated Admin, Manager 
 | Functions deployed before rules tests | Rules tests now run first; a failure stops functions and rules. |
 Tests: rules 35/35 (new: superAdmin flag), unit 46/46, e2e 90/90.
 
+### 9.2k Custom checklists + AI assistant (Dec 2026)
+A SafetyCulture-style checklist builder, with Claude drafting checklists. First AI feature in the app.
+
+| Part | What |
+|---|---|
+| Checklists tab | Manager Portal and Admin Portal (`components/Checklists/ChecklistsTab.tsx`). Make, edit, pause, delete checklists: name (EN + ID), department, who fills it (roles), where (all sites or chosen sites), items. Item kinds: Yes/No, Number (unit + OK range), Text, Photo; sections; required/optional. Publish or save not live. |
+| Who makes them | Admin and GM: Food Safety + Housekeeping. Department Managers: their own department. Sport & Recreation not offered yet (its Supervisor reviews in Inspections, not Ops Logs). Enforced in `firestore.rules` (`checklistTemplates`) and the function. |
+| Draft with the assistant | Describe it, or add a photo of a paper form. `draftChecklist` callable (`functions/src/aiAssistant.ts`) calls Claude Opus 5.6 with structured JSON output (bilingual items, limits only where a standard applies) and server-side refusal fallback. Returns a draft only; the Manager checks it and publishes. 30 drafts per person per day (`aiUsage`, server-only). Key: `ANTHROPIC_API_KEY` secret. Demo mode returns a sample draft. |
+| Filling | "Your checklists" at the top of the Technician, Housekeeper, Janitor, Laundry portals and the Supervisor's Ops Logs tab (`MyChecklists.tsx`); hidden when nothing is published. Out-of-range readings are flagged and counted as problems in Trends. |
+| Review | Each fill is a `CUSTOM_CHECKLIST` log (`meta.checklist` holds template, title, department): Checked by → Approved by in the department's Ops Logs queue, push notifications, send back / fix and resend, History, Export — shown under the checklist's own name. |
+Tests: rules 37/37 (new: who makes checklists; AI usage server-only), unit 51/51 (`tests/unit/checklists.test.ts`), e2e 94/94 (`tests/e2e/checklists.spec.ts`: draft → publish → fill → supervisor queue).
+
 ### 9.2d Approval-chain audit and fixes (#112)
 - **Crash fixed — Supervisors / Leadhands couldn't open any checklist** (React error #300 "Rendered fewer hooks than expected"): `useBackToClose` in `OpsLogsTab` ran after the early return that opens a form (introduced in #97). Same class of bug in `RestroomForm` (Janitor: four `useState` after the editing-mode return). Both fixed; **ESLint `react-hooks/rules-of-hooks`** now runs in CI (`npm run lint:hooks`, 0 findings) so this can't ship again.
 - **Managers couldn't see logs waiting for their approval:** a Manager's site scope defaulted to their home site (usually an office where no logs are filed). Department Managers now cover **every site in their department** by default, like the GM (`ALWAYS_UNSCOPED_ROLES`); Admin can still narrow them (Personnel → Site Access → Home Site / Custom). Same default applied to push notifications (`coversSite`, `userCoversSite`).

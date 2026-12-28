@@ -31,6 +31,7 @@ import { PaperPrintButton, draftSubmission } from '../OpsLogs/print/PaperPrintBu
 import { RoomCleaningPrintSheet } from '../OpsLogs/print/RoomCleaningPrintSheet';
 import { ChatTab, useChatTab, useOpenChatSignal } from '../Chat/ChatTab';
 import { SiteOptions } from '../SiteOptions';
+import { MyChecklists } from '../Checklists/MyChecklists';
 
 const GROUP_ICON: Record<RoomCleaningGroupKey, typeof Sparkles> = {
   '1': Sparkles,
@@ -296,6 +297,7 @@ export function HousekeeperPortal({ store, startBarak, startRoom, expectedSite, 
             // PSU_Desktop_PC_Layout_PRD.md), just a readable form width.
             className="space-y-6 md:max-w-3xl md:mx-auto"
           >
+            <MyChecklists store={store} />
             {editingSubmission && <ResubmitNotice />}
             <PortalHeaderRow
               title={t('housekeeper.today')}

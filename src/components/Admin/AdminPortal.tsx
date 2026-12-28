@@ -15,7 +15,8 @@ import { ChecksTab, useOpenChecksSignal } from '../Checks/ChecksTab';
 import { ExportPanel } from '../Export/ExportPanel';
 import { AppHealthPanel } from './AppHealthPanel';
 import { TrendsPanel } from '../Dashboard/TrendsPanel';
-import { AlarmClock } from 'lucide-react';
+import { AlarmClock, ListChecks } from 'lucide-react';
+import { ChecklistsTab } from '../Checklists/ChecklistsTab';
 import { Lightbox } from '../Lightbox';
 import { ListCard } from '../ListCard';
 import { DesktopShell } from '../DesktopShell';
@@ -29,13 +30,13 @@ import { SubmissionDetailPage, useBackToClose } from '../OpsLogs/SubmissionDetai
 import { UserManagementPanel } from './UserManagementPanel';
 import { ChatTab, useChatTab, useOpenChatSignal } from '../Chat/ChatTab';
 import { ImportStaffPanel } from './ImportStaffPanel';
-import { titleKeyForChainType } from '../../data/opsLogsCatalog';
+import { logTitle } from '../../data/opsLogsCatalog';
 import { SiteOptions } from '../SiteOptions';
 
-type AdminTab = 'USERS' | 'ACTIVITY' | 'ANALYTICS' | 'PRINT' | 'CHAT' | 'IMPORT' | 'CHECKS';
+type AdminTab = 'USERS' | 'ACTIVITY' | 'ANALYTICS' | 'PRINT' | 'CHAT' | 'IMPORT' | 'CHECKS' | 'CHECKLISTS';
 
 export function AdminPortal({ store }: { store: ReturnType<typeof useAppStore> }) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const { users, sites, submissions, warnings, correctiveActions } = store;
   const [activeTab, setActiveTab] = useState<AdminTab>('USERS');
   const chatTab = useChatTab(store);
@@ -162,6 +163,7 @@ export function AdminPortal({ store }: { store: ReturnType<typeof useAppStore> }
     { id: 'ACTIVITY', icon: ActivityIcon, label: t('admin.tabActivity') },
     { id: 'ANALYTICS', icon: Shield, label: t('admin.tabAnalytics') },
     { id: 'CHECKS', icon: AlarmClock, label: t('checks.tabTitle') },
+    { id: 'CHECKLISTS', icon: ListChecks, label: t('checklists.tabTitle') },
     { id: 'IMPORT', icon: FileSpreadsheet, label: t('admin.tabImport') },
     { id: 'PRINT', icon: Printer, label: t('admin.tabPrint') },
     { id: 'CHAT', icon: chatTab.icon, label: chatTab.label },
@@ -288,7 +290,7 @@ export function AdminPortal({ store }: { store: ReturnType<typeof useAppStore> }
                   desktopColumns={[
                     { header: t('common.time'), width: '90px', render: (s) => new Date(s.timestamp).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) },
                     { header: t('common.site'), width: '1fr', render: (s) => s.siteName },
-                    { header: t('common.type'), width: '1.4fr', render: (s) => { const k = titleKeyForChainType(s.type); return k ? t(k) : s.type; } },
+                    { header: t('common.type'), width: '1.4fr', render: (s) => logTitle(s, t, language) },
                     { header: t('common.person'), width: '1fr', render: (s) => s.userName },
                     {
                       header: t('common.status'), width: '150px', render: (s) => (
@@ -407,6 +409,12 @@ export function AdminPortal({ store }: { store: ReturnType<typeof useAppStore> }
         {activeTab === 'IMPORT' && (
           <motion.div key="import" initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}>
             <ImportStaffPanel store={store} />
+          </motion.div>
+        )}
+
+        {activeTab === 'CHECKLISTS' && (
+          <motion.div key="checklists" initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}>
+            <ChecklistsTab store={store} />
           </motion.div>
         )}
 

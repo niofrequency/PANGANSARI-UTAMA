@@ -22,7 +22,7 @@ export type SignoffStep = 'checkedBy' | 'approvedBy' | 'verifiedBy';
 // same mechanism: every submission has a chain, some chains are just one
 // step long. See SupervisorPortal.tsx / ManagerPortal.tsx's shared review
 // queue.
-export type SignoffChainType = OpsLogType | 'HOUSEKEEPING' | 'FOOD_SAFETY' | 'GEMBA_WALK' | 'GYM_INSPECTION';
+export type SignoffChainType = OpsLogType | 'HOUSEKEEPING' | 'FOOD_SAFETY' | 'GEMBA_WALK' | 'GYM_INSPECTION' | 'CUSTOM_CHECKLIST';
 
 // Which named stamps a form's paper sign-off chain uses, in order.
 // draftedBy is always set automatically at submit time (the logged-in
@@ -57,6 +57,8 @@ export const SIGNOFF_CHAINS: Record<SignoffChainType, SignoffStep[]> = {
   // types.ts's UserRole comment), so this chain is exactly one step,
   // reviewed at the 'supervisor' tier (see OpsLogsTab.tsx's queue filter).
   GYM_INSPECTION: ['checkedBy'],
+  // Manager-made checklists (Checklists tab): checked, then approved.
+  CUSTOM_CHECKLIST: ['checkedBy', 'approvedBy'],
 };
 
 export type OpsDepartment = 'HOUSEKEEPING' | 'FOOD_SAFETY' | 'SPORT_RECREATION';
@@ -157,6 +159,7 @@ export const HOUSEKEEPING_GEMBA_ROLES: UserRole[] = ['HOUSEKEEPING_SUPERVISOR', 
 // anything else (the two self-contained audit types, or an unrecognized
 // type), same as the two call sites already handled before this existed.
 export function titleKeyForChainType(type: Submission['type']): string | undefined {
+  if (type === 'CUSTOM_CHECKLIST') return 'checklists.customLog';
   return OPS_LOG_DEFS.find(d => d.type === type)?.titleKey ?? REVIEW_ONLY_TITLE_KEY[type as ReviewOnlyType];
 }
 
@@ -165,9 +168,19 @@ export function titleKeyForChainType(type: Submission['type']): string | undefin
 // for the two audit types that stay self-contained inside InspectionsTab
 // (FOOD_SAFETY_INSPECTION, DAILY_FOOD_HANDLER) and never join a review
 // queue at all.
-export function departmentOf(s: Pick<Submission, 'type' | 'role'>): OpsDepartment | undefined {
+export function departmentOf(s: Pick<Submission, 'type' | 'role'> & { meta?: Submission['meta'] }): OpsDepartment | undefined {
+  if (s.type === 'CUSTOM_CHECKLIST') return s.meta?.checklist?.department;
   if (s.type === 'GEMBA_WALK') return HOUSEKEEPING_GEMBA_ROLES.includes(s.role) ? 'HOUSEKEEPING' : 'FOOD_SAFETY';
   if (s.type === 'GYM_INSPECTION') return 'SPORT_RECREATION';
   if (s.type === 'HOUSEKEEPING' || s.type === 'FOOD_SAFETY') return s.type;
   return OPS_LOG_DEFS.find(d => d.type === s.type)?.department;
+}
+
+// A log's display name: a custom checklist's own title (in the reader's
+// language when it has one), else the form's translated name.
+export function logTitle(s: Pick<Submission, 'type'> & { meta?: Submission['meta'] }, t: (k: string) => string, language?: string): string {
+  const c = s.type === 'CUSTOM_CHECKLIST' ? s.meta?.checklist : undefined;
+  if (c) return (language === 'id' && c.titleId) || c.title;
+  const k = titleKeyForChainType(s.type);
+  return k ? t(k) : s.type;
 }

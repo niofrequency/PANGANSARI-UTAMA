@@ -9,6 +9,7 @@ import { AnimatePresence } from 'motion/react';
 import { cn } from '../../utils/cn';
 import { useTranslation } from '../../i18n/LanguageContext';
 import { InspectionsTab } from '../Inspections/InspectionsTab';
+import { MyChecklists } from '../Checklists/MyChecklists';
 import { OpsLogsTab } from '../OpsLogs/OpsLogsTab';
 import { FieldReportsTab } from '../FieldReports/FieldReportsTab';
 import { ChatTab, useChatTab, useOpenChatSignal } from '../Chat/ChatTab';
@@ -173,6 +174,7 @@ export function SupervisorPortal({ store, startTab, onDeepLinkHandled }: Supervi
               narrower cast these three Missed-Checks/Export components
               still expect. */}
           <MissedChecksBanner store={store} department={department as 'HOUSEKEEPING' | 'FOOD_SAFETY'} onOpen={() => setActiveTab('CHECKS')} />
+          <MyChecklists store={store} />
           <OpsLogsTab store={store} department={department} tier="supervisor" mode="queueOnly" />
         </div>
       )}

@@ -15,6 +15,8 @@ export { checkMissedChecks } from './missedChecks';
 // Monthly off-site Firestore export (backup layer 3).
 export { monthlyFirestoreExport } from './backups';
 
+// AI assistant: drafts custom checklists — see aiAssistant.ts.
+export { draftChecklist } from './aiAssistant';
 // Error monitoring digest (hourly) — see monitoring.ts.
 export { errorDigest } from './monitoring';
 import { monitored } from './monitoring';
@@ -614,7 +616,7 @@ const LOG_LABELS: Record<string, string> = {
   HOUSEKEEPING: "Today's Checklist", FOOD_SAFETY: 'Daily Food Safety Log', TEMP_CONTROL: 'Temperature Control',
   DISHWASH_TEMP: 'Dishwashing Temperature', MESS_HALL_HYGIENE: 'Mess Hall Hygiene', COOKING_SERVICE: 'Cooking & Service',
   HOT_PACKED_MEAL: 'Hot Packed Meal', THAWING: 'Thawing', STAFF_READY: 'Staff Ready', LAUNDRY_SHOP: 'Laundry Shop',
-  RESTROOM: 'Restroom', GEMBA_WALK: 'Gemba Walk', GYM_INSPECTION: 'Gym Inspection',
+  RESTROOM: 'Restroom', GEMBA_WALK: 'Gemba Walk', GYM_INSPECTION: 'Gym Inspection', CUSTOM_CHECKLIST: 'Checklist',
 };
 
 async function pushTo(uids: string[], data: Record<string, string>) {
@@ -648,7 +650,7 @@ export const notifySubmissionReturned = functionsV1.firestore
     const before = change.before.data() as any;
     const after = change.after.data() as any;
     if (!before || !after || after.deletedAt) return;
-    const label = LOG_LABELS[after.type] || 'Log';
+    const label = (after.type === 'CUSTOM_CHECKLIST' && after.meta?.checklist?.title) || LOG_LABELS[after.type] || 'Log';
     const site = after.siteName ? ` · ${after.siteName}` : '';
 
     if (before.status !== 'REJECTED' && after.status === 'REJECTED') {
@@ -743,6 +745,7 @@ const CHAINS: Record<string, string[]> = {
   HOT_PACKED_MEAL: ['checkedBy', 'approvedBy'], THAWING: ['checkedBy', 'verifiedBy'], STAFF_READY: ['approvedBy', 'verifiedBy'],
   LAUNDRY_SHOP: ['checkedBy', 'approvedBy'], RESTROOM: ['checkedBy', 'approvedBy'], FOOD_SAFETY: ['checkedBy', 'approvedBy'],
   HOUSEKEEPING: ['checkedBy', 'approvedBy'], GEMBA_WALK: ['approvedBy'], GYM_INSPECTION: ['checkedBy'],
+  CUSTOM_CHECKLIST: ['checkedBy', 'approvedBy'],
 };
 const HK_TYPES = new Set(['HOUSEKEEPING', 'RESTROOM', 'LAUNDRY_SHOP']);
 
@@ -757,6 +760,8 @@ function managerRoles(dept: string): string[] {
 }
 function logDept(s: any): Dept {
   if (s.type === 'GYM_INSPECTION') return 'SPORT_RECREATION';
+  // Manager-made checklists carry their department (src/types.ts meta.checklist).
+  if (s.type === 'CUSTOM_CHECKLIST') return s.meta?.checklist?.department === 'HOUSEKEEPING' ? 'HOUSEKEEPING' : 'FOOD_SAFETY';
   if (s.type === 'GEMBA_WALK') return String(s.role || '').startsWith('HOUSEKEEPING') ? 'HOUSEKEEPING' : 'FOOD_SAFETY';
   return HK_TYPES.has(s.type) ? 'HOUSEKEEPING' : 'FOOD_SAFETY';
 }
@@ -805,7 +810,7 @@ export const notifyReviewers = functionsV1.firestore
       .map((u) => u.uid as string);
     if (!uids.length) return;
 
-    const label = LOG_LABELS[after.type] || 'Log';
+    const label = (after.type === 'CUSTOM_CHECKLIST' && after.meta?.checklist?.title) || LOG_LABELS[after.type] || 'Log';
     const site = after.siteName || after.siteId || '';
     const who = `${after.userName || 'Someone'} (${roleWords(after.role)})`;
     await pushTo(uids, {

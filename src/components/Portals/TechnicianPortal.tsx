@@ -24,12 +24,13 @@ import { SubmissionHistoryList } from '../SubmissionHistoryList';
 import { ConfirmDeleteModal } from '../ConfirmDeleteModal';
 import { TempControlForm } from '../OpsLogs/TempControlForm';
 import { DishwashForm } from '../OpsLogs/DishwashForm';
-import { titleKeyForChainType } from '../../data/opsLogsCatalog';
+import { logTitle } from '../../data/opsLogsCatalog';
 import { Thermometer, Droplets, ChevronRight } from 'lucide-react';
 import { PaperPrintButton, draftSubmission } from '../OpsLogs/print/PaperPrintButton';
 import { FoodSafetyDailyLogPrintSheet } from '../OpsLogs/print/FoodSafetyDailyLogPrintSheet';
 import { ChatTab, useChatTab, useOpenChatSignal } from '../Chat/ChatTab';
 import { SiteOptions } from '../SiteOptions';
+import { MyChecklists } from '../Checklists/MyChecklists';
 
 type DeepLinkStartAt = 'fridge' | 'core' | 'clean' | 'wellness';
 
@@ -69,7 +70,7 @@ interface TechnicianPortalProps {
 type PortalTab = 'TASKS' | 'HISTORY' | 'REJECTED' | 'CHAT' | 'TRAINING';
 
 export function TechnicianPortal({ store, startAt, onDeepLinkHandled, onScanJob }: TechnicianPortalProps) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const { currentUser, submissions, addSubmission, trainings, completeTraining, warnings, sites } = store;
   const [activeTab, setActiveTab] = useState<PortalTab>('TASKS');
   const rejectedCount = useRejectedCount(store);
@@ -320,6 +321,7 @@ export function TechnicianPortal({ store, startAt, onDeepLinkHandled, onScanJob 
             // PSU_Desktop_PC_Layout_PRD.md), just a readable form width.
             className="space-y-6 md:max-w-3xl md:mx-auto"
           >
+            <MyChecklists store={store} />
             {openType ? (
               openType === 'TEMP_CONTROL' ? (
                 <div key={opsEditing?.id || 'new'}><TempControlForm store={store} editingSubmission={opsEditing || undefined} onCancel={closeOpsForm} onSubmitted={() => { closeOpsForm(); setActiveTab('HISTORY'); }} /></div>
@@ -601,7 +603,7 @@ export function TechnicianPortal({ store, startAt, onDeepLinkHandled, onScanJob 
                       </div>
                       <div className="min-w-0">
                         <h4 className="text-sm font-bold text-psu-gray truncate">{new Date(s.timestamp).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</h4>
-                        <p className="text-[10px] text-psu-gray/85 font-black uppercase tracking-widest mt-0.5 truncate">{titleKeyForChainType(s.type) ? t(titleKeyForChainType(s.type)!) : s.type} • ID {s.id.slice(-6)}</p>
+                        <p className="text-[10px] text-psu-gray/85 font-black uppercase tracking-widest mt-0.5 truncate">{logTitle(s, t, language)} • ID {s.id.slice(-6)}</p>
                       </div>
                     </div>
                     <span className={cn(

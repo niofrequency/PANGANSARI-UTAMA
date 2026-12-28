@@ -5,7 +5,7 @@ import { useAppStore } from '../../store/useAppStore';
 import { useTranslation } from '../../i18n/LanguageContext';
 import { Submission } from '../../types';
 import { sitesForScope, userCanSeeSite } from '../../lib/siteScope';
-import { OPS_LOG_DEFS, departmentOf, titleKeyForChainType } from '../../data/opsLogsCatalog';
+import { OPS_LOG_DEFS, departmentOf, titleKeyForChainType, logTitle } from '../../data/opsLogsCatalog';
 import { SiteOptions } from '../SiteOptions';
 import { isFirebaseConfigured } from '../../lib/firebase';
 import { fetchSubmissionsInRange } from '../../services/exportService';
@@ -98,7 +98,7 @@ const inputCls = 'w-full px-3 py-2.5 bg-white border border-psu-gray/10 rounded-
 const labelCls = 'text-[10px] font-black text-psu-gray/85 uppercase tracking-widest';
 
 function ExportPanelView({ store, department }: { store: Store; department?: Dept }) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const { currentUser, sites } = store;
   const mySites = sites.filter((s) => userCanSeeSite(currentUser, s.id));
   const now = new Date();
@@ -112,7 +112,7 @@ function ExportPanelView({ store, department }: { store: Store; department?: Dep
 
   if (!currentUser) return null;
   const types = ALL_TYPES.filter((ty) => !department || departmentOf({ type: ty, role: currentUser.role }) === department || (ty === 'GEMBA_WALK' && department !== 'SPORT_RECREATION'));
-  const formName = (s: Submission) => { const k = titleKeyForChainType(s.type); return k ? t(k) : s.type; };
+  const formName = (s: Submission) => logTitle(s, t, language);
 
   const run = async (format: 'xlsx' | 'csv') => {
     if (!from || !to || from > to) return;

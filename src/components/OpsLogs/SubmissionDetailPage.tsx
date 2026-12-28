@@ -10,7 +10,7 @@ import { LogEvent, logTimeline } from '../../lib/logLifecycle';
 import { PaperViewer } from './PaperViewer';
 import { SignatureStampDialog } from './SignatureStampDialog';
 import { Submission } from '../../types';
-import { titleKeyForChainType, SignoffStep } from '../../data/opsLogsCatalog';
+import { titleKeyForChainType, SignoffStep, logTitle } from '../../data/opsLogsCatalog';
 import { DAILY_FOOD_HANDLER_ALL_CRITERIA } from '../../data/dailyFoodHandlerData';
 import { canManageSubmission } from '../../lib/submissionAuthority';
 import { cloudinaryUrl } from '../../utils/cloudinaryUrl';
@@ -243,7 +243,7 @@ export function SubmissionDetailPage({ store, submission, onBack, canStamp, onSt
   onReject?: (reason: string) => void;
   onEdit?: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const { currentUser, submissions, sendBack, resolveReturned, deleteSubmission, resubmitAfterRejection } = store;
   const [resolveNote, setResolveNote] = useState<string | null>(null);
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
@@ -306,7 +306,7 @@ export function SubmissionDetailPage({ store, submission, onBack, canStamp, onSt
       <div className="print:hidden space-y-6">
         <div className="card space-y-4">
           <div>
-            <h2 className="text-xl md:text-2xl font-black text-psu-gray">{titleKey ? t(titleKey) : s.type}</h2>
+            <h2 className="text-xl md:text-2xl font-black text-psu-gray">{logTitle(s, t, language)}</h2>
             <p className="text-xs text-psu-gray/85 font-black uppercase tracking-widest mt-1">
               {s.userName} · {t(`rolesShort.${s.role}`)} · {s.siteName} · {new Date(s.timestamp).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
             </p>

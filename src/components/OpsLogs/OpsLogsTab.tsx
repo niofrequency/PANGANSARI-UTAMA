@@ -12,7 +12,7 @@ import { MapPin } from 'lucide-react';
 import { sitesForScope } from '../../lib/siteScope';
 import { ClipboardList, ChevronRight, CheckCircle2, XCircle, Clock, Pencil, AlertTriangle, CornerUpLeft } from 'lucide-react';
 import { Submission, OpsLogType } from '../../types';
-import { OPS_LOG_DEFS, OpsDepartment, SignoffStep, departmentOf, titleKeyForChainType } from '../../data/opsLogsCatalog';
+import { OPS_LOG_DEFS, OpsDepartment, SignoffStep, departmentOf, titleKeyForChainType, logTitle } from '../../data/opsLogsCatalog';
 import { SignoffProgress, nextSignoffStep, OpsFormProps } from './opsHelpers';
 import { userCanSeeSite } from '../../lib/siteScope';
 import { MessHallHygieneForm } from './MessHallHygieneForm';
@@ -204,7 +204,7 @@ function OpsLogsTabView({
             {s.status === 'APPROVED' ? <CheckCircle2 size={20} /> : s.status === 'REJECTED' ? <XCircle size={20} /> : <Clock size={20} />}
           </div>
           <div className="min-w-0">
-            <h4 className="text-sm font-bold text-psu-gray truncate">{titleKey ? t(titleKey) : s.type}</h4>
+            <h4 className="text-sm font-bold text-psu-gray truncate">{logTitle(s, t, language)}</h4>
             <p className="text-[10px] text-psu-gray/85 font-black uppercase tracking-widest mt-0.5 truncate">
               {s.userName} · {new Date(s.timestamp).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
             </p>
@@ -312,7 +312,7 @@ function OpsLogsTabView({
                       ? <span className="inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-widest text-psu-green bg-psu-green/10 px-2 py-0.5 rounded-full">{t('ops.queue.newChip')}</span>
                       : new Date(s.timestamp).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) },
                     { header: t('common.site'), width: '1fr', render: (s) => s.siteName },
-                    { header: t('common.type'), width: '1.4fr', render: (s) => { const k = titleKeyFor(s); return k ? t(k) : s.type; } },
+                    { header: t('common.type'), width: '1.4fr', render: (s) => logTitle(s, t, language) },
                     { header: t('common.person'), width: '1fr', render: (s) => s.userName },
                     {
                       header: t('common.status'), width: '170px', render: (s) => (
@@ -338,7 +338,7 @@ function OpsLogsTabView({
                     return (
                       <div onClick={() => setSelected(s)} className="cursor-pointer flex items-center justify-between gap-3">
                         <div className="min-w-0">
-                          <h4 className="text-sm font-bold text-psu-gray truncate">{titleKey ? t(titleKey) : s.type}</h4>
+                          <h4 className="text-sm font-bold text-psu-gray truncate">{logTitle(s, t, language)}</h4>
                           <p className="text-[10px] text-psu-gray/85 font-black uppercase tracking-widest mt-0.5 truncate">
                             {s.userName} · {s.siteName} · {new Date(s.timestamp).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
                           </p>
@@ -392,7 +392,7 @@ function OpsLogsTabView({
               return (
                 <button key={r.id} onClick={() => setSelected(r)} className="w-full text-left px-5 py-4 flex items-center justify-between gap-3 hover:bg-psu-bg">
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-psu-gray truncate">{k ? t(k) : r.type}</p>
+                    <p className="text-sm font-bold text-psu-gray truncate">{logTitle(r, t, language)}</p>
                     <p className="text-[10px] text-psu-gray/85 font-black uppercase tracking-widest mt-0.5 truncate">
                       {r.userName} · {r.siteName} · {new Date(r.timestamp).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
                     </p>
@@ -418,7 +418,7 @@ function OpsLogsTabView({
               return (
                 <button key={r.id} onClick={() => setSelected(r)} className="w-full text-left px-5 py-4 flex items-center justify-between gap-3 hover:bg-psu-bg">
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-psu-gray truncate">{k ? t(k) : r.type}</p>
+                    <p className="text-sm font-bold text-psu-gray truncate">{logTitle(r, t, language)}</p>
                     <p className="text-[10px] text-psu-gray/85 font-black uppercase tracking-widest mt-0.5 truncate">
                       {r.userName} · {r.siteName} · {new Date(r.timestamp).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
                     </p>

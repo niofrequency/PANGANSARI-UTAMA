@@ -391,6 +391,38 @@ test('missed checks are readable by staff but written only by the server', async
   await assertFails(getDoc(doc(anon(), 'missedChecks', 'm-1')));
 });
 
+// ── custom checklists ──────────────────────────────────────────────
+const checklist = (by, extra = {}) => ({
+  title: 'Kitchen closing', department: 'FOOD_SAFETY', fillerRoles: ['FOOD_SAFETY_TECHNICIAN'], siteIds: ['site-a'],
+  items: [{ id: 'i1', label: 'Gas off', kind: 'yesno', required: true }], active: true,
+  createdAt: '2026-12-28T00:00:00.000Z', createdBy: by.uid, createdByName: 'x', ...extra,
+});
+
+test('managers make checklists for their own department; admins for any; others none', async () => {
+  await assertSucceeds(setDoc(doc(as(people.fsManager), 'checklistTemplates', 'c1'), checklist(people.fsManager)));
+  await assertSucceeds(setDoc(doc(as(people.admin), 'checklistTemplates', 'c2'), checklist(people.admin, { department: 'HOUSEKEEPING', fillerRoles: ['HOUSEKEEPER'] })));
+  await assertFails(setDoc(doc(as(people.fsManager), 'checklistTemplates', 'c3'), checklist(people.fsManager, { department: 'HOUSEKEEPING' })));
+  await assertFails(setDoc(doc(as(people.fsSupervisor), 'checklistTemplates', 'c4'), checklist(people.fsSupervisor)));
+  await assertFails(setDoc(doc(as(people.tech), 'checklistTemplates', 'c5'), checklist(people.tech)));
+  // Filed as someone else, empty, or with unknown fields: refused.
+  await assertFails(setDoc(doc(as(people.fsManager), 'checklistTemplates', 'c6'), checklist(people.admin)));
+  await assertFails(setDoc(doc(as(people.fsManager), 'checklistTemplates', 'c7'), checklist(people.fsManager, { items: [] })));
+  await assertFails(setDoc(doc(as(people.fsManager), 'checklistTemplates', 'c8'), checklist(people.fsManager, { score: 5 })));
+  // Everyone signed in reads them (fillers need to); a manager can't move
+  // another department's checklist into theirs.
+  await assertSucceeds(getDoc(doc(as(people.tech), 'checklistTemplates', 'c1')));
+  await assertFails(getDoc(doc(anon(), 'checklistTemplates', 'c1')));
+  await assertFails(updateDoc(doc(as(people.fsManager), 'checklistTemplates', 'c2'), { department: 'FOOD_SAFETY' }));
+  await assertFails(deleteDoc(doc(as(people.fsManager), 'checklistTemplates', 'c2')));
+  await assertSucceeds(updateDoc(doc(as(people.fsManager), 'checklistTemplates', 'c1'), { active: false }));
+  await assertSucceeds(deleteDoc(doc(as(people.fsManager), 'checklistTemplates', 'c1')));
+});
+
+test('AI usage counters are server-only', async () => {
+  await assertFails(getDoc(doc(as(people.admin), 'aiUsage', 'u-admin_2026-12-28')));
+  await assertFails(setDoc(doc(as(people.fsManager), 'aiUsage', 'u-fsm_2026-12-28'), { drafts: 0 }));
+});
+
 // ── monitoring ─────────────────────────────────────────────────────
 test('the app can report its own errors, but only admins can read them', async () => {
   const report = (p, extra = {}) => ({
