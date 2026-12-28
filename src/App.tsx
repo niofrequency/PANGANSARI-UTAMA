@@ -35,7 +35,7 @@ import { CookiePolicyPage } from './components/Legal/CookiePolicyPage';
 import { NotFoundPage } from './components/Legal/NotFoundPage';
 import { useTranslation } from './i18n/LanguageContext';
 import { DeepLinkAction, DeepLinkJob, parseDeepLink, consumeDeepLink, clearDeepLink, setDeepLink } from './lib/deepLink';
-import { titleKeyForChainType } from './data/opsLogsCatalog';
+import { logTitle } from './data/opsLogsCatalog';
 import { Submission, UserRole } from './types';
 import { SubmissionDetailPage, useBackToClose } from './components/OpsLogs/SubmissionDetailPage';
 import { findFixEditor } from './lib/fixEditors';
@@ -79,7 +79,7 @@ function useStableFn<A extends unknown[], R>(fn: (...args: A) => R): (...args: A
 function AppScreens() {
   const store = useStore();
   const { currentUser, logout, isAuthResolving, storageError, outboxPendingCount, sites } = store;
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
 
   // Parsed once at boot: either freshly read off a `/go?...` URL (and
   // immediately persisted + stripped from the address bar — see
@@ -283,11 +283,10 @@ function AppScreens() {
     ? store.submissions
         .filter(s => !s.deletedAt && ((s.userId === currentUser.id && s.status === 'REJECTED') || isReturnedToMe(s)))
         .map(s => {
-          const titleKey = titleKeyForChainType(s.type);
           const r = s.meta?.returned;
           return {
             id: s.id,
-            title: titleKey ? t(titleKey) : s.type,
+            title: logTitle(s, t, language),
             reason: r?.note || s.rejectionReason,
             by: r ? `${r.name} (${t(`rolesShort.${r.role}`)})` : undefined,
           };

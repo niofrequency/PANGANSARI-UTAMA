@@ -19,6 +19,7 @@ import { PortalHeaderRow } from '../OpsLogs/opsHelpers';
 import { SubmissionHistoryList } from '../SubmissionHistoryList';
 import { ConfirmDeleteModal } from '../ConfirmDeleteModal';
 import { ChatTab, useChatTab, useOpenChatSignal } from '../Chat/ChatTab';
+import { MyChecklists } from '../Checklists/MyChecklists';
 
 interface JanitorPortalProps {
   store: ReturnType<typeof useAppStore>;
@@ -104,6 +105,7 @@ export function JanitorPortal({ store, fromQr, onDeepLinkHandled, onScanJob }: J
       <AnimatePresence mode="wait">
         {activeTab === 'TASKS' && (
           <motion.div key="tasks" initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.98 }} className="space-y-6 md:max-w-3xl md:mx-auto">
+            <MyChecklists store={store} />
             <PortalHeaderRow
               title={t('ops.restroom.title')}
               controls={<>

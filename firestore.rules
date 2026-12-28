@@ -557,6 +557,48 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // ── checklistTemplates ──────────────────────────────────────────
+    // Custom checklists (src/components/Checklists): Admins, the GM and
+    // the department Managers make them (by hand or from an AI draft);
+    // every member reads them so fillers see what's asked of them. A
+    // department Manager only for their own department.
+    function checklistDeptAllowed(dept) {
+      return isAdmin()
+        || myProfile().role == 'GENERAL_MANAGER'
+        || (myProfile().role == 'FOOD_SAFETY_MANAGER' && dept == 'FOOD_SAFETY')
+        || (myProfile().role == 'HOUSEKEEPING_MANAGER' && dept == 'HOUSEKEEPING');
+    }
+    function validChecklistTemplate() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['title', 'titleId', 'department', 'fillerRoles', 'siteIds', 'items', 'active', 'aiDrafted', 'createdAt', 'createdBy', 'createdByName', 'updatedAt'])
+        && d.keys().hasAll(['title', 'department', 'fillerRoles', 'siteIds', 'items', 'active', 'createdAt', 'createdBy'])
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 120
+        && d.department in ['FOOD_SAFETY', 'HOUSEKEEPING']
+        && d.fillerRoles is list && d.fillerRoles.size() > 0 && d.fillerRoles.size() <= 10
+        && (d.siteIds == 'ALL' || (d.siteIds is list && d.siteIds.size() > 0))
+        && d.items is list && d.items.size() > 0 && d.items.size() <= 60
+        && d.active is bool;
+    }
+    match /checklistTemplates/{templateId} {
+      allow read: if isMember();
+      allow create: if (isAdmin() || isManager())
+        && validChecklistTemplate()
+        && checklistDeptAllowed(request.resource.data.department)
+        && request.resource.data.createdBy == request.auth.uid;
+      allow update: if (isAdmin() || isManager())
+        && validChecklistTemplate()
+        && checklistDeptAllowed(resource.data.department)
+        && checklistDeptAllowed(request.resource.data.department)
+        && request.resource.data.createdBy == resource.data.createdBy;
+      allow delete: if (isAdmin() || isManager()) && checklistDeptAllowed(resource.data.department);
+    }
+
+    // AI assistant usage counters — written by the draftChecklist
+    // function only (functions/src/aiAssistant.ts).
+    match /aiUsage/{docId} {
+      allow read, write: if false;
+    }
+
     // ── monitoring ──────────────────────────────────────────────────
     // appErrors: the app reports its own errors (src/lib/errorReporter.ts).
     // Create-only, as yourself, fixed fields with size caps; only Admins

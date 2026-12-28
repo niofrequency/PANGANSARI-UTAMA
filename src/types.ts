@@ -131,7 +131,7 @@ export interface Submission {
   siteId: string;
   siteName: string;
   timestamp: string;
-  type: 'HOUSEKEEPING' | 'FOOD_SAFETY' | 'FOOD_SAFETY_INSPECTION' | 'GEMBA_WALK' | 'DAILY_FOOD_HANDLER' | 'GYM_INSPECTION' | OpsLogType;
+  type: 'HOUSEKEEPING' | 'FOOD_SAFETY' | 'FOOD_SAFETY_INSPECTION' | 'GEMBA_WALK' | 'DAILY_FOOD_HANDLER' | 'GYM_INSPECTION' | OpsLogType | 'CUSTOM_CHECKLIST';
   status: SubmissionStatus;
   items: {
     id: string;
@@ -259,6 +259,10 @@ export interface Submission {
     history?: import('./lib/logLifecycle').LogEvent[];
 
     // RESTROOM (UN.00.45) — its 3 daily slots
+    // CUSTOM_CHECKLIST: which manager-made checklist this was filled from
+    // (ChecklistTemplate), copied at fill time so the log still reads
+    // right if the checklist is later changed or removed.
+    checklist?: { templateId: string; title: string; titleId?: string; department: 'HOUSEKEEPING' | 'FOOD_SAFETY' | 'SPORT_RECREATION' };
     slot?: '08' | '11' | '16';
     // COOKING_SERVICE / HOT_PACKED_MEAL / THAWING — true if any reading on
     // this submission breached its paper limit; still saves either way.
@@ -499,4 +503,39 @@ export interface MissedCheck {
   dueAt: string;     // ISO
   detectedAt: string;
   resolvedAt?: string; // set if it was filled in late
+}
+
+// ── Custom checklists ────────────────────────────────────────────────
+// Made by Managers / GM / Admin in the Checklists tab (by hand, or drafted
+// by the AI assistant and then checked), filled by the roles it names at
+// the sites it names. Each fill is a Submission of type CUSTOM_CHECKLIST
+// that goes through the same Checked by → Approved by chain as other logs.
+export type ChecklistItemKind = 'yesno' | 'number' | 'text' | 'photo';
+
+export interface ChecklistItemDef {
+  id: string;
+  label: string;      // English
+  labelId?: string;   // Bahasa Indonesia
+  kind: ChecklistItemKind;
+  section?: string;
+  unit?: string;      // number items, e.g. "°C"
+  min?: number;       // number items: lowest acceptable value
+  max?: number;       // number items: highest acceptable value
+  required: boolean;
+}
+
+export interface ChecklistTemplate {
+  id: string;
+  title: string;
+  titleId?: string;
+  department: 'HOUSEKEEPING' | 'FOOD_SAFETY' | 'SPORT_RECREATION';
+  fillerRoles: UserRole[];
+  siteIds: string[] | 'ALL';
+  items: ChecklistItemDef[];
+  active: boolean;
+  aiDrafted?: boolean;
+  createdAt: string;
+  createdBy: string;
+  createdByName: string;
+  updatedAt?: string;
 }

@@ -1,7 +1,7 @@
 import { AlertTriangle, CheckCircle2, ChevronRight, Clock, MessageSquareQuote } from 'lucide-react';
 import { useAppStore } from '../../store/useAppStore';
 import { useTranslation } from '../../i18n/LanguageContext';
-import { titleKeyForChainType } from '../../data/opsLogsCatalog';
+import { logTitle } from '../../data/opsLogsCatalog';
 import { openFixPage } from '../../lib/fixEditors';
 import { Submission } from '../../types';
 import { cn } from '../../utils/cn';
@@ -20,7 +20,7 @@ export function useRejectedCount(store: ReturnType<typeof useAppStore>) {
 }
 
 function RejectedLogsTabView({ store }: { store: ReturnType<typeof useAppStore> }) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const me = store.currentUser?.id;
   const mine = me ? store.submissions.filter(s => s.userId === me && !s.deletedAt) : [];
   const byNewest = (a: Submission, b: Submission) =>
@@ -28,7 +28,7 @@ function RejectedLogsTabView({ store }: { store: ReturnType<typeof useAppStore> 
   const toFix = mine.filter(s => s.status === 'REJECTED').sort(byNewest);
   const fixed = mine.filter(s => s.status !== 'REJECTED' && s.meta?.returned).sort(byNewest);
 
-  const title = (s: Submission) => { const k = titleKeyForChainType(s.type); return k ? t(k) : s.type; };
+  const title = (s: Submission) => logTitle(s, t, language);
   const when = (iso?: string) => iso ? new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
 
   const Comment = ({ s }: { s: Submission }) => {

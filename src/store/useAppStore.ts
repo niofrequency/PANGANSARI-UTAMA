@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { User, Submission, UserRole, Site, Warning, TrainingModule, FieldReport, FieldReportStatus, CorrectiveAction, CorrectiveActionStatus, ChatMessage, CheckSchedule, MissedCheck } from '../types';
+import { User, Submission, UserRole, Site, Warning, TrainingModule, FieldReport, FieldReportStatus, CorrectiveAction, CorrectiveActionStatus, ChatMessage, CheckSchedule, MissedCheck, ChecklistTemplate } from '../types';
 import { subscribeMyMessages, addMessageDoc, markMessageReadDoc, editMessageDoc, deleteMessageForEveryoneDoc, hideMessageForMeDoc } from '../services/chatService';
 import { canChatUsers, conversationId, canStillEdit } from '../lib/chatPolicy';
 import { canManageSubmission } from '../lib/submissionAuthority';
@@ -24,6 +24,7 @@ import { reportLogError, notifySavedOffline, notifyQueuedLogRefused } from '../l
 import { userCanSeeSite } from '../lib/siteScope';
 import { audienceOf, actionSlices, fieldReportSlices, liveWindowDaysFor, submissionSlices, userSlices, warningSlices, wantsMissedChecks } from '../lib/dataScope';
 import { sitesForScope } from '../lib/siteScope';
+import { subscribeChecklistTemplates, saveChecklistTemplateDoc, updateChecklistTemplateDoc, deleteChecklistTemplateDoc } from '../services/checklistsService';
 import { subscribeCheckSchedules, subscribeMissedChecks, addCheckScheduleDoc, updateCheckScheduleDoc, deleteCheckScheduleDoc } from '../services/checksService';
 import { localDateISO } from '../utils/localDate';
 import { setErrorReporterRole } from '../lib/errorReporter';
@@ -385,6 +386,50 @@ export function useAppStore() {
       return;
     }
     setCheckSchedules((prev) => prev.filter((c) => c.id !== id));
+  };
+
+  // Custom checklists (Checklists tab) — everyone signed in needs them
+  // (fillers to see what's asked of them). A small collection. Demo mode
+  // keeps them in localStorage.
+  const [checklistTemplates, setChecklistTemplates] = useState<ChecklistTemplate[]>(() => {
+    if (isFirebaseConfigured) return [];
+    const saved = localStorage.getItem('psu_checklist_templates_v1');
+    return saved ? JSON.parse(saved) : [];
+  });
+  useEffect(() => {
+    if (!isFirebaseConfigured) return;
+    if (!currentUser) { setChecklistTemplates([]); return; }
+    return subscribeChecklistTemplates(setChecklistTemplates);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isFirebaseConfigured, currentUser?.id]);
+  useEffect(() => {
+    if (isFirebaseConfigured) return;
+    safeSetItem('psu_checklist_templates_v1', JSON.stringify(checklistTemplates));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [checklistTemplates]);
+
+  // Resolves true once saved (false on failure, already reported).
+  const saveChecklistTemplate = async (tpl: ChecklistTemplate): Promise<boolean> => {
+    if (isFirebaseConfigured) {
+      try { await saveChecklistTemplateDoc(tpl); return true; } catch (e) { reportLogError(e); return false; }
+    }
+    setChecklistTemplates((prev) => [...prev.filter((x) => x.id !== tpl.id), tpl]);
+    return true;
+  };
+  const updateChecklistTemplate = async (id: string, patch: Partial<Omit<ChecklistTemplate, 'id'>>): Promise<boolean> => {
+    const full = { ...patch, updatedAt: new Date().toISOString() };
+    if (isFirebaseConfigured) {
+      try { await updateChecklistTemplateDoc(id, full); return true; } catch (e) { reportLogError(e); return false; }
+    }
+    setChecklistTemplates((prev) => prev.map((x) => (x.id === id ? { ...x, ...full } : x)));
+    return true;
+  };
+  const deleteChecklistTemplate = async (id: string): Promise<boolean> => {
+    if (isFirebaseConfigured) {
+      try { await deleteChecklistTemplateDoc(id); return true; } catch (e) { reportLogError(e); return false; }
+    }
+    setChecklistTemplates((prev) => prev.filter((x) => x.id !== id));
+    return true;
   };
 
   // Set (and cleared) whenever a localStorage write below fails — almost
@@ -1286,6 +1331,10 @@ export function useAppStore() {
     addCheckSchedule,
     updateCheckSchedule,
     deleteCheckSchedule,
+    checklistTemplates,
+    saveChecklistTemplate,
+    updateChecklistTemplate,
+    deleteChecklistTemplate,
     warnings,
     fieldReports,
     messages: visibleMessages,

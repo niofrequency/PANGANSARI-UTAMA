@@ -17,7 +17,8 @@ import { ChatTab, useChatTab, useOpenChatSignal } from '../Chat/ChatTab';
 import { ChecksTab, MissedChecksBanner, useOpenChecksSignal } from '../Checks/ChecksTab';
 import { ExportPanel } from '../Export/ExportPanel';
 import { TrendsPanel } from '../Dashboard/TrendsPanel';
-import { AlarmClock } from 'lucide-react';
+import { AlarmClock, ListChecks } from 'lucide-react';
+import { ChecklistsTab } from '../Checklists/ChecklistsTab';
 
 // The daily Housekeeping/Food Safety Escalations queue used to live here
 // as its own tab with a single Approve/Deny action, separate from Ops
@@ -28,7 +29,7 @@ import { AlarmClock } from 'lucide-react';
 // what a Manager experiences as the same job. OpsLogsTab already handles
 // GENERAL_MANAGER seeing both departments (below), so nothing else here
 // needed to change to absorb Escalations' old scope.
-type PortalTab = 'DASHBOARD' | 'OPS_LOGS' | 'HISTORY' | 'ACTIONS' | 'INSPECTIONS' | 'USERS' | 'ISSUES' | 'CHAT' | 'CHECKS';
+type PortalTab = 'DASHBOARD' | 'OPS_LOGS' | 'HISTORY' | 'ACTIONS' | 'INSPECTIONS' | 'USERS' | 'ISSUES' | 'CHAT' | 'CHECKS' | 'CHECKLISTS';
 
 export function ManagerPortal({ store }: { store: ReturnType<typeof useAppStore> }) {
   const { t } = useTranslation();
@@ -71,6 +72,9 @@ export function ManagerPortal({ store }: { store: ReturnType<typeof useAppStore>
     { id: 'DASHBOARD' as const, icon: LayoutDashboard, label: t('manager.tabAnalytics') },
     { id: 'OPS_LOGS' as const, icon: opsLogsIcon, label: t('ops.tabTitle') },
     { id: 'CHECKS' as const, icon: AlarmClock, label: t('checks.tabTitle') },
+    // Custom checklists for their teams — made by hand or drafted by the
+    // AI assistant (Checklists/ChecklistsTab.tsx).
+    { id: 'CHECKLISTS' as const, icon: ListChecks, label: t('checklists.tabTitle') },
     { id: 'HISTORY' as const, icon: History, label: t('ops.historySectionTitle') },
     { id: 'ACTIONS' as const, icon: actionsIcon, label: t('correctiveAction.tabTitle') },
     // Issues reported from the wrench icon (ReportIssueButton) — the same
@@ -131,6 +135,12 @@ export function ManagerPortal({ store }: { store: ReturnType<typeof useAppStore>
             <OpsDashboard store={store} onNavigate={(to) => setActiveTab(
               to === 'opslogs' ? 'OPS_LOGS' : to === 'history' ? 'HISTORY' : to === 'checks' ? 'CHECKS' : to === 'reports' ? 'ISSUES' : 'ACTIONS')} />
             <div className="mt-8"><TrendsPanel store={store} department={checksDepartment} /></div>
+          </motion.div>
+        )}
+
+        {activeTab === 'CHECKLISTS' && (
+          <motion.div key="checklists" initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}>
+            <ChecklistsTab store={store} />
           </motion.div>
         )}
 
